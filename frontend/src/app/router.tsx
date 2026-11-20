@@ -31,6 +31,7 @@ import { FindingsRegisterPage } from '@/features/findings/FindingsRegisterPage'
 import { RemediationPage } from '@/features/remediation/RemediationPage'
 import { EnforcementRegisterPage } from '@/features/enforcement/EnforcementRegisterPage'
 import { EnforcementCaseDetailPage } from '@/features/enforcement/EnforcementCaseDetailPage'
+import { SupervisoryDirectivesPage } from '@/features/enforcement/SupervisoryDirectivesPage'
 import { CapitalAdequacyPage } from '@/features/prudential/CapitalAdequacyPage'
 import { CreditAssetQualityPage } from '@/features/prudential/CreditAssetQualityPage'
 import { LiquidityTreasuryPage } from '@/features/prudential/LiquidityTreasuryPage'
@@ -353,7 +354,11 @@ export const router = createBrowserRouter([
         handle: { breadcrumb: 'Enforcement Case Detail', phase: 5 } satisfies RouteHandle,
         Component: EnforcementCaseDetailPage,
       },
-      { path: 'directives', ...moduleRoute('Supervisory Directives', 5) },
+      {
+        path: 'directives',
+        handle: { breadcrumb: 'Supervisory Directives', phase: 5 } satisfies RouteHandle,
+        Component: SupervisoryDirectivesPage,
+      },
       { path: 'sanctions', ...moduleRoute('Sanctions & Penalties', 5) },
       { path: 'corrective-action-plans', ...moduleRoute('Corrective Action Plans', 5) },
 
