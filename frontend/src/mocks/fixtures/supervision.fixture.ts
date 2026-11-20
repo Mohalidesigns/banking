@@ -558,6 +558,19 @@ export const ENFORCEMENT_CASES: EnforcementCase[] = [
     officerName: 'Zainab Lawal',
     summary: 'Formal case opened after CAP-2026-003 passed its deadline; supervisory directive DIR-2026-004 issued. Demo case.',
   },
+  {
+    // Phase 5A — APPENDED (never inserted) so the demoUuid sequence and every
+    // existing anchor keep their ids. Closed historic case so the §12.1
+    // register demonstrates a completed lifecycle.
+    id: demoUuid(28, 3),
+    reference: 'ENF-2025-001',
+    institutionId: INST_IDS.delta,
+    title: 'Micro-loan provisioning shortfall — Delta Microfinance Bank',
+    status: 'Closed',
+    openedDate: iso(2025, 6, 10),
+    officerName: 'Lerato Mokoena',
+    summary: 'Formal warning issued after the 2025 targeted examination found under-provisioning in the micro-loan book; remediation validated and the case closed in November 2025. Demo history.',
+  },
 ]
 
 export const WATCHLIST: WatchlistEntry[] = [

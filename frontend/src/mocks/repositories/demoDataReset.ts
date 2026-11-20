@@ -3,6 +3,7 @@
  * prototype-session repository to the initial fictional dataset. Only
  * in-memory demo state is touched — nothing real is stored anywhere.
  */
+import { enforcementRepository } from '@/mocks/repositories/enforcementRepository'
 import { examinationRepository } from '@/mocks/repositories/examinationRepository'
 import { evidenceRepository } from '@/mocks/repositories/evidenceRepository'
 import { findingRepository } from '@/mocks/repositories/findingRepository'
@@ -19,6 +20,7 @@ import { surveillanceRepository } from '@/mocks/repositories/surveillanceReposit
 import { workQueueRepository } from '@/mocks/repositories/workQueueRepository'
 
 export function resetAllDemoData(): void {
+  enforcementRepository.reset()
   examinationRepository.reset()
   evidenceRepository.reset()
   findingRepository.reset()

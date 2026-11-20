@@ -9,6 +9,12 @@
  * UUID-shaped ids so cross-links never drift.
  */
 import {
+  ENFORCEMENT_CASE_ID_BY_REF,
+  DIRECTIVE_ID_BY_REF,
+  ENFORCEMENT_STORY,
+  SANCTION_ID_BY_REF,
+} from '@/mocks/fixtures/enforcement.fixture'
+import {
   CAPITAL_BREACHES,
   LOAN_SAMPLES,
   STRESS_RUNS,
@@ -102,6 +108,10 @@ export const STORY = {
   // Phase 4B — specialist domain anchors (Spec §9): governance/ERM/cyber
   // assessments aligned to the examinations, findings and alerts above.
   ...SPECIALIST_STORY,
+  // Phase 5A — enforcement anchors (Spec §12): the acceptance chain
+  // FND-2026-101 → ENF-2026-001 → DIR-2026-004 → CAP-2026-003 → closure
+  // review, plus the Vanguard licence-suspension showcase (ENF-2026-002).
+  ...ENFORCEMENT_STORY,
 } as const
 
 // Phase 4A — regulatory administration ref lookups (Spec §10).
@@ -114,6 +124,15 @@ export { SPECIALIST_STORY }
 
 /** Specialist assessment reference (GOVA-/ERMA-/CYBA-…) -> assessment id. */
 export { SPECIALIST_ASSESSMENT_ID_BY_REF }
+
+/** Enforcement case reference (ENF-…) -> case id (Phase 5A). */
+export { ENFORCEMENT_CASE_ID_BY_REF }
+
+/** Supervisory directive reference (DIR-…) -> directive id (Phase 5A). */
+export { DIRECTIVE_ID_BY_REF }
+
+/** Sanction/penalty reference (SAN-…) -> sanction id (Phase 5A). */
+export { SANCTION_ID_BY_REF }
 
 /** Regulatory framework code (MBA/…) -> framework id. */
 export { FRAMEWORK_ID_BY_CODE }
