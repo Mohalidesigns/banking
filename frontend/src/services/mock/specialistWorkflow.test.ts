@@ -134,14 +134,13 @@ describe('Specialist service reads (§9 pattern)', () => {
     // The §7 examination renders alongside as a navigable relation.
     const exam = detail!.assessment.relations.find((r) => r.targetRef === 'EXM-2026-014')
     expect(exam?.link).toContain('/app/examinations/')
-    // Story anchors survive the join; DIR-2026-004 stays a labelled Phase-5 chip.
+    // Story anchors survive the join; Phase 5A: DIR-2026-004 is now a live link.
     expect(detail!.assessment.relations.some((r) => r.targetRef === 'FND-2026-101')).toBe(true)
     expect(detail!.assessment.relations.some((r) => r.targetRef === 'FND-2026-107')).toBe(true)
     expect(detail!.assessment.relations.some((r) => r.targetRef === 'CAP-2026-003')).toBe(true)
     const dir = detail!.assessment.relations.find((r) => r.targetRef === 'DIR-2026-004')
     expect(dir).toBeDefined()
-    expect(dir!.link).toBeUndefined()
-    expect(dir!.note).toBeTruthy()
+    expect(dir!.link).toBe('/app/directives?reference=DIR-2026-004')
     // Pattern part 8 — the 2025 full assessment is the history row.
     expect(detail!.history.map((h) => h.reference)).toContain('AMLA-2025-003')
     // Checklist findings link the confirmed monitoring gaps.

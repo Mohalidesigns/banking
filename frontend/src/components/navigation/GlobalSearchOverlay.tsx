@@ -10,6 +10,7 @@ import {
   FileText,
   Gavel,
   Library,
+  Scale,
   Search,
   SearchX,
   ShieldCheck,
@@ -23,7 +24,7 @@ import { useUIStore } from '@/store/uiStore'
 /**
  * Global search command overlay (Spec §3.4): keyboard shortcut hint, recent
  * searches, results grouped by Institutions / Examinations / Findings /
- * Returns / Directives / Reports / Prudential / Regulatory, select navigates
+ * Returns / Directives / Enforcement / Reports / Prudential / Regulatory, select navigates
  * to the detail page, no-result state and clear action. Mock results only.
  */
 const groupIcons: Record<SearchEntityGroup, typeof Building> = {
@@ -32,6 +33,7 @@ const groupIcons: Record<SearchEntityGroup, typeof Building> = {
   Findings: TriangleExclamationPoint,
   Returns: FileSpreadsheet,
   Directives: Gavel,
+  Enforcement: Scale,
   Reports: FileText,
   Prudential: Activity,
   Regulatory: Library,

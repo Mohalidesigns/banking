@@ -11,7 +11,7 @@ import type { DemoRole, DemoUser } from '@/types/auth'
 /**
  * Regulatory Obligations (Spec §10.2): the register with §10.2 columns and
  * compliance rollups, the STR obligation detail anchored to the Meridian
- * AML story (CAP-2026-003 link, DIR-2026-004 Phase-5 chip), the gated
+ * AML story (CAP-2026-003 and DIR-2026-004 live links, Phase 5A), the gated
  * review workflow, and §19 gating (deputy vs read-only).
  */
 
@@ -76,7 +76,7 @@ describe('Regulatory Obligations page (§10.2)', () => {
     expect(screen.getAllByRole('button', { name: /MBA\/AML\/2023/ }).length).toBeGreaterThan(0)
   })
 
-  it('opens the STR obligation with the Meridian anchors — CAP links, DIR is a Phase-5 chip', async () => {
+  it('opens the STR obligation with the Meridian anchors — CAP and DIR chips are live links', async () => {
     const user1 = userEvent.setup()
     renderPage(DEPUTY, '/app/regulatory/obligations?obligation=OBL-2026-004')
 
@@ -92,11 +92,8 @@ describe('Regulatory Obligations page (§10.2)', () => {
 
     // CAP-2026-003 resolves to the remediation register (real link)…
     expect(screen.getAllByRole('button', { name: /CAP-2026-003/ }).length).toBeGreaterThan(0)
-    // …while DIR-2026-004 is a Phase-5 placeholder: a chip, never a link.
-    const dirChips = screen.getAllByText('DIR-2026-004')
-    expect(dirChips.length).toBeGreaterThan(0)
-    expect(dirChips.some((el) => el.closest('button') !== null)).toBe(false)
-    expect(screen.queryByRole('button', { name: /DIR-2026-004/ })).toBeNull()
+    // Phase 5A: DIR-2026-004 now resolves into the supervisory directive register.
+    expect(screen.getAllByRole('button', { name: /DIR-2026-004/ }).length).toBeGreaterThan(0)
   })
 
   it('navigates from the source requirement chip into the framework detail', async () => {

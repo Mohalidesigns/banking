@@ -15,9 +15,11 @@
  */
 import { demoUuid, iso, isoDay, isoDateTime } from '@/mocks/fixtures/demoIds'
 import { INST_IDS } from '@/mocks/fixtures/institutions.fixture'
+import { DIRECTIVES } from '@/mocks/fixtures/enforcement.fixture'
 import {
   CORRECTIVE_ACTIONS,
   EARLY_WARNING_ALERTS,
+  ENFORCEMENT_CASES,
   EXAMINATIONS,
   FINDINGS,
   RETURN_SUBMISSIONS,
@@ -41,11 +43,9 @@ import type {
 let mapSeq = 0
 const mid = (): string => demoUuid(95, ++mapSeq)
 
-const PHASE5_NOTE = 'Phase 5 module — demo reference label only (not a link target).'
-
 /** Explicit-kind mapping builder; `link` is resolved to a real prototype
- *  route where the target page exists. Directive/enforcement targets are
- *  Phase-5 placeholders — always chips, never link targets. */
+ *  route where the target page exists. Phase 5A: directive and enforcement
+ *  references now resolve to their live registers/detail pages. */
 export function relationFor(kind: FrameworkMappingKind, ref: string, label: string, note?: string): FrameworkMapping {
   let link: string | undefined
   switch (kind) {
@@ -81,17 +81,26 @@ export function relationFor(kind: FrameworkMappingKind, ref: string, label: stri
     case 'obligation':
       link = `/app/regulatory/obligations?obligation=${encodeURIComponent(ref)}`
       break
+    case 'directive': {
+      const d = DIRECTIVES.find((x) => x.reference === ref)
+      link = d ? `/app/directives?reference=${encodeURIComponent(ref)}` : undefined
+      break
+    }
+    case 'enforcement': {
+      const c = ENFORCEMENT_CASES.find((x) => x.reference === ref)
+      link = c ? `/app/enforcement/${c.id}` : undefined
+      break
+    }
     default:
       break
   }
-  const isPhase5 = kind === 'directive' || kind === 'enforcement'
   return {
     id: mid(),
     kind,
     targetRef: ref,
     targetLabel: label,
-    link: isPhase5 ? undefined : link,
-    note: isPhase5 ? (note ?? PHASE5_NOTE) : note,
+    link,
+    note,
   }
 }
 
@@ -550,7 +559,7 @@ export const REGULATORY_REQUIREMENTS: RegulatoryRequirement[] = [
       ['FND-2026-030', 'Vanguard CAR 6.4% vs 10% demo minimum (Critical)'],
       ['EWA-2026-008', 'Vanguard sustained capital breach alert'],
       ['SUB-2026-0143', 'Vanguard October 2026 MPR-09 — rejected'],
-      ['ENF-2026-002', 'Enforcement case — licence suspension (Phase 5 label)'],
+      ['ENF-2026-002', 'Enforcement case — licence suspension'],
     ],
     approvedBy: 'Amara Osei',
     approvedDaysAgo: 580,
@@ -669,7 +678,7 @@ export const REGULATORY_REQUIREMENTS: RegulatoryRequirement[] = [
       ['EXM-2026-014', 'Meridian AML/CFT targeted examination (in fieldwork)'],
       ['FND-2026-101', 'Meridian AML transaction monitoring gaps — 14 unreported patterns (demo sample)'],
       ['CAP-2026-003', 'Meridian AML corrective action plan (overdue)'],
-      ['DIR-2026-004', 'Corrective directive: AML remediation (Phase 5 label)'],
+      ['DIR-2026-004', 'Corrective directive: AML remediation'],
     ],
     approvedBy: 'Tunde Bakare',
     approvedDaysAgo: 500,

@@ -931,7 +931,7 @@ const SEEDS: AssessmentSeed[] = [
       ['FND-2026-037', 'Vanguard board oversight failures — no challenge of capital projections'],
       ['CAP-2026-007', 'Vanguard corrective action plan (governance and capital)'],
       ['EXM-2026-012', 'Comprehensive examination — Vanguard Regional Bank'],
-      ['ENF-2026-002', 'Enforcement case — licence suspension (Phase 5 label)'],
+      ['ENF-2026-002', 'Enforcement case — licence suspension'],
     ],
     lastActivityOffset: -120,
     checklist: {
@@ -1106,7 +1106,7 @@ const SEEDS: AssessmentSeed[] = [
       ['FND-2026-035', 'Vanguard liquidity contingency plan untested (High)'],
       ['FND-2026-030', 'Vanguard CAR 6.4% vs 10% demo minimum (Critical)'],
       ['CAP-2026-007', 'Vanguard corrective action plan'],
-      ['ENF-2026-002', 'Enforcement case — licence suspension (Phase 5 label)'],
+      ['ENF-2026-002', 'Enforcement case — licence suspension'],
     ],
     lastActivityOffset: -90,
     checklist: {
@@ -1335,7 +1335,7 @@ const SEEDS: AssessmentSeed[] = [
     leadName: 'Hauwa Sadiq',
     teamNames: ['Chuka Eze', 'Nkechi Balogun'],
     scopeSummary:
-      'Specialist AML/CFT assessment running alongside targeted examination EXM-2026-014 (fieldwork in progress). Validates remediation of the transaction-monitoring gaps confirmed as FND-2026-101 under the overdue corrective action plan CAP-2026-003 (escalated by corrective directive DIR-2026-004, shown as a labelled Phase-5 chip), and covers the CDD refresh backlog raised as FND-2026-107. All sampled case data is fictional and anonymised.',
+      'Specialist AML/CFT assessment running alongside targeted examination EXM-2026-014 (fieldwork in progress). Validates remediation of the transaction-monitoring gaps confirmed as FND-2026-101 under the overdue corrective action plan CAP-2026-003 (escalated by corrective directive DIR-2026-004), and covers the CDD refresh backlog raised as FND-2026-107. All sampled case data is fictional and anonymised.',
     examinationRef: 'EXM-2026-014',
     citations: ['MBA/AML/2023 §6.3', 'MBA/AML/2023 §4.1', 'MBA/AML/2023 §2.2 (2024 amendment)'],
     anchors: [
@@ -1343,7 +1343,7 @@ const SEEDS: AssessmentSeed[] = [
       ['FND-2026-101', 'Meridian AML transaction monitoring gaps — 14 unreported patterns (demo sample)'],
       ['FND-2026-107', 'Meridian CDD refresh backlog — 2,300 high-risk customers (demo figure)'],
       ['CAP-2026-003', 'Meridian AML corrective action plan (overdue)'],
-      ['DIR-2026-004', 'Corrective directive: AML remediation (Phase 5 label)'],
+      ['DIR-2026-004', 'Corrective directive: AML remediation'],
     ],
     lastActivityOffset: 0,
     checklist: {
@@ -1616,7 +1616,7 @@ const SEEDS: AssessmentSeed[] = [
       ['FND-2026-039', 'Vanguard deposit outflow reporting gaps (Medium)'],
       ['CAP-2026-007', 'Vanguard corrective action plan'],
       ['EXM-2026-012', 'Comprehensive examination — Vanguard Regional Bank'],
-      ['ENF-2026-002', 'Enforcement case — licence suspension (Phase 5 label)'],
+      ['ENF-2026-002', 'Enforcement case — licence suspension'],
     ],
     lastActivityOffset: -110,
     checklist: {

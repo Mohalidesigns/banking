@@ -3,6 +3,7 @@
  * dataset so global search always matches the live records). Consumed only
  * by the mock search service.
  */
+import { DIRECTIVES, SANCTIONS } from '@/mocks/fixtures/enforcement.fixture'
 import { INSTITUTIONS } from '@/mocks/fixtures/institutions.fixture'
 import {
   REGULATORY_CORRESPONDENCE,
@@ -53,26 +54,28 @@ export const SEARCH_RECORDS: SearchResultItem[] = [
     subtitle: `${instName(r.institutionId)} · ${r.status} · Demo record`,
     path: `/app/returns/${r.id}`,
   })),
-  {
-    id: 'dir-2026-004',
+  // Phase 5A — directives and sanctions derive from the live fixtures so
+  // global search always matches the one demo dataset.
+  ...DIRECTIVES.map((d): SearchResultItem => ({
+    id: d.id,
     group: 'Directives',
-    title: 'DIR-2026-004 — Corrective directive: AML remediation',
-    subtitle: `${instName(INSTITUTIONS[0].id)} · Open · Demo record`,
-    path: '/app/directives',
-  },
-  {
-    id: 'dir-2026-002',
-    group: 'Directives',
-    title: 'DIR-2026-002 — Liquidity buffer directive',
-    subtitle: `${instName(INSTITUTIONS[1].id)} · Monitoring · Demo record`,
-    path: '/app/directives',
-  },
+    title: `${d.reference} — ${d.title}`,
+    subtitle: `${instName(d.institutionId)} · ${d.status} · Demo record`,
+    path: `/app/directives?reference=${encodeURIComponent(d.reference)}`,
+  })),
   ...ENFORCEMENT_CASES.map((c): SearchResultItem => ({
     id: c.id,
-    group: 'Directives',
+    group: 'Enforcement',
     title: `${c.reference} — ${c.title}`,
     subtitle: `${instName(c.institutionId)} · ${c.status} · Demo record`,
     path: `/app/enforcement/${c.id}`,
+  })),
+  ...SANCTIONS.map((s2): SearchResultItem => ({
+    id: s2.id,
+    group: 'Enforcement',
+    title: `${s2.reference} — ${s2.type}`,
+    subtitle: `${instName(s2.institutionId)} · ${s2.status} · Demo record`,
+    path: `/app/sanctions?reference=${encodeURIComponent(s2.reference)}`,
   })),
   {
     id: 'rpt-fsib-2026-q3',

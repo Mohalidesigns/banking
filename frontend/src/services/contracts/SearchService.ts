@@ -8,6 +8,7 @@ export type SearchEntityGroup =
   | 'Findings'
   | 'Returns'
   | 'Directives'
+  | 'Enforcement'
   | 'Reports'
   | 'Prudential'
   | 'Regulatory'
@@ -32,6 +33,7 @@ export const SEARCH_GROUP_ORDER: SearchEntityGroup[] = [
   'Findings',
   'Returns',
   'Directives',
+  'Enforcement',
   'Reports',
   'Prudential',
   'Regulatory',

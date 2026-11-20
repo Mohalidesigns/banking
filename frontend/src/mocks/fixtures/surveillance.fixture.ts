@@ -13,7 +13,7 @@
  */
 import { demoUuid, iso, isoDateTime } from '@/mocks/fixtures/demoIds'
 import { INST_IDS } from '@/mocks/fixtures/institutions.fixture'
-import { EARLY_WARNING_ALERTS } from '@/mocks/fixtures/supervision.fixture'
+import { EARLY_WARNING_ALERTS, ENFORCEMENT_CASES } from '@/mocks/fixtures/supervision.fixture'
 import type { EarlyWarningAlert } from '@/types/supervision'
 import type {
   AnalystReview,
@@ -404,7 +404,7 @@ const ALERT_EXTRAS: Record<string, AlertExtras> = {
       { id: demoUuid(55, 8), at: isoDateTime(-7, 9, 0), byName: 'Amara Osei', action: 'Converted to supervisory action', note: 'Enforcement case ENF-2026-002 progressed; licence suspension maintained.' },
     ],
     linkedExamination: { reference: 'EXM-2026-012', id: demoUuid(21, 12), status: 'Completed' },
-    linkedAction: { type: 'Enforcement case', reference: 'ENF-2026-002', link: '/app/enforcement' },
+    linkedAction: { type: 'Enforcement case', reference: 'ENF-2026-002', link: `/app/enforcement/${ENFORCEMENT_CASES.find((c) => c.reference === 'ENF-2026-002')!.id}` },
   },
   'EWA-2026-013': {
     triggerExplanation:

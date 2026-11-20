@@ -153,7 +153,7 @@ describe('Phase 4C — AML register → detail and Phase-4 acceptance (§9.4)', 
     expect(echo.textContent).toContain('requirement=')
   })
 
-  it('anchors the AML story with DIR-2026-004 as a labelled non-link Phase-5 chip', async () => {
+  it('anchors the AML story with DIR-2026-004 as a navigable chip (Phase 5A)', async () => {
     renderDomain('aml', DEPUTY, '?assessment=AMLA-2026-001')
     await screen.findByText('Cross-module references', {}, { timeout: 4000 })
     // EXM-2026-014, the findings and the CAP resolve to navigable chips.
@@ -161,9 +161,8 @@ describe('Phase 4C — AML register → detail and Phase-4 acceptance (§9.4)', 
     expect(screen.getAllByRole('button', { name: /FND-2026-101/ }).length).toBeGreaterThan(0)
     expect(screen.getAllByRole('button', { name: /FND-2026-107/ }).length).toBeGreaterThan(0)
     expect(screen.getAllByRole('button', { name: /CAP-2026-003/ }).length).toBeGreaterThan(0)
-    // DIR-2026-004 is a Phase-5 target: labelled chip, never a broken link.
-    expect(screen.getAllByText('DIR-2026-004').length).toBeGreaterThan(0)
-    expect(screen.queryByRole('button', { name: /DIR-2026-004/ })).toBeNull()
+    // Phase 5A: DIR-2026-004 now resolves into the supervisory directive register.
+    expect(screen.getAllByRole('button', { name: /DIR-2026-004/ }).length).toBeGreaterThan(0)
   })
 
   it('mirrors LIB-AML-002 on the checklist tab with deficient conclusions and finding links', async () => {

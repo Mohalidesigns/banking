@@ -28,10 +28,12 @@ import { institutionService } from '@/services/mock/MockInstitutionService'
 import { evidenceService } from '@/services/mock/MockEvidenceService'
 import { findingService } from '@/services/mock/MockFindingService'
 import { remediationService } from '@/services/mock/MockRemediationService'
+import { enforcementService } from '@/services/mock/MockEnforcementService'
 import { DemoPermissionError } from '@/services/contracts/errors'
 import type { Institution } from '@/types/institution'
 import type { EvidenceItem } from '@/types/examination'
 import type { CorrectiveActionDetail, FindingDetail } from '@/types/finding'
+import type { EnforcementCaseDetail, SupervisoryDirective } from '@/types/enforcement'
 import { formatDate, formatRelativeTime } from '@/utils/datetime'
 import { exportCsv } from '@/utils/exportCsv'
 
@@ -71,6 +73,8 @@ export function RemediationPage() {
   const canUpload = can(actor.actorRole, 'upload-evidence')
 
   const [actions, setActions] = useState<CorrectiveActionDetail[] | null>(null)
+  const [enfCases, setEnfCases] = useState<EnforcementCaseDetail[]>([])
+  const [enfDirectives, setEnfDirectives] = useState<SupervisoryDirective[]>([])
   const [institutions, setInstitutions] = useState<Institution[]>([])
   const [findings, setFindings] = useState<FindingDetail[]>([])
   const [evidence, setEvidence] = useState<EvidenceItem[]>([])
@@ -99,16 +103,20 @@ export function RemediationPage() {
   const [attachEvidenceId, setAttachEvidenceId] = useState('')
 
   const load = useCallback(async () => {
-    const [list, instPage, findingList, evidenceList] = await Promise.all([
+    const [list, instPage, findingList, evidenceList, caseList, directiveList] = await Promise.all([
       remediationService.list({}),
       institutionService.list({ page: 1, pageSize: 200 }),
       findingService.list({}),
       evidenceService.list({}),
+      enforcementService.listCases({}),
+      enforcementService.listDirectives({}),
     ])
     setActions(list)
     setInstitutions(instPage.items)
     setFindings(findingList)
     setEvidence(evidenceList)
+    setEnfCases(caseList)
+    setEnfDirectives(directiveList)
   }, [])
 
   useEffect(() => {
@@ -119,6 +127,15 @@ export function RemediationPage() {
   const findingByRef = useMemo(() => new Map(findings.map((f) => [f.reference, f])), [findings])
   const evidenceById = useMemo(() => new Map(evidence.map((e) => [e.id, e])), [evidence])
   const active = useMemo(() => actions?.find((c) => c.id === activeId) ?? null, [actions, activeId])
+  // Phase 5A — enforcement cases/directives managing the open CAP (§12 deep links).
+  const activeCases = useMemo(
+    () => (active ? enfCases.filter((c) => c.capRefs.includes(active.reference)) : []),
+    [enfCases, active],
+  )
+  const activeDirectives = useMemo(
+    () => (active ? enfDirectives.filter((d) => d.capRefs.includes(active.reference)) : []),
+    [enfDirectives, active],
+  )
 
   const rows = useMemo(() => {
     if (!actions) return []
@@ -624,6 +641,38 @@ export function RemediationPage() {
                 </ol>
               )}
             </div>
+
+            {/* Supervisory action (§12) — Phase 5A deep links */}
+            {(activeCases.length > 0 || activeDirectives.length > 0) && (
+              <div>
+                <p className="overline">Supervisory action (§12)</p>
+                <div className="mt-1.5 flex flex-wrap gap-2">
+                  {activeCases.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      className="cursor-pointer rounded-full bg-tint-red px-3 py-1.5 text-[11px] font-semibold text-error hover:underline"
+                      onClick={() => navigate(`/app/enforcement/${c.id}`)}
+                    >
+                      {c.reference} — {c.measureType} · {c.status}
+                    </button>
+                  ))}
+                  {activeDirectives.map((d) => (
+                    <button
+                      key={d.id}
+                      type="button"
+                      className="cursor-pointer rounded-full bg-tint-blue px-3 py-1.5 text-[11px] font-semibold text-primary hover:underline"
+                      onClick={() => navigate(`/app/directives?reference=${encodeURIComponent(d.reference)}`)}
+                    >
+                      {d.reference} — {d.status}
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-2 text-[10px] text-ink-secondary">
+                  The supervisory-side CAP register (Spec §12.3) lives under Corrective Action Plans.
+                </p>
+              </div>
+            )}
           </div>
         )}
       </Drawer>

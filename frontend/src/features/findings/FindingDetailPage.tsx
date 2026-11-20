@@ -26,10 +26,12 @@ import { institutionService } from '@/services/mock/MockInstitutionService'
 import { evidenceService } from '@/services/mock/MockEvidenceService'
 import { findingService } from '@/services/mock/MockFindingService'
 import { remediationService } from '@/services/mock/MockRemediationService'
+import { enforcementService } from '@/services/mock/MockEnforcementService'
 import { DemoPermissionError } from '@/services/contracts/errors'
 import type { Institution } from '@/types/institution'
 import type { EvidenceItem } from '@/types/examination'
 import type { CorrectiveActionDetail, FindingDetail, ManagementResponsePosition } from '@/types/finding'
+import type { EnforcementCaseDetail, SupervisoryDirective } from '@/types/enforcement'
 import { formatDate, formatRelativeTime } from '@/utils/datetime'
 
 /**
@@ -63,6 +65,8 @@ export function FindingDetailPage() {
   const [institution, setInstitution] = useState<Institution | null>(null)
   const [evidence, setEvidence] = useState<EvidenceItem[]>([])
   const [corrective, setCorrective] = useState<CorrectiveActionDetail | null>(null)
+  const [enfCases, setEnfCases] = useState<EnforcementCaseDetail[]>([])
+  const [enfDirectives, setEnfDirectives] = useState<SupervisoryDirective[]>([])
   const [activeTab, setActiveTab] = useState('overview')
   const [busy, setBusy] = useState(false)
   const [returnOpen, setReturnOpen] = useState(false)
@@ -83,14 +87,19 @@ export function FindingDetailPage() {
     const found = await findingService.getById(findingId)
     setFinding(found ?? null)
     if (!found) return
-    const [inst, ev, caps] = await Promise.all([
+    const [inst, ev, caps, allCases, allDirectives] = await Promise.all([
       institutionService.getById(found.institutionId),
       evidenceService.byFinding(found.id),
       remediationService.list({ findingId: found.id }),
+      enforcementService.listCases({}),
+      enforcementService.listDirectives({}),
     ])
     setInstitution(inst)
     setEvidence(ev)
     setCorrective(caps[0] ?? null)
+    // Phase 5A — deep links into enforcement (§12) for this finding.
+    setEnfCases(allCases.filter((c) => c.findingRefs.includes(found.reference)))
+    setEnfDirectives(allDirectives.filter((d) => d.findingRefs.includes(found.reference)))
   }, [findingId])
 
   useEffect(() => {
@@ -408,6 +417,7 @@ export function FindingDetailPage() {
       id: 'corrective',
       label: 'Corrective Actions',
       content: (
+        <>
         <Card>
           <CardHeader
             title="Corrective action"
@@ -450,6 +460,48 @@ export function FindingDetailPage() {
             )}
           </CardBody>
         </Card>
+        {(enfCases.length > 0 || enfDirectives.length > 0) && (
+          <Card className="mt-4">
+            <CardHeader
+              title="Supervisory action (§12)"
+              subtitle="Enforcement cases and directives this finding feeds — Phase 5A deep links."
+              action={
+                <button type="button" className="cursor-pointer text-xs font-medium text-primary hover:underline" onClick={() => navigate('/app/enforcement')}>
+                  Open enforcement register
+                </button>
+              }
+            />
+            <CardBody>
+              <div className="flex flex-wrap gap-2">
+                {enfCases.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className="cursor-pointer rounded-full bg-tint-red px-3 py-1.5 text-[11px] font-semibold text-error hover:underline"
+                    onClick={() => navigate(`/app/enforcement/${c.id}`)}
+                  >
+                    {c.reference} — {c.measureType} · {c.status}
+                  </button>
+                ))}
+                {enfDirectives.map((d) => (
+                  <button
+                    key={d.id}
+                    type="button"
+                    className="cursor-pointer rounded-full bg-tint-blue px-3 py-1.5 text-[11px] font-semibold text-primary hover:underline"
+                    onClick={() => navigate(`/app/directives?reference=${encodeURIComponent(d.reference)}`)}
+                  >
+                    {d.reference} — {d.title} · {d.status}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-3 text-[10px] text-ink-secondary">
+                Demo linkage only — the acceptance chain FND-2026-101 → ENF-2026-001 → DIR-2026-004 →
+                CAP-2026-003 is fully navigable in this prototype session.
+              </p>
+            </CardBody>
+          </Card>
+        )}
+      </>
       ),
     },
     {

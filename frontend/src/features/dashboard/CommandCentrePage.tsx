@@ -507,6 +507,15 @@ export function CommandCentrePage() {
                 Institution Watchlist
               </span>
             }
+            action={
+              <button
+                type="button"
+                className="cursor-pointer text-xs font-medium text-primary hover:underline"
+                onClick={() => navigate('/app/enforcement')}
+              >
+                Enforcement cases →
+              </button>
+            }
           />
           <CardBody className="p-0">
             {data.watchlist.length === 0 ? (

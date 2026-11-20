@@ -65,10 +65,9 @@ describe('Regulatory frameworks service (§10.1)', () => {
     expect(refs).toEqual(expect.arrayContaining(['EXM-2026-014', 'FND-2026-101', 'CAP-2026-003', 'DIR-2026-004']))
     const exam = req!.storyAnchors.find((a) => a.targetRef === 'EXM-2026-014')!
     expect(exam.link).toMatch(/^\/app\/examinations\//)
-    // Directive refs are Phase-5 placeholders: chips, never link targets.
+    // Phase 5A: directive refs resolve to the live register deep link.
     const dir = req!.storyAnchors.find((a) => a.targetRef === 'DIR-2026-004')!
-    expect(dir.link).toBeUndefined()
-    expect(dir.note).toMatch(/Phase 5/)
+    expect(dir.link).toBe('/app/directives?reference=DIR-2026-004')
   })
 
   it('labels MBA/PSB/2026 extracted requirements as Demo AI drafts, not approved content', async () => {
@@ -192,8 +191,7 @@ describe('Regulatory obligations service (§10.2)', () => {
     const cap = meridian.status.anchors.find((a) => a.targetRef === 'CAP-2026-003')!
     expect(cap.link).toBe('/app/remediation')
     const dir = meridian.status.anchors.find((a) => a.targetRef === 'DIR-2026-004')!
-    expect(dir.link).toBeUndefined()
-    expect(dir.note).toMatch(/Phase 5/)
+    expect(dir.link).toBe('/app/directives?reference=DIR-2026-004')
   })
 
   it('edits applicability and records the change in history', async () => {
