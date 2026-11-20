@@ -13,7 +13,7 @@ import {
 import { DataTable } from '@/components/data-display/DataTable'
 import { LoadingSkeleton } from '@/components/feedback/States'
 import { toast } from '@/components/feedback/toastStore'
-import { Select, TextArea, TextInput } from '@/components/forms/FormControls'
+import { Checkbox, Select, TextArea, TextInput } from '@/components/forms/FormControls'
 import { StatusBadge, type StatusTone } from '@/components/ui/Badges'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -374,15 +374,12 @@ export function SupervisoryDirectivesPage() {
                 value={fStatus}
                 onChange={(e) => setFStatus(e.target.value)}
               />
-              <label className="flex items-center gap-2 text-xs text-ink-secondary">
-                <input
-                  type="checkbox"
-                  className="h-4 w-4 accent-[var(--tld-color-primary,#1A365D)]"
-                  checked={overdueOnly}
-                  onChange={(e) => setOverdueOnly(e.target.checked)}
-                />
-                Overdue only (escalation tracker)
-              </label>
+              <Checkbox
+                label="Overdue only (escalation tracker)"
+                className="self-center"
+                checked={overdueOnly}
+                onChange={(e) => setOverdueOnly(e.target.checked)}
+              />
             </div>
           }
         />
