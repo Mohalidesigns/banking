@@ -134,6 +134,11 @@ export type DemoAction =
   | 'manage-specialist-assessments'
   | 'record-specialist-checklist'
   | 'approve-specialist-report'
+  // Enforcement & supervisory intervention (Spec §12, Phase 5A)
+  | 'manage-enforcement'
+  | 'review-enforcement'
+  | 'approve-enforcement'
+  | 'respond-enforcement'
 
 export type DemoScope = 'authority' | 'department' | 'team' | 'portfolio' | 'institution'
 

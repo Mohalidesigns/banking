@@ -63,6 +63,11 @@ const ALL_ACTIONS: DemoAction[] = [
   'manage-specialist-assessments',
   'record-specialist-checklist',
   'approve-specialist-report',
+  // Phase 5A — enforcement & supervisory intervention (Spec §12)
+  'manage-enforcement',
+  'review-enforcement',
+  'approve-enforcement',
+  'respond-enforcement',
 ]
 
 const WORK_ACTIONS: DemoAction[] = ['view', 'manage-work-queue', 'add-note']
@@ -150,6 +155,11 @@ const APPROVAL_ACTIONS: DemoAction[] = [
   'manage-specialist-assessments',
   'record-specialist-checklist',
   'approve-specialist-report',
+  // Phase 5A — the approval tier drafts/reviews enforcement cases, directives
+  // and sanctions, but authorised enforcement approval (issue/impose/close)
+  // is reserved for assistant director and above (Spec §19 tiers).
+  'manage-enforcement',
+  'review-enforcement',
 ]
 
 type ProfileSeed = Omit<RolePermissionProfile, 'role' | 'label'>
@@ -215,6 +225,9 @@ const seeds: Record<DemoRole, ProfileSeed> = {
       ...APPROVAL_ACTIONS,
       'approve-assessment',
       'approve-plans',
+      // Phase 5A — assistant director and above hold authorised enforcement
+      // approval (Spec §12.2 wizard step 7, Spec §19).
+      'approve-enforcement',
     ],
     scope: 'department',
     canApprove: true,
@@ -354,11 +367,16 @@ const seeds: Record<DemoRole, ProfileSeed> = {
       // maintains the framework library, but never approves outgoing letters.
       'manage-correspondence',
       'manage-frameworks',
+      // Phase 5A — legal opens cases, drafts directives/sanctions and clears
+      // legal review, but never holds the authorised approval (Spec §12.2:
+      // a proposal is not a legally authorised enforcement decision).
+      'manage-enforcement',
+      'review-enforcement',
     ],
     scope: 'authority',
     canApprove: false,
     canExport: true,
-    restrictedAreas: ['Examination fieldwork', 'Institution editing', 'Correspondence approval', 'Obligation register maintenance'],
+    restrictedAreas: ['Examination fieldwork', 'Institution editing', 'Correspondence approval', 'Obligation register maintenance', 'Authorised enforcement approval'],
   },
   'report-reviewer': {
     portal: false,
@@ -390,7 +408,7 @@ const seeds: Record<DemoRole, ProfileSeed> = {
   },
   'institution-administrator': {
     portal: true,
-    allowedActions: ['view', 'add-note', 'respond-finding', 'manage-remediation', 'upload-evidence'],
+    allowedActions: ['view', 'add-note', 'respond-finding', 'manage-remediation', 'upload-evidence', 'respond-enforcement'],
     scope: 'institution',
     canApprove: false,
     canExport: true,
@@ -406,7 +424,7 @@ const seeds: Record<DemoRole, ProfileSeed> = {
       '/portal/messages',
       '/portal/documents',
     ],
-    allowedActions: ['view', 'respond-finding', 'upload-evidence'],
+    allowedActions: ['view', 'respond-finding', 'upload-evidence', 'respond-enforcement'],
     scope: 'institution',
     canApprove: false,
     canExport: false,
