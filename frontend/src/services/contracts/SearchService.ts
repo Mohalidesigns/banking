@@ -13,6 +13,7 @@ export type SearchEntityGroup =
   | 'Prudential'
   | 'Regulatory'
   | 'Specialist'
+  | 'Intelligence'
 
 export interface SearchResultItem {
   id: string
@@ -37,4 +38,6 @@ export const SEARCH_GROUP_ORDER: SearchEntityGroup[] = [
   'Reports',
   'Prudential',
   'Regulatory',
+  'Specialist',
+  'Intelligence',
 ]

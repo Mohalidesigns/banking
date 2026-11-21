@@ -9,6 +9,7 @@ import {
   FileSpreadsheet,
   FileText,
   Gavel,
+  Globe,
   Library,
   Scale,
   Search,
@@ -24,8 +25,10 @@ import { useUIStore } from '@/store/uiStore'
 /**
  * Global search command overlay (Spec §3.4): keyboard shortcut hint, recent
  * searches, results grouped by Institutions / Examinations / Findings /
- * Returns / Directives / Enforcement / Reports / Prudential / Regulatory, select navigates
- * to the detail page, no-result state and clear action. Mock results only.
+ * Returns / Directives / Enforcement / Reports / Prudential / Regulatory /
+ * Specialist / Intelligence (§13 screens, systemic entries, scenarios,
+ * thematic cycle, peer groups), select navigates to the detail page,
+ * no-result state and clear action. Mock results only.
  */
 const groupIcons: Record<SearchEntityGroup, typeof Building> = {
   Institutions: Building,
@@ -38,6 +41,7 @@ const groupIcons: Record<SearchEntityGroup, typeof Building> = {
   Prudential: Activity,
   Regulatory: Library,
   Specialist: ShieldCheck,
+  Intelligence: Globe,
 }
 
 export function GlobalSearchOverlay() {

@@ -508,13 +508,22 @@ export function CommandCentrePage() {
               </span>
             }
             action={
-              <button
-                type="button"
-                className="cursor-pointer text-xs font-medium text-primary hover:underline"
-                onClick={() => navigate('/app/enforcement')}
-              >
-                Enforcement cases →
-              </button>
+              <span className="flex items-center gap-3">
+                <button
+                  type="button"
+                  className="cursor-pointer text-xs font-medium text-primary hover:underline"
+                  onClick={() => navigate('/app/systemic-risk')}
+                >
+                  Systemic risk watchlist (§13.2) →
+                </button>
+                <button
+                  type="button"
+                  className="cursor-pointer text-xs font-medium text-primary hover:underline"
+                  onClick={() => navigate('/app/enforcement')}
+                >
+                  Enforcement cases →
+                </button>
+              </span>
             }
           />
           <CardBody className="p-0">

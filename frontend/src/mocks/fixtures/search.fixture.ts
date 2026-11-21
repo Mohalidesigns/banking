@@ -4,6 +4,14 @@
  * by the mock search service.
  */
 import { DIRECTIVES, SANCTIONS } from '@/mocks/fixtures/enforcement.fixture'
+import {
+  INTELLIGENCE_REPORTS,
+  MACROPRUDENTIAL_SCENARIOS,
+  PEER_GROUPS,
+  SUPERVISORY_REPORTS,
+  SYSTEMIC_RISK_WATCHLIST,
+  THEMATIC_CYCLE,
+} from '@/mocks/fixtures/intelligence.fixture'
 import { INSTITUTIONS } from '@/mocks/fixtures/institutions.fixture'
 import {
   REGULATORY_CORRESPONDENCE,
@@ -77,20 +85,87 @@ export const SEARCH_RECORDS: SearchResultItem[] = [
     subtitle: `${instName(s2.institutionId)} · ${s2.status} · Demo record`,
     path: `/app/sanctions?reference=${encodeURIComponent(s2.reference)}`,
   })),
-  {
-    id: 'rpt-fsib-2026-q3',
+  // Phase 5B — supervisory reports and intelligence reports derive from the
+  // live fixtures; the Intelligence group covers the five §13 screens plus
+  // the systemic-risk watchlist, macroprudential scenarios and the Q4 2026
+  // thematic cycle.
+  ...SUPERVISORY_REPORTS.map((r): SearchResultItem => ({
+    id: r.id,
     group: 'Reports',
-    title: 'Financial Stability Insight Brief — Q3 2026',
-    subtitle: 'Industry intelligence · Illustrative demo report',
+    title: `${r.reference} — ${r.title}`,
+    subtitle: `${r.typeName} · ${r.period} · ${r.status} · Demo record`,
+    path: `/app/reports?report=${encodeURIComponent(r.reference)}`,
+  })),
+  ...INTELLIGENCE_REPORTS.map((r): SearchResultItem => ({
+    id: r.id,
+    group: 'Reports',
+    title: `${r.reference} — ${r.title}`,
+    subtitle: `${r.theme} · ${r.period} · ${r.status} · Illustrative demo report`,
+    path: `/app/intelligence?tab=intelligence-reports&ir=${encodeURIComponent(r.reference)}`,
+  })),
+  {
+    id: 'intel-reports-screen',
+    group: 'Intelligence',
+    title: 'Supervisory Reports',
+    subtitle: 'Report catalogue & builder · Illustrative demo module',
     path: '/app/reports',
   },
   {
-    id: 'rpt-peer-payments-2026',
-    group: 'Reports',
-    title: 'Peer Benchmarking: Payment Service Banks 2026',
-    subtitle: 'Peer benchmarking · Illustrative demo report',
+    id: 'intel-industry',
+    group: 'Intelligence',
+    title: 'Industry Intelligence',
+    subtitle: 'Industry aggregates & emerging themes · Illustrative demo module',
+    path: '/app/intelligence',
+  },
+  {
+    id: 'intel-peer-benchmarking',
+    group: 'Intelligence',
+    title: 'Peer Benchmarking',
+    subtitle: 'Peer-group comparison · Illustrative demo module',
     path: '/app/peer-benchmarking',
   },
+  {
+    id: 'intel-systemic-risk',
+    group: 'Intelligence',
+    title: 'Systemic Risk',
+    subtitle: 'Systemic-risk watchlist & scenarios · Illustrative demo module',
+    path: '/app/systemic-risk',
+  },
+  {
+    id: 'intel-ai-assistant',
+    group: 'Intelligence',
+    title: 'AI Supervisory Assistant',
+    subtitle: 'Scripted demo assistant — every output labelled Demo AI response',
+    path: '/app/ai-assistant',
+  },
+  ...SYSTEMIC_RISK_WATCHLIST.map((s): SearchResultItem => ({
+    id: s.id,
+    group: 'Intelligence',
+    title: `${s.reference} — ${s.title}`,
+    subtitle: `${s.domain} · ${s.severity} · ${s.status} · Demo systemic-risk entry`,
+    path: `/app/systemic-risk?entry=${encodeURIComponent(s.reference)}`,
+  })),
+  ...MACROPRUDENTIAL_SCENARIOS.map((s): SearchResultItem => ({
+    id: s.id,
+    group: 'Intelligence',
+    title: `${s.reference} — ${s.name}`,
+    subtitle: `${s.severity} scenario · ${s.status} · Simulated demo impacts`,
+    path: `/app/systemic-risk?scenario=${encodeURIComponent(s.reference)}`,
+  })),
+  {
+    id: THEMATIC_CYCLE.id,
+    group: 'Intelligence',
+    title: `${THEMATIC_CYCLE.reference} — ${THEMATIC_CYCLE.title}`,
+    subtitle: 'Q4 2026 thematic cycle · Fictional/anonymised demo content',
+    path: '/app/intelligence?tab=intelligence-reports',
+  },
+  ...PEER_GROUPS.map((g): SearchResultItem => ({
+    id: g.id,
+    group: 'Intelligence',
+    title: `${g.reference} — ${g.name}`,
+    subtitle: `Peer group (${g.basis}) · ${g.memberInstitutionIds.length} members · Demo definition`,
+    path: `/app/peer-benchmarking?group=${encodeURIComponent(g.reference)}`,
+  })),
   // Prudential supervision (Phase 3B) — screens and story indicators.
   {
     id: 'pru-capital',
