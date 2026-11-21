@@ -42,7 +42,7 @@ Session state (demo user, jurisdiction, sidebar/nav-group state) persists
 in `localStorage` under `atheris-reg-prototype-session`. Clear that key to
 reset the demo session.
 
-## What is built (Phases 1–4 complete + Phase 5A — enforcement)
+## What is built (Phases 1–5 complete — enforcement, intelligence & reporting)
 
 - **App shell** — navy sidebar with the full Spec §3.2 nav tree (role-aware,
   with live actionable queue counts), topbar with global search (⌘K),
@@ -287,12 +287,74 @@ reset the demo session.
   an Enforcement group (cases, sanctions, derived directive entries);
   finding detail and the remediation drawer carry Supervisory Action
   (§12) deep-link panels.
+- **Supervisory Reports (Spec §13.1)** (`/app/reports`) — the thirteen-type
+  report catalogue, report register with stats/filters/`?report=REF` deep
+  links, and the full report builder (type → institution/portfolio →
+  reporting period → approved sections → data scope → preview → save draft
+  / route for review). Report detail carries version, status, author,
+  reviewer, approval trail, evidence & source references (live chips into
+  the story-world), comments and the export action. Lifecycle: Draft → In
+  Review → Approved/Returned → **Generated (demo)** — the export/print run
+  is a confirm-guarded SIMULATION with an honesty note, exactly like the
+  specialist report workflow. Gating: `manage-reports` (analysts/legal/
+  review tier+), `review-reports` (review tier — requests changes but
+  NEVER approves), `approve-reports` (approval tier only, §19). Seeds are
+  story-anchored: RPT-2026-014 (Meridian AML examination report, In Review,
+  sourced from EXM-2026-014 → FND-2026-101/107 → CAP-2026-003 →
+  DIR-2026-004 → ENF-2026-001), RPT-2026-011 (Vanguard capital, Approved),
+  RPT-2026-002 + RPT-2025-031 (Generated (demo)), RPT-2026-009 (industry
+  risk draft on the Q4 2026 thematic cycle).
+- **Industry Intelligence (Spec §13.2)** (`/app/intelligence`) — the seven
+  spec tabs: Industry Overview (aggregate CAR/NPL/LCR trend lines
+  **derived from the same institution snapshots** the profiles use,
+  clickable risk donut, top-4 asset concentration, emerging-risk-theme
+  cards with live anchor chips), Peer Groups (cards deep-linking Peer
+  Benchmarking), Sector Exposure (chart + fictional demo table),
+  Interconnectedness (fictional third-party providers with criticality and
+  dependent institutions; interbank exposure map with the Vanguard
+  contagion rows shaded), Systemic Risk (watchlist SR-2026-001…004 with
+  indicator/mitigation drawers), Macroprudential Scenarios (MPS-2026-001…
+  003 with simulated-impact tables labelled "never official results") and
+  Intelligence Reports (IR register + the gated Journey E step-6 draft
+  generator). The **Q4 2026 thematic cycle THC-2026-Q4** (AML transaction
+  monitoring & cyber resilience) anchors the report/intelligence content
+  and states its fictional/anonymised notice. All cross-institution views
+  carry the §13.2 permission-aware note; every figure is labelled
+  illustrative demo data.
+- **Peer Benchmarking (Spec §13.3)** (`/app/peer-benchmarking`) — peer
+  groups by category/size/business model/jurisdiction/systemic importance,
+  indicator selection (CAR/NPL/LCR/ROA/ROE/assets), period selection,
+  comparison table with median/quartile/min/max rows, institution bars and
+  eight-quarter group-median trend lines, distribution cards and a gated
+  authorised-comparison CSV export. Statistics are computed from the
+  shared snapshots; **confidentiality protection:** groups under three
+  members mask institution names and suppress distribution statistics
+  with an on-page rule note. `?group=PG-…` deep links resolve.
+- **Systemic Risk** (`/app/systemic-risk`) — dedicated sidebar destination
+  over the same §13.2 dataset: watchlist register with `?entry=SR-…`
+  drawers (likelihood/impact, indicators, mitigation, live story chips
+  into ENF-2026-002/SAN-2026-001/DIR-2026-004/THC-2026-Q4) and the
+  macroprudential scenario library with `?scenario=MPS-…` drawers
+  (Journey E step 5), linked to the §8.4 institution stress runs.
+- **AI Supervisory Assistant (Spec §13.4)** (`/app/ai-assistant`) —
+  conversation panel with the seven §13.4 capabilities as suggested
+  prompts, institution/period/record context selector, source-documents
+  panel with simulated-retrieval references that deep-link into the real
+  demo records, draft-analysis panel with copy/export, and the
+  conversation-history view (title, date, user, linked institution/
+  examination). **There is no real AI**: responses are scripted demo text
+  and every assistant message permanently carries the "Demo AI response"
+  label plus the §13.4/§17.4 disclaimer (never verified legal
+  interpretation, never actual institution analysis, session-only).
+  Gated by `use-ai-assistant` (regulator roles; institution and read-only
+  roles refused with a designed permission note).
 - **Coherent demo dataset** — eight fictional institutions (Meridian
   Commercial Bank, Northstar Merchant Bank, Unity Non-Interest Bank,
   Crestline Payment Bank, Aurora Savings & Loans, Delta Microfinance,
   Sentinel Custody & Trust, Vanguard Regional Bank) plus examinations,
   findings, returns, alerts, risk assessments, plans, corrective actions,
-  enforcement cases and a work queue telling one story (Spec §17.5).
+  enforcement cases, reports, intelligence artefacts and a work queue
+  telling one story (Spec §17.5).
   Journey A (§22) runs end-to-end on linked anchors: EXM-2026-014 →
   FND-2026-101 → CAP-2026-003. **Journey B (§22) is complete end-to-end:**
   SUB-2026-0144 (Northstar MPR-04, LCR 104.2) → validation warnings →
@@ -300,7 +362,13 @@ reset the demo session.
   step 4 (prudential indicators) served by the LCR detail reading anchored
   to the same story; EWA-2026-008 links enforcement case ENF-2026-002 and
   the Vanguard capital breach rows (SUB-2026-0143 rejected, November
-  resubmission awaiting review).
+  resubmission awaiting review). **Journey C (§22) is complete** (Phase
+  5A): FND-2026-101 → ENF-2026-001 → authorised approval → DIR-2026-004 →
+  CAP-2026-003 remediation evidence → supervisory closure decision, proven
+  by service and page tests. **Journey E (§22) is complete** (Phase 5B):
+  industry dashboard → PG-LARGE peer group → benchmark comparison →
+  aggregate prudential trends → MPS-2026-001 systemic scenario → draft
+  intelligence report generated on THC-2026-Q4 (demo).
 
 ## Stack
 
@@ -345,7 +413,10 @@ src/
 │                   panels; all six domain instances — governance, ERM,
 │                   cyber, AML, operations, consumer protection),
 │                   enforcement/ (register, case detail, directives,
-│                   sanctions, CAP register), errors/
+│                   sanctions, CAP register),
+│                   intelligence/ (industry intelligence, systemic risk,
+│                   peer benchmarking, supervisory reports, AI assistant,
+│                   shared §13 panels), errors/
 ├── hooks/          useMediaQuery (responsive shell)
 ├── layouts/        RegulatorLayout, AuthLayout, InstitutionPortalLayout
 ├── mocks/          fixtures/ + repositories/ (never imported by components)
@@ -360,7 +431,9 @@ src/
 │   │               LiquidityTreasury/StressTesting/IndicatorCatalogue),
 │   │               RegulatoryService (Framework/Obligation/Correspondence),
 │   │               SpecialistService (§9 domains),
-│   │               EnforcementService (§12 cases/directives/sanctions)
+│   │               EnforcementService (§12 cases/directives/sanctions),
+│   │               IntelligenceService (§13 reports/intelligence/
+│   │               benchmarking/AI assistant)
 │   └── mock/       Mock* implementations over the repositories
 ├── store/          sessionStore, notificationStore, uiStore, navCountStore
 ├── styles/         tokens.css, index.css
@@ -368,7 +441,8 @@ src/
                     examination.ts, finding.ts, returns.ts, surveillance.ts,
                     prudential.ts (§8.1–§8.5), regulatory.ts (§10.1–§10.3),
                     specialist.ts (§9, all six domains),
-                    enforcement.ts (§12.1–§12.3)
+                    enforcement.ts (§12.1–§12.3),
+                    intelligence.ts (§13.1–§13.4)
 ```
 
 **Rule (Spec §18.3):** components import service *interfaces* from
@@ -382,13 +456,15 @@ A future `Api*Service` (Spring Boot) slots in without redesigning screens.
 - **<768px:** sidebar becomes an overlay drawer (topbar menu trigger,
   Escape/backdrop closes); grids stack; tables scroll horizontally.
 
-## Known boundaries after Phase 5A
+## Known boundaries after Phase 5B
 
 - All five prudential screens (Spec §8.1–§8.5), all three regulatory
   administration screens (Spec §10.1–§10.3), **all six specialist
-  domains (§9.1–§9.6)** and the **full §12 enforcement chain** (register,
-  case detail, directives, sanctions, CAP register) are live — Phase 4 is
-  complete and Phase 5A is complete. **Journey B (§22) is demonstrable
+  domains (§9.1–§9.6)**, the **full §12 enforcement chain** (register,
+  case detail, directives, sanctions, CAP register) and **all five §13
+  intelligence & reporting screens** (supervisory reports, industry
+  intelligence, peer benchmarking, systemic risk, AI assistant) are live —
+  **Phase 5 is complete**. **Journeys B, C and E (§22) are demonstrable
   end-to-end**, the **Phase-4 acceptance (§21)** is demonstrable on two
   specialist domains (CYBA-2026-001 ↔ MBA/CYB/2025, AMLA-2026-001 ↔
   MBA/AML/2023), and the **Phase-5 acceptance chain FND-2026-101 →
@@ -419,16 +495,32 @@ A future `Api*Service` (Spring Boot) slots in without redesigning screens.
   dispatch are all simulated; AI-extracted requirements are labelled
   "Demo AI response" until approved in-session. No real files are stored
   and no real communications are ever sent.
-- Global search and dashboard deep-links to remaining Phase 5B modules
-  (supervisory reports, industry intelligence, peer benchmarking,
-  systemic risk, AI assistant) land on designed placeholders until their
-  chunk.
+- **The AI assistant contains NO real AI** (§13.4/§17.4): responses are
+  scripted demo text per capability with `{institution}`/`{period}`
+  interpolation, retrieval is simulated (source refs resolve to real demo
+  records), conversations live only in the prototype session, and every
+  assistant message permanently carries the "Demo AI response" label and
+  disclaimer. Draft-analysis copy/export carries the same label.
+- Report generation/issuance and intelligence-report generation are
+  simulated; terminal states read "Generated (demo)"/"Published (demo)"
+  with explicit no-real-document notes. Report lifecycle moves, comments
+  and generated drafts persist only for the browser session and reset via
+  the Command Centre "Refresh demo data" action.
+- Industry aggregates and all §13.3 benchmark statistics are derived from
+  the shared institution snapshots (asset-weighted aggregates; median/
+  quartiles per peer group) and labelled illustrative; sector exposures,
+  third-party providers (all names fictional), interbank links, systemic
+  severities and macroprudential scenario impacts are seeded demo
+  narrative — never official statistics or results. Peer groups under
+  three members mask institution names and suppress distribution stats
+  (§13.3 confidentiality).
 - Indicator readings for NSFR/PC/DC/FXOP/LEV use seeded four-period demo
   histories; only CAR/LCR/NPL derive from the full eight-quarter snapshot
   series.
-- Portal screens remain Phase 6 placeholders; portal roles only switch the
-  layout and navigation visibility. Institution roles are refused every
-  regulatory and specialist mutation (`assertRegulator`).
+- Portal screens, the admin/* suite, Notifications and My Profile remain
+  Phase 6 placeholders; portal roles only switch the layout and navigation
+  visibility. Institution roles are refused every regulatory, specialist
+  and §13 mutation (`assertRegulator`).
 - The JS bundle exceeds 500 kB (Recharts weight); code-splitting is
   scheduled for the Phase 7 hardening pass.
 

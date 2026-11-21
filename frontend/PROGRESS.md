@@ -1036,3 +1036,181 @@ wrote this entry + README update directly.
   Q4 2026 thematic cycle (AML & cyber resilience) for report/intelligence
   content.
 - Consider the Phase-7 code-splitting pass if the bundle keeps growing.
+
+---
+
+## Phase 5B — Intelligence, reports and AI (Spec §13); Phase 5 complete (21–22 Nov 2026)
+
+Second half of Spec §21 Phase 5: the five remaining Phase-5 placeholders
+(reports, intelligence, peer-benchmarking, systemic-risk, ai-assistant) are
+live; Phase-6 moduleRoute placeholders untouched. Journeys C and E (§22)
+are both demonstrable. Twelve units, one commit each (`4cc0a0d`…docs); the
+two highest content-filter-risk units (Industry Intelligence, AI Assistant)
+were banked first after the data layer, per the brief.
+
+**Built (12 units):**
+
+1. **Domain types** (`4cc0a0d`) — `types/intelligence.ts`: §13.1 reports
+   (13-type catalogue, Draft → In Review → Approved/Returned →
+   **Generated (demo)** lifecycle, approval trail, source refs with live
+   links), §13.2 industry intelligence (aggregate trend points derived
+   from the shared snapshots, sector/third-party/interbank exposure,
+   emerging themes, systemic-risk watchlist, macroprudential scenarios,
+   thematic cycle, intelligence reports), §13.3 peer benchmarking (peer
+   groups, indicator specs, median/quartile stats with a `suppressed`
+   confidentiality flag), §13.4 AI assistant (seven capabilities,
+   conversations, messages carrying the permanent `demoAiLabel` +
+   disclaimer fields).
+2. **Fixtures + repository** (`19ae544`) — `intelligence.fixture.ts` over
+   the ONE story-world: **THC-2026-Q4** thematic cycle (AML transaction
+   monitoring & cyber resilience, fictional/anonymised notice) anchoring
+   EXM-2026-014/005, FND-2026-101/107/062/066, CAP-2026-003/008,
+   DIR-2026-004 and AMLA/CYBA-2026-001/002; five report seeds APPENDED
+   (RPT-2026-014 Meridian AML In Review with the full Journey-C anchor
+   chain, RPT-2026-011 Vanguard capital Approved ← SUB-2026-0143/
+   ENF-2026-002/SAN-2026-001, RPT-2026-002 Northstar + RPT-2025-031
+   Generated (demo), RPT-2026-009 industry-risk draft on the cycle);
+   emerging themes ERT-2026-01…04; eight fictional sector exposures; five
+   FICTIONAL third-party providers (CoreBank Systems, PaySwitch Nexus, …);
+   eight interbank exposures (Vanguard contagion rows); systemic watchlist
+   SR-2026-001…004; macroprudential scenarios MPS-2026-001…003;
+   intelligence reports IR-2026-003/004/005 (titles reconcile with the
+   Phase-1 search stubs they replace); seven peer groups (PG-ALL/LARGE/
+   MID/SMALL/COMM/RETAIL/SIB); scripted AI responses for all seven §13.4
+   capabilities + suggested prompts + two seeded history conversations.
+   `intelligenceRepository` DERIVES industry aggregates and benchmark
+   statistics from `FINANCIAL_SNAPSHOTS` (no parallel figures), owns the
+   mutable report/IR/AI-conversation state, and resets via demoDataReset;
+   `resolveStoryLink` maps every story ref to a live route; storyRefs
+   gained `INTELLIGENCE_STORY` + five ref maps. All seeds appended —
+   enforcement suite re-run green (no demoUuid drift).
+3. **Service + role gating** (`57b819d`) — `IntelligenceService` contract
+   and `MockIntelligenceService`; four new DemoActions
+   (`manage-reports`, `review-reports`, `approve-reports`,
+   `use-ai-assistant`) through the §19 tiers: review tier drafts/routes
+   and requests changes but NEVER approves; approval tier approves and
+   runs the simulated export; analysts/legal/specialists draft;
+   report-reviewer gained its core `review-reports` purpose; institution
+   roles refused everything (assertRegulator); notifications on
+   draft/route/review/approve/generate.
+4. **Industry Intelligence** (`133fd82`, §13.2) — /app/intelligence with
+   the seven spec tabs (Industry Overview · Peer Groups · Sector Exposure
+   · Interconnectedness · Systemic Risk · Macroprudential Scenarios ·
+   Intelligence Reports): snapshot-derived aggregate CAR/NPL/LCR trend
+   lines, clickable risk donut, top-4 concentration, emerging-theme cards
+   with live anchor chips, peer-group cards deep-linking Peer Benchmarking,
+   sector chart/table, fictional-provider and interbank tables (Vanguard
+   contagion rows shaded, SR-2026-001 link), systemic watchlist table +
+   drawer, scenario cards + simulated-impact drawers, the THC-2026-Q4
+   banner and the gated Journey E step-6 draft generator. Shared
+   `panels.tsx` (honesty pills, source chips, entry/scenario/IR details).
+5. **AI Supervisory Assistant** (`b5f9787`, §13.4) — /app/ai-assistant:
+   conversation panel, seven suggested prompts, institution/period/record
+   context selector, source-documents panel (simulated retrieval with live
+   deep links + honesty notes), draft-analysis panel with copy/export,
+   conversation-history view (title, date, user, linked institution/
+   examination). Every assistant message permanently labelled **"Demo AI
+   response"** with the §13.4/§17.4 disclaimer (no real AI, session-only,
+   never verified legal interpretation); gated by `use-ai-assistant` with
+   a designed permission note.
+6. **Supervisory Reports** (`135dff0`, §13.1) — /app/reports: thirteen-
+   type catalogue, register with stats/filters/`?report=` deep links, the
+   full builder (type → institution/portfolio → period → approved sections
+   → data scope → preview → save draft / route for review), detail drawer
+   (version, status, author, reviewer, approval trail, evidence/source
+   chips, comments) and the tier-gated lifecycle ending in the
+   confirm-guarded simulated export → **Generated (demo)** with the
+   honesty note, exactly like the specialist report workflow.
+7. **Systemic Risk page** (`543bb9d`) — /app/systemic-risk: dedicated
+   sidebar destination over the SAME dataset as the intelligence tab
+   (shared panels): watchlist register with `?entry=` drawers and the
+   scenario library with `?scenario=` drawers (Journey E step 5),
+   simulated-never-official labelling, link to the §8.4 stress runs.
+8. **Peer Benchmarking** (`02dfdb2`, §13.3) — /app/peer-benchmarking:
+   group/period/indicator selectors (`?group=` deep link, defaults to the
+   Journey E PG-LARGE), comparison table with median/Q1/Q3/min/max rows,
+   institution bars and eight-quarter group-median trends, distribution
+   cards, gated CSV export. **§13.3 confidentiality:** groups under three
+   members mask names ("Institution A (masked)") and suppress statistics
+   with an on-page rule note.
+9. **Cross-wiring** (`a5bdc15`) — global search gained an Intelligence
+   group (five screens, SR entries, MPS scenarios, THC-2026-Q4, PG groups)
+   and the Reports group now derives from the live fixtures (replacing the
+   two Phase-1 stubs); SEARCH_GROUP_ORDER gained Specialist (was missing)
+   and Intelligence; Command Centre watchlist card deep-links the §13.2
+   systemic-risk watchlist; Journey C re-verified (enforcement suites
+   24/24 green — §22 steps 1–8 need no §13 artefact).
+10. **Sequencing fix** (`35c50da`) — report/IR reference generation parsed
+    `split('-')[1]` (the year) instead of the sequence segment; caught
+    before commit of any UI that depended on it.
+11. **Service tests** (`8c4ebda`) — 17 tests: catalogue completeness,
+    Journey-C anchor chain with live links, full lifecycle with tier
+    separation and honest terminal state, export-before-approval refused,
+    institution/read-only refusals, aggregates + PG-LARGE medians
+    recomputed by hand from the snapshots, §13.3 suppression, trends,
+    scripted-AI labelling/sources/history/gating, demo-data reset.
+12. **Page-flow tests** (`0d48691`) — 14 tests: overview + permission note,
+    Journey E steps 2–3 click-through, systemic drawer anchors,
+    interconnectedness, Journey E step-6 generator + read-only gating,
+    systemic-risk scenario drawer (step 5), PG-COMM suppression, AI ask
+    flow (badge/disclaimer/source chips/story figure), AI history, AI
+    refusal, report register/catalogue, builder flow, tier-gated
+    approve → Generate & export (demo). Assertions ordered against the
+    120 ms mock latency (post-response-only waits); plural queries and
+    explicit unmount per the 3A/4B lessons.
+13. **Docs** (this commit) — PROGRESS 5B entry + README "What is built" →
+    Phase 5 complete, new §13 section, structure tree, Known boundaries
+    after Phase 5B.
+
+**Verified (real output, 21–22 Nov 2026):**
+
+- `npx tsc --noEmit` → clean (run after every unit).
+- `npm run lint` → oxlint: **0 errors, 101 warnings** — baseline 83 + 18
+  new accepted `set-state-in-effect` React-Compiler advisories on the new
+  pages' standard async-load/deep-link-sync pattern (same documented class
+  as 2A–5A).
+- Targeted vitest: `intelligenceWorkflow.test.ts` **17/17**,
+  `Intelligence5B.test.tsx` **14/14**, enforcement suites (Journey C
+  re-verify) **24/24**, regression set (App, CommandCentre, SidebarRoles,
+  LoginPage) **12/12**. Full gate left to the lead per brief.
+- Every page smoke-rendered in jsdom before its commit (throwaway smoke
+  files removed before committing).
+
+**Decisions / deviations:**
+
+- No new libraries. No changes to Modal/Drawer (the onClose-ref pattern
+  was reused as-is).
+- Industry aggregates and ALL benchmarking statistics are derived from the
+  existing `FINANCIAL_SNAPSHOTS` (asset-weighted aggregates; median/
+  quartiles per peer group) — §13.2/§13.3 figures can never drift from the
+  institution profiles. Only genuinely new narrative content (sectors,
+  providers, interbank links, systemic entries, scenarios, AI scripts) is
+  seeded, and all of it is labelled illustrative/fictional.
+- The AI assistant is 100% scripted: per-capability canned responses with
+  `{institution}`/`{period}` interpolation; retrieval is simulated but
+  every source ref resolves to a real demo record route. Label +
+  disclaimer ride on the message record itself (`demoAiLabel`,
+  `disclaimer`) so no surface can forget them.
+- `report-reviewer` gained `review-reports` + `use-ai-assistant` (its §19
+  purpose); read-only supervisor is refused the AI assistant (conversation
+  creation is a write action in the demo model).
+- The two Phase-1 hardcoded search stubs (FSIB Q3 / PSB benchmarking)
+  became real IR-2026-003/004 fixture records with the same titles.
+- SEARCH_GROUP_ORDER previously omitted 'Specialist' (sorted at -1);
+  fixed while adding 'Intelligence' — no behaviour regressions (search
+  suites green).
+
+**Next chunk owes (Phase 6 — user access management & institution portal; Spec §21):**
+
+- Users/Roles/Permissions/Teams/Workflow Configuration/Jurisdictions/
+  Institution Categories/Audit Trail/Settings (`admin/*`), Notifications
+  page, My Profile, and the eleven Institution Portal screens — swap the
+  Phase-6 `moduleRoute(...)` placeholders only. Acceptance: regulator and
+  institution roles with different navigation, page access and actions
+  (the §19 profile matrix in `config/roles.ts` and the role switcher
+  already demonstrate most of this; Phase 6 builds the administration
+  surfaces over it).
+- `identity.fixture.ts` (17 demo users) and the notification repository
+  are ready anchors; the audit-trail screen can aggregate the existing
+  per-module audit/event arrays.
+- Consider the Phase-7 code-splitting pass if the bundle keeps growing.
