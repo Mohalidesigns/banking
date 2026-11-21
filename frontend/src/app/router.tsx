@@ -48,6 +48,7 @@ import { AmlPage } from '@/features/specialist/AmlPage'
 import { OperationsPage } from '@/features/specialist/OperationsPage'
 import { ConsumerProtectionPage } from '@/features/specialist/ConsumerProtectionPage'
 import { RegulatoryObligationsPage } from '@/features/regulatory/RegulatoryObligationsPage'
+import { IndustryIntelligencePage } from '@/features/intelligence/IndustryIntelligencePage'
 import { ReturnsDashboardPage } from '@/features/returns/ReturnsDashboardPage'
 import { ReturnSubmissionDetailPage } from '@/features/returns/ReturnSubmissionDetailPage'
 import { SurveillancePage } from '@/features/surveillance/SurveillancePage'
@@ -374,7 +375,11 @@ export const router = createBrowserRouter([
 
       // Intelligence & reporting
       { path: 'reports', ...moduleRoute('Supervisory Reports', 5) },
-      { path: 'intelligence', ...moduleRoute('Industry Intelligence', 5) },
+      {
+        path: 'intelligence',
+        handle: { breadcrumb: 'Industry Intelligence', phase: 5 } satisfies RouteHandle,
+        Component: IndustryIntelligencePage,
+      },
       { path: 'peer-benchmarking', ...moduleRoute('Peer Benchmarking', 5) },
       { path: 'systemic-risk', ...moduleRoute('Systemic Risk', 5) },
       { path: 'ai-assistant', ...moduleRoute('AI Supervisory Assistant', 5) },
