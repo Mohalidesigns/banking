@@ -15,6 +15,14 @@ import {
   SANCTION_ID_BY_REF,
 } from '@/mocks/fixtures/enforcement.fixture'
 import {
+  INTELLIGENCE_REPORT_ID_BY_REF,
+  INTELLIGENCE_STORY,
+  PEER_GROUP_ID_BY_REF,
+  REPORT_ID_BY_REF,
+  SCENARIO_ID_BY_REF,
+  SYSTEMIC_RISK_ID_BY_REF,
+} from '@/mocks/fixtures/intelligence.fixture'
+import {
   CAPITAL_BREACHES,
   LOAN_SAMPLES,
   STRESS_RUNS,
@@ -112,6 +120,11 @@ export const STORY = {
   // FND-2026-101 → ENF-2026-001 → DIR-2026-004 → CAP-2026-003 → closure
   // review, plus the Vanguard licence-suspension showcase (ENF-2026-002).
   ...ENFORCEMENT_STORY,
+  // Phase 5B — intelligence & reporting anchors (Spec §13): the Q4 2026
+  // thematic cycle (THC-2026-Q4), story-anchored supervisory reports, the
+  // systemic-risk watchlist and macroprudential scenarios, the Journey E
+  // peer group and the seeded AI assistant conversation.
+  ...INTELLIGENCE_STORY,
 } as const
 
 // Phase 4A — regulatory administration ref lookups (Spec §10).
@@ -133,6 +146,21 @@ export { DIRECTIVE_ID_BY_REF }
 
 /** Sanction/penalty reference (SAN-…) -> sanction id (Phase 5A). */
 export { SANCTION_ID_BY_REF }
+
+/** Supervisory report reference (RPT-…) -> report id (Phase 5B). */
+export { REPORT_ID_BY_REF }
+
+/** Intelligence report reference (IR-…) -> report id (Phase 5B). */
+export { INTELLIGENCE_REPORT_ID_BY_REF }
+
+/** Systemic-risk watchlist reference (SR-…) -> entry id (Phase 5B). */
+export { SYSTEMIC_RISK_ID_BY_REF }
+
+/** Macroprudential scenario reference (MPS-…) -> scenario id (Phase 5B). */
+export { SCENARIO_ID_BY_REF }
+
+/** Peer group reference (PG-…) -> group id (Phase 5B). */
+export { PEER_GROUP_ID_BY_REF }
 
 /** Regulatory framework code (MBA/…) -> framework id. */
 export { FRAMEWORK_ID_BY_CODE }

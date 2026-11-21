@@ -7,6 +7,7 @@ import { enforcementRepository } from '@/mocks/repositories/enforcementRepositor
 import { examinationRepository } from '@/mocks/repositories/examinationRepository'
 import { evidenceRepository } from '@/mocks/repositories/evidenceRepository'
 import { findingRepository } from '@/mocks/repositories/findingRepository'
+import { intelligenceRepository } from '@/mocks/repositories/intelligenceRepository'
 import { libraryRepository } from '@/mocks/repositories/libraryRepository'
 import { notificationRepository } from '@/mocks/repositories/notificationRepository'
 import { planRepository } from '@/mocks/repositories/planRepository'
@@ -24,6 +25,7 @@ export function resetAllDemoData(): void {
   examinationRepository.reset()
   evidenceRepository.reset()
   findingRepository.reset()
+  intelligenceRepository.reset()
   libraryRepository.reset()
   planRepository.reset()
   prudentialRepository.reset()
