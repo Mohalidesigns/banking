@@ -924,3 +924,115 @@ CAP-2026-003/DIR-2026-004 chips) since 4A.
   refs it needs.
 - Consider the Phase-7 code-splitting pass if the bundle keeps growing.
 
+
+---
+
+## Phase 5A — Enforcement & supervisory action (§12) (20–21 Nov 2026)
+
+First half of Spec §21 Phase 5: the complete §12 enforcement chain over
+the existing demo dataset (no parallel data). Units 1–10 were committed at
+fine cadence (`32a28c1`…`dee985a`); the chunk agent died before the final
+docs unit, so the lead salvaged the untracked page-test file (one unused
+`within` import removed to pass tsc), committed it, ran the full gate and
+wrote this entry + README update directly.
+
+**Built (10 units + docs):**
+
+1. **Domain types** (`32a28c1`) — `types/enforcement.ts` (338 lines):
+   enforcement cases (§12.1/§12.2 lifecycle, basis, proposed measure,
+   reviews, institution responses, monitoring, closure review, audit),
+   supervisory directives and sanctions/penalties (§12.3). The CAP
+   register deliberately reuses the remediation `CorrectiveActionDetail`
+   contract — no second CAP dataset.
+2. **Fixtures + repository** (`1ec3637`) — case detail seeds ENF-2026-001
+   (Meridian, from FND-2026-101) and ENF-2026-002 (Vanguard restructuring,
+   from EWA-2026-008), appended closed ENF-2025-001; directive register
+   DIR-2026-002/004; SAN-2026-001 imposed (Vanguard licence suspension) +
+   SAN-2026-002 demo proposal (Meridian monetary penalty). Mutable
+   `enforcementRepository` (wizard open, review stages, responses,
+   monitoring, closure review; directive issue/respond/extend/monitor/
+   close; sanction propose/review/impose/appeal/lift), `storyRefs.ts`
+   ENFORCEMENT_STORY anchors + ref maps, demoDataReset registration.
+3. **Service contract + role-gated mock** (`66a5575`) — four new
+   DemoActions (`manage/review/approve/respond-enforcement`) wired through
+   the §19 tiers: legal officer drafts + reviews but NEVER approves;
+   authorised approval at assistant-director+; institution roles respond
+   only. **§12.2 hard rule:** directive issuance is refused until the case
+   carries an authorised-approval review event.
+4. **Enforcement Register (§12.1)** (`17f4a64`) — full spec column/filter
+   set, stat cards, live finding/institution deep links, role-gated CSV
+   export, six-step Open Case wizard (§12.2 steps 1–7) routing into legal
+   review.
+5. **Case detail (§12.2)** (`cf2994f`) — all eleven spec tabs, role-gated
+   review/approval workflow with the authorised-approval hard rule,
+   issue-directive form, institution response, CAP tab over the shared
+   remediation records, closure-review checklist and decision, audit
+   history.
+6. **Supervisory Directives (§12.3)** (`149cf15`) — deadline & escalation
+   tracker stats, closure-validation queue, detail drawer with required
+   actions, responses, extension request/decision, monitoring and audit;
+   `?reference=` deep-link support.
+7. **Sanctions & Penalties (§12.3)** (`cc6462c`) — propose → legal review
+   → authorise → impose → appeal/lift lifecycle; proposals are labelled
+   with proposal-honesty (never presented as authorised decisions);
+   monetary totals as demo MRD figures; `?reference=` drawer.
+8. **Corrective Action Plans register (§12.3)** (`6248575`) —
+   supervisory-side view over the EXISTING remediation records:
+   enforcement-case backlinks, deadline & escalation tracker,
+   closure-validation queue reusing role-gated
+   `remediationService.decideClosure`, `?cap=`/`?case=` deep links.
+   Directives page checkbox switched to the shared Checkbox control.
+9. **Cross-wiring** (`5174fe2`) — `relationFor` now resolves
+   directive/enforcement refs to live routes: every DIR-/ENF- chip
+   app-wide (findings, obligations, specialist assessments, profile
+   enforcement tab, correspondence) became navigable and stale Phase-5
+   labels were removed (4 test files updated to assert live links);
+   global search gained an Enforcement group (cases + sanctions) plus
+   derived directive entries with `?reference=` deep links; finding
+   detail + remediation drawer gained Supervisory Action (§12) deep-link
+   panels; EWA-2026-008 linkedAction resolves to the case detail; Command
+   Centre watchlist links the enforcement register.
+10. **Tests** (`91f2c98`, `dee985a`) — 10 service-level tests (the
+    **Phase-5 acceptance chain FND-2026-101 → ENF-2026-001 →
+    DIR-2026-004 → CAP-2026-003 → closure review** proven end-to-end,
+    Vanguard ENF-2026-002/SAN-2026-001 showcase, §19 role gates, §12.2
+    issuance hard rule, sanction lifecycle, ref-or-id lookups, demo-data
+    reset) + 14 page-flow tests (register columns/filters/row-nav/
+    read-only gating/wizard validation, eleven-tab detail with hard-rule
+    and demo-recommendation labelling, the §21 acceptance click-through,
+    directives deep-link drawer, sanctions proposal-honesty and imposed-
+    suspension labelling, CAP deep link + case back-links).
+11. **Docs (lead)** — this entry + README "What is built" → Phase 5A.
+
+**Verified (real output, lead-run 21 Nov 2026):**
+
+- `npm run build` → tsc clean; ✓ built (2.65 MB JS / 660 kB gzip; >500 kB
+  Recharts advisory unchanged, code-splitting still deferred to Phase 7).
+- `npm run lint` → oxlint: **0 errors, 83 warnings** — baseline 75 + 8 new
+  accepted `set-state-in-effect` advisories on the new pages' standard
+  async-load pattern (same documented class as 2A–4C).
+- `npm test` → **32 files, 218 tests, all passing** (194 prior + 24 new:
+  10 service-level + 14 page-flow).
+
+**Decisions / deviations:**
+
+- No new libraries.
+- The CAP register is a supervisory-side VIEW over the remediation module's
+  records (Spec §12.3 one-dataset rule); closure decisions still go
+  through `remediationService.decideClosure` and its gating.
+- Salvaged test file needed one fix before tsc passed: unused `within`
+  import removed (recorded in the commit message).
+- Sanctions proposals and system recommendations carry explicit
+  honesty labelling per §17.4 — never rendered as authorised decisions.
+
+**Next chunk owes (Phase 5B — intelligence, reports and AI; Spec §21):**
+
+- Supervisory reports, industry intelligence, peer benchmarking, systemic
+  risk, AI assistant (labelled "Demo AI response" per §17.4). Swap the
+  remaining Phase-5 `moduleRoute(...)` placeholders only.
+- Journeys C and E (§22) must be demonstrable at the end of Phase 5.
+  Fixture anchors ready: ENF-2026-001/002, DIR-2026-002/004, SAN-2026-
+  001/002, the CAP population, Vanguard restructuring story, and the
+  Q4 2026 thematic cycle (AML & cyber resilience) for report/intelligence
+  content.
+- Consider the Phase-7 code-splitting pass if the bundle keeps growing.

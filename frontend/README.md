@@ -42,7 +42,7 @@ Session state (demo user, jurisdiction, sidebar/nav-group state) persists
 in `localStorage` under `atheris-reg-prototype-session`. Clear that key to
 reset the demo session.
 
-## What is built (Phase 1 + Phase 2 + Phase 3A + Phase 3B + Phase 4 — complete)
+## What is built (Phases 1–4 complete + Phase 5A — enforcement)
 
 - **App shell** — navy sidebar with the full Spec §3.2 nav tree (role-aware,
   with live actionable queue counts), topbar with global search (⌘K),
@@ -252,6 +252,41 @@ reset the demo session.
   `?institution=` deep links resolve; the examination library and findings
   register gained `?search=` so requirement↔procedure and finding chips
   land filtered.
+- **Enforcement & Supervisory Action (Spec §12)** —
+  **Enforcement Register** (`/app/enforcement`, §12.1): full spec
+  column/filter set, stat cards, live finding/institution deep links,
+  role-gated CSV export and the six-step Open Case wizard (§12.2 steps
+  1–7) routing into legal review. **Case detail**
+  (`/app/enforcement/:caseId`, §12.2): all eleven spec tabs, role-gated
+  review/approval workflow with the authorised-approval **hard rule**
+  (directive issuance is refused until the case carries an
+  authorised-approval review event; legal officer reviews but never
+  approves, approval at assistant-director+, institution roles respond
+  only), issue-directive form, institution response, CAP tab over the
+  shared remediation records, closure-review checklist and decision,
+  audit history. **Supervisory Directives** (`/app/directives`, §12.3):
+  deadline & escalation tracker, closure-validation queue, detail drawer
+  with required actions, responses, extension request/decision,
+  monitoring and audit; `?reference=DIR-…` deep links. **Sanctions &
+  Penalties** (`/app/sanctions`, §12.3): propose → legal review →
+  authorise → impose → appeal/lift lifecycle with proposal-honesty
+  labelling (proposals never presented as authorised decisions), demo
+  MRD monetary totals, `?reference=SAN-…` drawer. **Corrective Action
+  Plans register** (`/app/corrective-action-plans`, §12.3): a
+  supervisory-side view over the EXISTING remediation records (no
+  parallel dataset) with enforcement-case backlinks, deadline tracker,
+  closure-validation queue reusing role-gated
+  `remediationService.decideClosure`, and `?cap=`/`?case=` deep links.
+  Story: ENF-2026-001 (Meridian, from FND-2026-101) → DIR-2026-004 →
+  CAP-2026-003 → closure review is the **Phase-5 acceptance chain**,
+  proven by tests; ENF-2026-002 (Vanguard restructuring, from
+  EWA-2026-008) with imposed SAN-2026-001 licence suspension and
+  SAN-2026-002 demo monetary-penalty proposal. Every DIR-/ENF- chip
+  app-wide (findings, obligations, specialist assessments, profile
+  enforcement tab, correspondence) is now a live link; global search has
+  an Enforcement group (cases, sanctions, derived directive entries);
+  finding detail and the remediation drawer carry Supervisory Action
+  (§12) deep-link panels.
 - **Coherent demo dataset** — eight fictional institutions (Meridian
   Commercial Bank, Northstar Merchant Bank, Unity Non-Interest Bank,
   Crestline Payment Bank, Aurora Savings & Loans, Delta Microfinance,
@@ -308,7 +343,9 @@ src/
 │                   correspondence, RelationChip), specialist/ (shared §9
 │                   pattern: domain page, dashboard, register, detail,
 │                   panels; all six domain instances — governance, ERM,
-│                   cyber, AML, operations, consumer protection), errors/
+│                   cyber, AML, operations, consumer protection),
+│                   enforcement/ (register, case detail, directives,
+│                   sanctions, CAP register), errors/
 ├── hooks/          useMediaQuery (responsive shell)
 ├── layouts/        RegulatorLayout, AuthLayout, InstitutionPortalLayout
 ├── mocks/          fixtures/ + repositories/ (never imported by components)
@@ -322,14 +359,16 @@ src/
 │   │               PrudentialService (CapitalAdequacy/CreditQuality/
 │   │               LiquidityTreasury/StressTesting/IndicatorCatalogue),
 │   │               RegulatoryService (Framework/Obligation/Correspondence),
-│   │               SpecialistService (§9 domains)
+│   │               SpecialistService (§9 domains),
+│   │               EnforcementService (§12 cases/directives/sanctions)
 │   └── mock/       Mock* implementations over the repositories
 ├── store/          sessionStore, notificationStore, uiStore, navCountStore
 ├── styles/         tokens.css, index.css
 └── types/          auth.ts, common.ts, institution.ts, supervision.ts,
                     examination.ts, finding.ts, returns.ts, surveillance.ts,
                     prudential.ts (§8.1–§8.5), regulatory.ts (§10.1–§10.3),
-                    specialist.ts (§9, all six domains)
+                    specialist.ts (§9, all six domains),
+                    enforcement.ts (§12.1–§12.3)
 ```
 
 **Rule (Spec §18.3):** components import service *interfaces* from
@@ -343,17 +382,18 @@ A future `Api*Service` (Spring Boot) slots in without redesigning screens.
 - **<768px:** sidebar becomes an overlay drawer (topbar menu trigger,
   Escape/backdrop closes); grids stack; tables scroll horizontally.
 
-## Known boundaries after Phase 4
+## Known boundaries after Phase 5A
 
 - All five prudential screens (Spec §8.1–§8.5), all three regulatory
-  administration screens (Spec §10.1–§10.3) and **all six specialist
-  domains (§9.1–§9.6)** are live — Phase 4 is complete. **Journey B (§22)
-  is demonstrable end-to-end**, and the **Phase-4 acceptance (§21) — a
-  specialist examination mapped to regulatory requirements — is
-  demonstrable on two domains**: CYBA-2026-001 alongside EXM-2026-005
-  against MBA/CYB/2025 §3.1/§5.2/§6.1, and AMLA-2026-001 alongside
-  EXM-2026-014 against MBA/AML/2023 §6.3/§4.1 (two-way deep links between
-  each assessment and the §10.1 frameworks drawer).
+  administration screens (Spec §10.1–§10.3), **all six specialist
+  domains (§9.1–§9.6)** and the **full §12 enforcement chain** (register,
+  case detail, directives, sanctions, CAP register) are live — Phase 4 is
+  complete and Phase 5A is complete. **Journey B (§22) is demonstrable
+  end-to-end**, the **Phase-4 acceptance (§21)** is demonstrable on two
+  specialist domains (CYBA-2026-001 ↔ MBA/CYB/2025, AMLA-2026-001 ↔
+  MBA/AML/2023), and the **Phase-5 acceptance chain FND-2026-101 →
+  ENF-2026-001 → DIR-2026-004 → CAP-2026-003 → closure review** is proven
+  by service and page tests.
 - MBA/OPS/2026 §2.1 is cited by the operations checklist templates (it is
   the LIB-OPS-001 programme mapping) but has **no requirement record in the
   §10.1 demo library** — the assessment detail labels it "Citation not in
@@ -369,15 +409,20 @@ A future `Api*Service` (Spring Boot) slots in without redesigning screens.
   trends are demo heuristics, labelled illustrative; report issuance is
   simulated ("Issued (demo)") and evidence receipt is a session-only
   simulation — nothing is stored or sent.
-- Directive (`DIR-…`) and enforcement (`ENF-…`) references across the new
-  screens are **Phase-5 placeholder chips** — labelled, never link targets.
+- Enforcement data is demo-seeded and session-mutable: case workflow
+  moves, directive responses/extensions, sanction lifecycle steps and
+  closure decisions persist only for the browser session and reset via
+  the Command Centre "Refresh demo data" action. Sanction proposals and
+  system recommendations carry explicit honesty labelling (§17.4) and
+  are never rendered as authorised decisions.
 - Framework upload, AI extraction, attachment downloads and correspondence
   dispatch are all simulated; AI-extracted requirements are labelled
   "Demo AI response" until approved in-session. No real files are stored
   and no real communications are ever sent.
-- Global search and dashboard deep-links to Phase 5+ modules (enforcement
-  detail, reports, intelligence) land on designed placeholders until their
-  phase.
+- Global search and dashboard deep-links to remaining Phase 5B modules
+  (supervisory reports, industry intelligence, peer benchmarking,
+  systemic risk, AI assistant) land on designed placeholders until their
+  chunk.
 - Indicator readings for NSFR/PC/DC/FXOP/LEV use seeded four-period demo
   histories; only CAR/LCR/NPL derive from the full eight-quarter snapshot
   series.
