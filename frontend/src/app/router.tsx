@@ -50,6 +50,7 @@ import { ConsumerProtectionPage } from '@/features/specialist/ConsumerProtection
 import { RegulatoryObligationsPage } from '@/features/regulatory/RegulatoryObligationsPage'
 import { IndustryIntelligencePage } from '@/features/intelligence/IndustryIntelligencePage'
 import { AiAssistantPage } from '@/features/intelligence/AiAssistantPage'
+import { SupervisoryReportsPage } from '@/features/intelligence/SupervisoryReportsPage'
 import { ReturnsDashboardPage } from '@/features/returns/ReturnsDashboardPage'
 import { ReturnSubmissionDetailPage } from '@/features/returns/ReturnSubmissionDetailPage'
 import { SurveillancePage } from '@/features/surveillance/SurveillancePage'
@@ -375,7 +376,11 @@ export const router = createBrowserRouter([
       },
 
       // Intelligence & reporting
-      { path: 'reports', ...moduleRoute('Supervisory Reports', 5) },
+      {
+        path: 'reports',
+        handle: { breadcrumb: 'Supervisory Reports', phase: 5 } satisfies RouteHandle,
+        Component: SupervisoryReportsPage,
+      },
       {
         path: 'intelligence',
         handle: { breadcrumb: 'Industry Intelligence', phase: 5 } satisfies RouteHandle,
