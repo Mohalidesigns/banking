@@ -52,6 +52,7 @@ import { IndustryIntelligencePage } from '@/features/intelligence/IndustryIntell
 import { AiAssistantPage } from '@/features/intelligence/AiAssistantPage'
 import { SupervisoryReportsPage } from '@/features/intelligence/SupervisoryReportsPage'
 import { SystemicRiskPage } from '@/features/intelligence/SystemicRiskPage'
+import { PeerBenchmarkingPage } from '@/features/intelligence/PeerBenchmarkingPage'
 import { ReturnsDashboardPage } from '@/features/returns/ReturnsDashboardPage'
 import { ReturnSubmissionDetailPage } from '@/features/returns/ReturnSubmissionDetailPage'
 import { SurveillancePage } from '@/features/surveillance/SurveillancePage'
@@ -387,7 +388,11 @@ export const router = createBrowserRouter([
         handle: { breadcrumb: 'Industry Intelligence', phase: 5 } satisfies RouteHandle,
         Component: IndustryIntelligencePage,
       },
-      { path: 'peer-benchmarking', ...moduleRoute('Peer Benchmarking', 5) },
+      {
+        path: 'peer-benchmarking',
+        handle: { breadcrumb: 'Peer Benchmarking', phase: 5 } satisfies RouteHandle,
+        Component: PeerBenchmarkingPage,
+      },
       {
         path: 'systemic-risk',
         handle: { breadcrumb: 'Systemic Risk', phase: 5 } satisfies RouteHandle,
