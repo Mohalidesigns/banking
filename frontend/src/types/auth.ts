@@ -139,6 +139,11 @@ export type DemoAction =
   | 'review-enforcement'
   | 'approve-enforcement'
   | 'respond-enforcement'
+  // Intelligence & reporting (Spec §13, Phase 5B)
+  | 'manage-reports'
+  | 'review-reports'
+  | 'approve-reports'
+  | 'use-ai-assistant'
 
 export type DemoScope = 'authority' | 'department' | 'team' | 'portfolio' | 'institution'
 

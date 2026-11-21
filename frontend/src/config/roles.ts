@@ -68,6 +68,11 @@ const ALL_ACTIONS: DemoAction[] = [
   'review-enforcement',
   'approve-enforcement',
   'respond-enforcement',
+  // Phase 5B — intelligence & reporting (Spec §13)
+  'manage-reports',
+  'review-reports',
+  'approve-reports',
+  'use-ai-assistant',
 ]
 
 const WORK_ACTIONS: DemoAction[] = ['view', 'manage-work-queue', 'add-note']
@@ -81,6 +86,9 @@ const FIELDWORK_ACTIONS: DemoAction[] = [
   // Phase 4B — examiners record specialist checklist conclusions and
   // evidence receipts during fieldwork, but never manage or approve.
   'record-specialist-checklist',
+  // Phase 5B — examiners may use the scripted AI assistant (e.g. drafting a
+  // finding from supplied evidence, §13.4) but never manage reports.
+  'use-ai-assistant',
 ]
 
 /** Review tier: may review but never approve (Spec §19 canApprove = false). */
@@ -111,6 +119,12 @@ const REVIEW_ACTIONS: DemoAction[] = [
   // requests, checklist, draft reports) but never issues or completes them.
   'manage-specialist-assessments',
   'record-specialist-checklist',
+  // Phase 5B — review tier drafts and routes supervisory reports and may
+  // request changes, but NEVER approves them (§19 canApprove = false);
+  // the AI assistant is a scripted drafting aid (§13.4).
+  'manage-reports',
+  'review-reports',
+  'use-ai-assistant',
 ]
 
 /** Approval tier: team lead and above may approve results/findings/closure. */
@@ -160,6 +174,12 @@ const APPROVAL_ACTIONS: DemoAction[] = [
   // is reserved for assistant director and above (Spec §19 tiers).
   'manage-enforcement',
   'review-enforcement',
+  // Phase 5B — the approval tier owns the full report lifecycle: draft,
+  // review, approve and run the simulated export ('Generated (demo)').
+  'manage-reports',
+  'review-reports',
+  'approve-reports',
+  'use-ai-assistant',
 ]
 
 type ProfileSeed = Omit<RolePermissionProfile, 'role' | 'label'>
@@ -293,6 +313,10 @@ const seeds: Record<DemoRole, ProfileSeed> = {
       // never approves submissions, stress runs or threshold changes.
       'review-prudential',
       'run-stress-test',
+      // Phase 5B — analysts draft supervisory/intelligence reports and use
+      // the scripted AI assistant, but never approve (§19).
+      'manage-reports',
+      'use-ai-assistant',
     ],
     scope: 'portfolio',
     canApprove: false,
@@ -310,6 +334,10 @@ const seeds: Record<DemoRole, ProfileSeed> = {
       'upload-evidence',
       'create-analyst-review',
       'manage-alerts',
+      // Phase 5B — risk analysts draft intelligence reports and use the
+      // scripted AI assistant, but never approve (§19).
+      'manage-reports',
+      'use-ai-assistant',
     ],
     scope: 'portfolio',
     canApprove: false,
@@ -329,6 +357,8 @@ const seeds: Record<DemoRole, ProfileSeed> = {
       // Phase 4B — domain specialists record checklist conclusions and
       // evidence reviews in their specialist domains (never manage/approve).
       'record-specialist-checklist',
+      // Phase 5B — domain specialists use the scripted AI assistant.
+      'use-ai-assistant',
     ],
     scope: 'authority',
     canApprove: false,
@@ -348,6 +378,8 @@ const seeds: Record<DemoRole, ProfileSeed> = {
       // Phase 4B — domain specialists record checklist conclusions and
       // evidence reviews in their specialist domains (never manage/approve).
       'record-specialist-checklist',
+      // Phase 5B — domain specialists use the scripted AI assistant.
+      'use-ai-assistant',
     ],
     scope: 'authority',
     canApprove: false,
@@ -372,6 +404,10 @@ const seeds: Record<DemoRole, ProfileSeed> = {
       // a proposal is not a legally authorised enforcement decision).
       'manage-enforcement',
       'review-enforcement',
+      // Phase 5B — legal drafts enforcement reports and uses the scripted
+      // AI assistant, but never approves reports (§19).
+      'manage-reports',
+      'use-ai-assistant',
     ],
     scope: 'authority',
     canApprove: false,
@@ -381,11 +417,20 @@ const seeds: Record<DemoRole, ProfileSeed> = {
   'report-reviewer': {
     portal: false,
     visibleNavSections: ['overview', 'intelligence'],
-    allowedActions: ['view', 'export', 'add-note'],
+    allowedActions: [
+      'view',
+      'export',
+      'add-note',
+      // Phase 5B — the report reviewer's core purpose (§13.1): review
+      // routed reports and request changes, but NEVER approve them;
+      // may use the scripted AI assistant as a review aid.
+      'review-reports',
+      'use-ai-assistant',
+    ],
     scope: 'authority',
     canApprove: false,
     canExport: true,
-    restrictedAreas: ['Examination fieldwork', 'Enforcement actions'],
+    restrictedAreas: ['Examination fieldwork', 'Enforcement actions', 'Report approval'],
   },
   'read-only-supervisor': {
     portal: false,
