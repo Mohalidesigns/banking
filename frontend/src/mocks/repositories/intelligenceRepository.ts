@@ -98,7 +98,8 @@ const reportByIdOrRef = (idOrRef: string): SupervisoryReport | undefined =>
 const nextReportReference = (): string => {
   const year = new Date().getFullYear()
   const nums = reportRecords
-    .map((r) => Number(r.reference.split('-')[1]))
+    .filter((r) => r.reference.startsWith(`RPT-${year}-`))
+    .map((r) => Number(r.reference.split('-')[2]))
     .filter((n) => !Number.isNaN(n))
   const seq = (nums.length > 0 ? Math.max(...nums) : 0) + 1
   return `RPT-${year}-${String(seq).padStart(3, '0')}`
@@ -404,7 +405,10 @@ export const intelligenceRepository = {
   /** Journey E step 6 — simulated draft generation (honesty-labelled). */
   generateIntelligenceReport(input: GenerateIntelligenceReportInput, actor: ActorContext): IntelligenceReport {
     const year = new Date().getFullYear()
-    const nums = intelReportRecords.map((r) => Number(r.reference.split('-')[1])).filter((n) => !Number.isNaN(n))
+    const nums = intelReportRecords
+      .filter((r) => r.reference.startsWith(`IR-${year}-`))
+      .map((r) => Number(r.reference.split('-')[2]))
+      .filter((n) => !Number.isNaN(n))
     const seq = (nums.length > 0 ? Math.max(...nums) : 0) + 1
     const cycleLinks = input.thematicCycleRef === THEMATIC_CYCLE.reference
       ? THEMATIC_CYCLE.sourceLinks.slice(0, 6).map((s) => ({ ...s }))
