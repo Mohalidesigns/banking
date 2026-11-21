@@ -49,6 +49,7 @@ import { OperationsPage } from '@/features/specialist/OperationsPage'
 import { ConsumerProtectionPage } from '@/features/specialist/ConsumerProtectionPage'
 import { RegulatoryObligationsPage } from '@/features/regulatory/RegulatoryObligationsPage'
 import { IndustryIntelligencePage } from '@/features/intelligence/IndustryIntelligencePage'
+import { AiAssistantPage } from '@/features/intelligence/AiAssistantPage'
 import { ReturnsDashboardPage } from '@/features/returns/ReturnsDashboardPage'
 import { ReturnSubmissionDetailPage } from '@/features/returns/ReturnSubmissionDetailPage'
 import { SurveillancePage } from '@/features/surveillance/SurveillancePage'
@@ -382,7 +383,11 @@ export const router = createBrowserRouter([
       },
       { path: 'peer-benchmarking', ...moduleRoute('Peer Benchmarking', 5) },
       { path: 'systemic-risk', ...moduleRoute('Systemic Risk', 5) },
-      { path: 'ai-assistant', ...moduleRoute('AI Supervisory Assistant', 5) },
+      {
+        path: 'ai-assistant',
+        handle: { breadcrumb: 'AI Supervisory Assistant', phase: 5 } satisfies RouteHandle,
+        Component: AiAssistantPage,
+      },
 
       // Administration
       { path: 'admin/users', ...moduleRoute('User Management', 6) },
