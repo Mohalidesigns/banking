@@ -5,20 +5,20 @@ import type {
   TextareaHTMLAttributes,
 } from 'react'
 import { useId } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { cx } from '@/utils/cx'
 
 /**
- * Form controls per DS §8.15 / Spec §17.2: 8px radius, gray-300 border,
- * shadow-sm, navy focus border + ring, label above (12–14px/500),
- * help text and error message below. Required fields get an asterisk.
+ * Form controls — thirdLine UI: 8px radius, crisp #e2e8f0 border,
+ * h-10 inputs/selects, custom ChevronDown on Select, navy focus ring.
  */
 
 const controlBase =
-  'w-full rounded-lg border bg-card px-3 py-2.5 text-sm text-ink shadow-sm transition-colors placeholder:text-ink-tertiary disabled:cursor-not-allowed disabled:bg-page disabled:text-ink-tertiary'
+  'w-full rounded-lg border bg-card px-3 py-2 text-sm text-ink shadow-subtle transition-colors placeholder:text-ink-tertiary disabled:cursor-not-allowed disabled:bg-page disabled:text-ink-tertiary'
 const controlStates = (invalid?: boolean) =>
   invalid
-    ? 'border-error focus:border-error focus:ring-2 focus:ring-error/40'
-    : 'border-gray-300 focus:border-primary focus:ring-2 focus:ring-primary/30'
+    ? 'border-error focus:border-error focus:ring-2 focus:ring-error/25'
+    : 'border-line focus:border-primary focus:ring-2 focus:ring-primary/15'
 
 interface FieldWrapperProps {
   id: string
@@ -37,7 +37,7 @@ function FieldWrapper({ id, label, help, error, required, children, className }:
   return (
     <div className={cx('flex flex-col gap-1', className)}>
       {label && (
-        <label htmlFor={id} className="text-sm font-medium text-gray-700">
+        <label htmlFor={id} className="text-xs font-medium text-ink">
           {label}
           {required && (
             <span className="ml-0.5 text-error" aria-hidden="true">
@@ -146,21 +146,32 @@ export function Select({
   return (
     <FieldWrapper id={selectId} label={label} help={help} error={error} required={required}>
       {({ describedBy, invalid }) => (
-        <select
-          id={selectId}
-          required={required}
-          aria-invalid={invalid || undefined}
-          aria-describedby={describedBy}
-          className={cx(controlBase, controlStates(invalid), 'cursor-pointer appearance-none outline-none', className)}
-          {...rest}
-        >
-          {placeholder && <option value="">{placeholder}</option>}
-          {options.map((option) => (
-            <option key={option.value} value={option.value} disabled={option.disabled}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        <div className="relative">
+          <select
+            id={selectId}
+            required={required}
+            aria-invalid={invalid || undefined}
+            aria-describedby={describedBy}
+            className={cx(
+              controlBase,
+              controlStates(invalid),
+              'h-10 cursor-pointer appearance-none pr-9 outline-none',
+              className,
+            )}
+            {...rest}
+          >
+            {placeholder && <option value="">{placeholder}</option>}
+            {options.map((option) => (
+              <option key={option.value} value={option.value} disabled={option.disabled}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-ink-tertiary"
+            aria-hidden="true"
+          />
+        </div>
       )}
     </FieldWrapper>
   )

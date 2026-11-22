@@ -30,13 +30,13 @@ function NavItemLink({ item, rail, onNavigate }: { item: NavItem; rail: boolean;
         title={rail ? item.label : undefined}
         className={({ isActive }) =>
           cx(
-            'group relative flex items-center gap-3 border-l-[3px] text-[13px] transition-all duration-200 ease-in-out',
-            'text-white/70 hover:bg-white/5 hover:text-white',
-            isActive && 'border-accent bg-white/10 text-white',
+            'group relative flex items-center gap-3 border-l-[3px] text-[13px] transition-all duration-150 ease-in-out',
+            'text-white/75 hover:bg-white/8 hover:text-white',
+            isActive && 'border-accent bg-white/12 font-medium text-white',
             !isActive && 'border-transparent',
             rail
               ? 'mx-auto h-10 w-10 justify-center rounded-lg px-0'
-              : 'rounded-r-lg py-2.5 pr-3 pl-3.5',
+              : 'rounded-lg py-2 pr-3 pl-3',
           )
         }
       >

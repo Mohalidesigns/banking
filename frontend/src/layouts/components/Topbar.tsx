@@ -30,7 +30,7 @@ export function Topbar() {
 
   return (
     <header
-      className="sticky top-0 z-40 flex min-h-14 items-center justify-between gap-5 border-b border-line bg-card px-4 py-2 shadow-subtle md:px-8"
+      className="sticky top-0 z-40 flex min-h-[60px] items-center justify-between gap-4 border-b border-line bg-card px-4 py-2 shadow-subtle md:px-6"
       role="banner"
     >
       <div className="flex min-w-0 items-center gap-3">

@@ -23,8 +23,8 @@ export function RiskDonut({
   const segments = data.filter((d) => d.count > 0)
 
   return (
-    <div>
-      <div className="relative mx-auto h-[168px] w-[168px]">
+    <div className="flex flex-col items-center gap-5 sm:flex-row sm:justify-center">
+      <div className="relative h-[160px] w-[160px] shrink-0">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart
             role="img"
@@ -43,8 +43,8 @@ export function RiskDonut({
               data={segments}
               dataKey="count"
               nameKey="rating"
-              innerRadius={52}
-              outerRadius={78}
+              innerRadius={48}
+              outerRadius={74}
               paddingAngle={2}
               stroke="#FFFFFF"
               strokeWidth={2}
@@ -61,29 +61,31 @@ export function RiskDonut({
             </Pie>
           </PieChart>
         </ResponsiveContainer>
-        {/* DS §8.13 center hole: total + label */}
+        {/* Center hole: total + label */}
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-[22px] leading-none font-bold text-primary">{total}</span>
-          <span className="mt-1 text-[10px] text-ink-secondary">Total</span>
+          <span className="text-[22px] leading-none font-bold text-ink">{total}</span>
+          <span className="mt-1 text-[10px] font-medium text-ink-secondary">Total</span>
         </div>
       </div>
-      <ul className="mt-3 flex flex-wrap items-center justify-center gap-3">
+      <ul className="flex w-full max-w-[180px] flex-col gap-2">
         {data.map((d) => (
           <li key={d.rating}>
             <button
               type="button"
               disabled={!onSelect}
               onClick={() => onSelect?.(d.rating)}
-              className="flex cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-0.5 text-[11px] text-ink transition-colors hover:bg-page disabled:cursor-default"
+              className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-2 py-1 text-xs text-ink transition-colors hover:bg-page disabled:cursor-default"
               aria-label={`Filter institutions by ${d.rating} risk — ${d.count} institutions (demo)`}
             >
-              <span
-                aria-hidden="true"
-                className="h-2 w-2 rounded-full"
-                style={{ background: RISK_COLORS[d.rating] }}
-              />
-              {d.rating}
-              <span className="font-semibold text-ink-secondary">({d.count})</span>
+              <span className="flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="h-2.5 w-2.5 rounded-full"
+                  style={{ background: RISK_COLORS[d.rating] }}
+                />
+                <span className="text-ink-secondary">{d.rating}</span>
+              </span>
+              <span className="font-semibold tabular-nums text-ink">{d.count}</span>
             </button>
           </li>
         ))}

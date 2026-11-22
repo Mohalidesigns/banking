@@ -130,15 +130,15 @@ export function DataTable<T>({
             <table className="w-full min-w-[640px] border-collapse text-left">
               <thead>
                 {table.getHeaderGroups().map((headerGroup) => (
-                  <tr key={headerGroup.id} className="bg-page">
+                  <tr key={headerGroup.id} className="border-b border-line bg-slate-50/70">
                     {enableRowSelection && (
-                      <th scope="col" className="w-10 px-4 py-2.5">
+                      <th scope="col" className="w-10 px-4 py-3">
                         <input
                           type="checkbox"
                           aria-label="Select all rows on page"
                           checked={table.getIsAllPageRowsSelected()}
                           onChange={table.getToggleAllPageRowsSelectedHandler()}
-                          className="h-4 w-4 cursor-pointer rounded border-gray-300 accent-primary"
+                          className="h-4 w-4 cursor-pointer rounded border-line accent-primary"
                         />
                       </th>
                     )}
@@ -152,7 +152,7 @@ export function DataTable<T>({
                           aria-sort={
                             sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none'
                           }
-                          className="px-4 py-2.5 text-[10px] font-semibold tracking-[0.5px] text-ink-secondary uppercase select-none"
+                          className="px-4 py-3 text-[10px] font-semibold tracking-wider text-ink-tertiary uppercase select-none"
                         >
                           {header.isPlaceholder ? null : canSort ? (
                             <button
@@ -184,13 +184,13 @@ export function DataTable<T>({
                     key={row.id}
                     onClick={onRowClick ? () => onRowClick(row.original) : undefined}
                     className={cx(
-                      'border-t border-line-light transition-colors hover:bg-gray-50',
+                      'border-t border-line-light transition-colors hover:bg-slate-50/80',
                       onRowClick && 'cursor-pointer',
                       row.getIsSelected() && 'bg-tint-blue/50',
                     )}
                   >
                     {enableRowSelection && (
-                      <td className="w-10 px-4 py-2.5">
+                      <td className="w-10 px-4 py-3.5">
                         <input
                           type="checkbox"
                           aria-label="Select row"
@@ -198,12 +198,12 @@ export function DataTable<T>({
                           disabled={!row.getCanSelect()}
                           onChange={row.getToggleSelectedHandler()}
                           onClick={(e) => e.stopPropagation()}
-                          className="h-4 w-4 cursor-pointer rounded border-gray-300 accent-primary"
+                          className="h-4 w-4 cursor-pointer rounded border-line accent-primary"
                         />
                       </td>
                     )}
                     {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id} className="px-4 py-2.5 text-[13px] text-ink">
+                      <td key={cell.id} className="px-4 py-3.5 text-[13px] text-ink">
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                       </td>
                     ))}

@@ -54,7 +54,7 @@ export function ProgressBar({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label={label ?? 'Progress'}
-        className="h-1.5 w-full overflow-hidden rounded-full bg-line"
+        className="h-2 w-full overflow-hidden rounded-full bg-slate-100"
       >
         <div
           className={cx('h-full rounded-full transition-[width] duration-500 ease-out', toneBg[tone])}

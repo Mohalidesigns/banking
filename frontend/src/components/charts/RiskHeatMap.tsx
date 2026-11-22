@@ -25,7 +25,7 @@ export interface HeatCell {
 
 const toneClasses: Record<HeatCell['tone'], string> = {
   1: 'bg-heat-very-low text-white',
-  2: 'bg-heat-low text-[#744210]',
+  2: 'bg-heat-low text-slate-900',
   3: 'bg-heat-medium text-white',
   4: 'bg-heat-high text-white',
   5: 'bg-heat-critical text-white',
@@ -60,12 +60,12 @@ export function RiskHeatMap({
   return (
     <figure className={cx('m-0', className)} aria-label={`${yLabel} by ${xLabel} heat map`}>
       <div
-        className="grid h-[280px] gap-[3px]"
+        className="grid h-[300px] gap-1.5"
         style={{ gridTemplateColumns: '40px repeat(5, 1fr)', gridTemplateRows: 'repeat(5, 1fr) 24px' }}
       >
         {/* Y axis label */}
         <div
-          className="row-span-5 flex items-center justify-center text-[10px] font-semibold text-[#718096]"
+          className="row-span-5 flex items-center justify-center text-[10px] font-semibold tracking-wider text-ink-tertiary uppercase"
           style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
         >
           {yLabel}
@@ -76,14 +76,22 @@ export function RiskHeatMap({
           [1, 2, 3, 4, 5].map((x) => {
             const cell = cellAt(x, y)
             const key = `${x}-${y}`
+            const score = x * y
             if (!cell || cell.count === 0) {
+              const emptyTone: HeatCell['tone'] =
+                score >= 20 ? 5 : score >= 15 ? 4 : score >= 10 ? 3 : score >= 5 ? 2 : 1
               return (
                 <div
                   key={key}
-                  className="rounded-md bg-page"
+                  className={cx(
+                    'flex items-center justify-center rounded-lg text-sm font-semibold opacity-90',
+                    toneClasses[emptyTone],
+                  )}
                   role="img"
                   aria-label={`${xTicks[x - 1]} / ${yTicks[y - 1]}: empty`}
-                />
+                >
+                  {score}
+                </div>
               )
             }
             return (
@@ -93,12 +101,12 @@ export function RiskHeatMap({
                 aria-label={`${cell.title ?? `${xTicks[x - 1]} / ${yTicks[y - 1]}`}: ${cell.count}, ${toneNames[cell.tone]}`}
                 title={cell.title ?? `${toneNames[cell.tone]} (${cell.count})`}
                 className={cx(
-                  'flex cursor-default flex-col items-center justify-center gap-0.5 rounded-md px-1 text-center',
+                  'flex cursor-default flex-col items-center justify-center gap-1 rounded-lg px-1 text-center shadow-subtle transition-transform duration-150 hover:scale-[1.02]',
                   toneClasses[cell.tone],
                 )}
               >
-                {cell.label && <span className="text-[11px] leading-tight font-semibold">{cell.label}</span>}
-                <span className="rounded-[10px] bg-white/30 px-1.5 text-[10px] leading-4 font-semibold">
+                <span className="text-sm leading-none font-bold">{cell.label ?? score}</span>
+                <span className="inline-flex items-center justify-center rounded-full bg-white/25 px-2 py-0.5 text-[10px] leading-none font-semibold">
                   {cell.count}
                 </span>
               </div>
@@ -109,7 +117,7 @@ export function RiskHeatMap({
         {/* Y tick column is implicit; bottom row = X ticks + label */}
         <div />
         {xTicks.map((tick) => (
-          <div key={tick} className="flex items-center justify-center text-[10px] font-medium text-[#718096]">
+          <div key={tick} className="flex items-center justify-center text-[10px] font-medium text-ink-tertiary">
             {tick}
           </div>
         ))}

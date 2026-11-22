@@ -58,9 +58,9 @@ export function Tabs({ items, activeId, onChange, className }: TabsProps) {
               disabled={tab.disabled}
               onClick={() => onChange(tab.id)}
               className={cx(
-                '-mb-px flex shrink-0 cursor-pointer items-center gap-1.5 border-b-2 px-3.5 py-2.5 text-[13px] font-medium transition-colors duration-150',
+                '-mb-px flex shrink-0 cursor-pointer items-center gap-2 border-b-2 px-4 py-2.5 text-[13px] font-medium transition-colors duration-150',
                 active
-                  ? 'border-accent text-primary'
+                  ? 'border-primary font-semibold text-primary'
                   : 'border-transparent text-ink-secondary hover:border-line hover:text-ink',
                 tab.disabled && 'cursor-not-allowed opacity-40 hover:border-transparent',
               )}
@@ -68,7 +68,7 @@ export function Tabs({ items, activeId, onChange, className }: TabsProps) {
               {tab.icon}
               {tab.label}
               {typeof tab.count === 'number' && (
-                <span className="rounded-full bg-page px-1.5 py-0.5 text-[10px] font-semibold text-ink-secondary">
+                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-ink-secondary">
                   {tab.count}
                 </span>
               )}

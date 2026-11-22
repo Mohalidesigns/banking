@@ -1,95 +1,31 @@
+import type { ComponentType } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router'
-import { CommandCentrePage } from '@/features/dashboard/CommandCentrePage'
-import { NotFoundPage } from '@/features/errors/NotFoundPage'
-import { MyWorkPage } from '@/features/work/MyWorkPage'
-import { InstitutionRegistryPage } from '@/features/institutions/InstitutionRegistryPage'
-import { InstitutionProfilePage } from '@/features/institutions/InstitutionProfilePage'
-import { InstitutionGroupsPage } from '@/features/institutions/InstitutionGroupsPage'
-import { BranchNetworkPage } from '@/features/institutions/BranchNetworkPage'
-import { DirectorsPage } from '@/features/institutions/DirectorsPage'
 import { ForgotPasswordPage } from '@/features/auth/ForgotPasswordPage'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { PortalLoginPage } from '@/features/auth/PortalLoginPage'
 import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage'
-import { RiskAssessmentDetailPage } from '@/features/risk/RiskAssessmentDetailPage'
-import { RiskAssessmentsPage } from '@/features/risk/RiskAssessmentsPage'
-import { RiskAssessmentWizardPage } from '@/features/risk/RiskAssessmentWizardPage'
-import { RiskBasedSupervisionPage } from '@/features/risk/RiskBasedSupervisionPage'
-import { PlanDetailPage } from '@/features/plans/PlanDetailPage'
-import { PlanWizardPage } from '@/features/plans/PlanWizardPage'
-import { SupervisoryPlansPage } from '@/features/plans/SupervisoryPlansPage'
-import { CreateExaminationPage } from '@/features/examinations/CreateExaminationPage'
-import { ExaminationDetailPage } from '@/features/examinations/ExaminationDetailPage'
-import { ExaminationRegisterPage } from '@/features/examinations/ExaminationRegisterPage'
-import { ExaminationWorkspacePage } from '@/features/examinations/ExaminationWorkspacePage'
-import { FieldworkPage } from '@/features/examinations/FieldworkPage'
-import { ExaminationLibraryPage } from '@/features/library/ExaminationLibraryPage'
-import { EvidenceRepositoryPage } from '@/features/evidence/EvidenceRepositoryPage'
-import { FindingDetailPage } from '@/features/findings/FindingDetailPage'
-import { FindingsRegisterPage } from '@/features/findings/FindingsRegisterPage'
-import { RemediationPage } from '@/features/remediation/RemediationPage'
-import { EnforcementRegisterPage } from '@/features/enforcement/EnforcementRegisterPage'
-import { EnforcementCaseDetailPage } from '@/features/enforcement/EnforcementCaseDetailPage'
-import { SupervisoryDirectivesPage } from '@/features/enforcement/SupervisoryDirectivesPage'
-import { SanctionsPenaltiesPage } from '@/features/enforcement/SanctionsPenaltiesPage'
-import { CorrectiveActionPlansPage } from '@/features/enforcement/CorrectiveActionPlansPage'
-import { CapitalAdequacyPage } from '@/features/prudential/CapitalAdequacyPage'
-import { CreditAssetQualityPage } from '@/features/prudential/CreditAssetQualityPage'
-import { LiquidityTreasuryPage } from '@/features/prudential/LiquidityTreasuryPage'
-import { StressTestingPage } from '@/features/prudential/StressTestingPage'
-import { PrudentialIndicatorsPage } from '@/features/prudential/PrudentialIndicatorsPage'
-import { RegulatoryCorrespondencePage } from '@/features/regulatory/RegulatoryCorrespondencePage'
-import { RegulatoryFrameworksPage } from '@/features/regulatory/RegulatoryFrameworksPage'
-import { CorporateGovernancePage } from '@/features/specialist/CorporateGovernancePage'
-import { EnterpriseRiskPage } from '@/features/specialist/EnterpriseRiskPage'
-import { CybersecurityPage } from '@/features/specialist/CybersecurityPage'
-import { AmlPage } from '@/features/specialist/AmlPage'
-import { OperationsPage } from '@/features/specialist/OperationsPage'
-import { ConsumerProtectionPage } from '@/features/specialist/ConsumerProtectionPage'
-import { RegulatoryObligationsPage } from '@/features/regulatory/RegulatoryObligationsPage'
-import { IndustryIntelligencePage } from '@/features/intelligence/IndustryIntelligencePage'
-import { UserManagementPage } from '@/features/admin/UserManagementPage'
-import { UserDetailPage } from '@/features/admin/UserDetailPage'
-import { RolesPage } from '@/features/admin/RolesPage'
-import { PermissionsPage } from '@/features/admin/PermissionsPage'
-import { TeamsPage } from '@/features/admin/TeamsPage'
-import { WorkflowsPage } from '@/features/admin/WorkflowsPage'
-import { JurisdictionsPage } from '@/features/admin/JurisdictionsPage'
-import { InstitutionCategoriesPage } from '@/features/admin/InstitutionCategoriesPage'
-import { NotificationSettingsPage } from '@/features/admin/NotificationSettingsPage'
-import { SystemSettingsPage } from '@/features/admin/SystemSettingsPage'
-import { AuditTrailPage } from '@/features/admin/AuditTrailPage'
-import { NotificationsPage } from '@/features/admin/NotificationsPage'
-import { MyProfilePage } from '@/features/admin/MyProfilePage'
-import { AiAssistantPage } from '@/features/intelligence/AiAssistantPage'
-import { SupervisoryReportsPage } from '@/features/intelligence/SupervisoryReportsPage'
-import { SystemicRiskPage } from '@/features/intelligence/SystemicRiskPage'
-import { PeerBenchmarkingPage } from '@/features/intelligence/PeerBenchmarkingPage'
-import { ReturnsDashboardPage } from '@/features/returns/ReturnsDashboardPage'
-import { ReturnSubmissionDetailPage } from '@/features/returns/ReturnSubmissionDetailPage'
-import { PortalDashboardPage } from '@/features/portal/PortalDashboardPage'
-import { PortalReturnsPage } from '@/features/portal/PortalReturnsPage'
-import { PortalRequestsPage } from '@/features/portal/PortalRequestsPage'
-import { PortalRemediationPage } from '@/features/portal/PortalRemediationPage'
-import { PortalExaminationNoticesPage } from '@/features/portal/PortalExaminationNoticesPage'
-import { PortalDirectivesPage } from '@/features/portal/PortalDirectivesPage'
-import { PortalMessagesPage } from '@/features/portal/PortalMessagesPage'
-import { PortalDocumentsPage } from '@/features/portal/PortalDocumentsPage'
-import { PortalUsersPage } from '@/features/portal/PortalUsersPage'
-import { PortalProfilePage } from '@/features/portal/PortalProfilePage'
-import { SurveillancePage } from '@/features/surveillance/SurveillancePage'
-import { EarlyWarningsPage } from '@/features/early-warnings/EarlyWarningsPage'
+import { NotFoundPage } from '@/features/errors/NotFoundPage'
 import { AuthLayout } from '@/layouts/AuthLayout'
 import { InstitutionPortalLayout } from '@/layouts/InstitutionPortalLayout'
 import { RegulatorLayout } from '@/layouts/RegulatorLayout'
 import type { RouteHandle } from '@/app/handle'
 
+function lazyPage<T extends Record<string, unknown>, K extends keyof T>(
+  loader: () => Promise<T>,
+  exportName: K,
+) {
+  return async () => {
+    const mod = await loader()
+    return { Component: mod[exportName] as ComponentType }
+  }
+}
+
 /**
  * Every Spec §4 route is registered, plus routes for sidebar-only items so
  * navigation has no dead ends. `handle` metadata drives the topbar title,
- * breadcrumbs and placeholder phase labels. As of Phase 6B every route
- * renders a complete screen — the shared ModulePlaceholder is no longer
- * referenced by the router.
+ * breadcrumbs and phase labels. As of Phase 6B every route renders a complete
+ * screen — the shared ModulePlaceholder is no longer referenced by the router.
+ * Phase 7: all feature screens are route-level code-split via `lazy`.
  */
 export const router = createBrowserRouter([
   { path: '/', element: <Navigate to="/app/dashboard" replace /> },
@@ -117,375 +53,390 @@ export const router = createBrowserRouter([
       {
         path: 'dashboard',
         handle: { breadcrumb: 'Command Centre', phase: 2 } satisfies RouteHandle,
-        Component: CommandCentrePage,
+        lazy: lazyPage(() => import('@/features/dashboard/CommandCentrePage'), 'CommandCentrePage'),
       },
       {
         path: 'my-work',
         handle: { breadcrumb: 'My Work', phase: 2 } satisfies RouteHandle,
-        Component: MyWorkPage,
+        lazy: lazyPage(() => import('@/features/work/MyWorkPage'), 'MyWorkPage'),
       },
       {
         path: 'notifications',
         handle: { breadcrumb: 'Notifications', phase: 6 } satisfies RouteHandle,
-        Component: NotificationsPage,
+        lazy: lazyPage(() => import('@/features/admin/NotificationsPage'), 'NotificationsPage'),
       },
 
       // Institution management
       {
         path: 'institutions',
         handle: { breadcrumb: 'Institution Registry', phase: 2 } satisfies RouteHandle,
-        Component: InstitutionRegistryPage,
+        lazy: lazyPage(() => import('@/features/institutions/InstitutionRegistryPage'), 'InstitutionRegistryPage'),
       },
       {
         path: 'institutions/:institutionId',
         handle: { breadcrumb: 'Institution Profile', phase: 2 } satisfies RouteHandle,
-        Component: InstitutionProfilePage,
+        lazy: lazyPage(() => import('@/features/institutions/InstitutionProfilePage'), 'InstitutionProfilePage'),
       },
       {
         path: 'institutions/:institutionId/financials',
         handle: { breadcrumb: 'Financial Profile', phase: 2 } satisfies RouteHandle,
-        Component: InstitutionProfilePage,
+        lazy: lazyPage(() => import('@/features/institutions/InstitutionProfilePage'), 'InstitutionProfilePage'),
       },
       {
         path: 'institutions/:institutionId/risk',
         handle: { breadcrumb: 'Institution Risk Profile', phase: 2 } satisfies RouteHandle,
-        Component: InstitutionProfilePage,
+        lazy: lazyPage(() => import('@/features/institutions/InstitutionProfilePage'), 'InstitutionProfilePage'),
       },
       {
         path: 'institutions/:institutionId/examinations',
         handle: { breadcrumb: 'Examination History', phase: 2 } satisfies RouteHandle,
-        Component: InstitutionProfilePage,
+        lazy: lazyPage(() => import('@/features/institutions/InstitutionProfilePage'), 'InstitutionProfilePage'),
       },
       {
         path: 'institution-groups',
         handle: { breadcrumb: 'Institution Groups', phase: 2 } satisfies RouteHandle,
-        Component: InstitutionGroupsPage,
+        lazy: lazyPage(() => import('@/features/institutions/InstitutionGroupsPage'), 'InstitutionGroupsPage'),
       },
       {
         path: 'branch-network',
         handle: { breadcrumb: 'Branch Network', phase: 2 } satisfies RouteHandle,
-        Component: BranchNetworkPage,
+        lazy: lazyPage(() => import('@/features/institutions/BranchNetworkPage'), 'BranchNetworkPage'),
       },
       {
         path: 'directors',
         handle: { breadcrumb: 'Directors & Key Officers', phase: 2 } satisfies RouteHandle,
-        Component: DirectorsPage,
+        lazy: lazyPage(() => import('@/features/institutions/DirectorsPage'), 'DirectorsPage'),
       },
 
       // Surveillance & risk
       {
         path: 'surveillance',
         handle: { breadcrumb: 'Off-Site Surveillance', phase: 3 } satisfies RouteHandle,
-        Component: SurveillancePage,
+        lazy: lazyPage(() => import('@/features/surveillance/SurveillancePage'), 'SurveillancePage'),
       },
       {
         path: 'risk-based-supervision',
         handle: { breadcrumb: 'Risk-Based Supervision', phase: 2 } satisfies RouteHandle,
-        Component: RiskBasedSupervisionPage,
+        lazy: lazyPage(() => import('@/features/risk/RiskBasedSupervisionPage'), 'RiskBasedSupervisionPage'),
       },
       {
         path: 'risk-assessments',
         handle: { breadcrumb: 'Risk Assessments', phase: 2 } satisfies RouteHandle,
-        Component: RiskAssessmentsPage,
+        lazy: lazyPage(() => import('@/features/risk/RiskAssessmentsPage'), 'RiskAssessmentsPage'),
       },
       {
         path: 'risk-assessments/new',
         handle: { breadcrumb: 'New Risk Assessment', phase: 2 } satisfies RouteHandle,
-        Component: RiskAssessmentWizardPage,
+        lazy: lazyPage(() => import('@/features/risk/RiskAssessmentWizardPage'), 'RiskAssessmentWizardPage'),
       },
       {
         path: 'risk-assessments/:assessmentId',
         handle: { breadcrumb: 'Risk Assessment Detail', phase: 2 } satisfies RouteHandle,
-        Component: RiskAssessmentDetailPage,
+        lazy: lazyPage(() => import('@/features/risk/RiskAssessmentDetailPage'), 'RiskAssessmentDetailPage'),
       },
       {
         path: 'early-warnings',
         handle: { breadcrumb: 'Early Warning Alerts', phase: 3 } satisfies RouteHandle,
-        Component: EarlyWarningsPage,
+        lazy: lazyPage(() => import('@/features/early-warnings/EarlyWarningsPage'), 'EarlyWarningsPage'),
       },
       {
         path: 'supervisory-plans',
         handle: { breadcrumb: 'Supervisory Plans', phase: 2 } satisfies RouteHandle,
-        Component: SupervisoryPlansPage,
+        lazy: lazyPage(() => import('@/features/plans/SupervisoryPlansPage'), 'SupervisoryPlansPage'),
       },
       {
         path: 'supervisory-plans/new',
         handle: { breadcrumb: 'New Supervisory Plan', phase: 2 } satisfies RouteHandle,
-        Component: PlanWizardPage,
+        lazy: lazyPage(() => import('@/features/plans/PlanWizardPage'), 'PlanWizardPage'),
       },
       {
         path: 'supervisory-plans/:planId',
         handle: { breadcrumb: 'Plan Detail', phase: 2 } satisfies RouteHandle,
-        Component: PlanDetailPage,
+        lazy: lazyPage(() => import('@/features/plans/PlanDetailPage'), 'PlanDetailPage'),
       },
 
       // Examination operations
       {
         path: 'examinations',
         handle: { breadcrumb: 'Examination Register', phase: 2 } satisfies RouteHandle,
-        Component: ExaminationRegisterPage,
+        lazy: lazyPage(() => import('@/features/examinations/ExaminationRegisterPage'), 'ExaminationRegisterPage'),
       },
       {
         path: 'examinations/new',
         handle: { breadcrumb: 'Create Examination', phase: 2 } satisfies RouteHandle,
-        Component: CreateExaminationPage,
+        lazy: lazyPage(() => import('@/features/examinations/CreateExaminationPage'), 'CreateExaminationPage'),
       },
       {
         path: 'examinations/:examinationId',
         handle: { breadcrumb: 'Examination Detail', phase: 2 } satisfies RouteHandle,
-        Component: ExaminationDetailPage,
+        lazy: lazyPage(() => import('@/features/examinations/ExaminationDetailPage'), 'ExaminationDetailPage'),
       },
       {
         path: 'examinations/:examinationId/workspace',
         handle: { breadcrumb: 'Fieldwork Workspace', phase: 2 } satisfies RouteHandle,
-        Component: ExaminationWorkspacePage,
+        lazy: lazyPage(() => import('@/features/examinations/ExaminationWorkspacePage'), 'ExaminationWorkspacePage'),
       },
       {
         path: 'examination-calendar',
         handle: { breadcrumb: 'Examination Calendar', phase: 2 } satisfies RouteHandle,
-        element: <ExaminationRegisterPage initialView="calendar" initialTitle="Examination Calendar" />,
+        lazy: async () => {
+          const { ExaminationRegisterPage } = await import('@/features/examinations/ExaminationRegisterPage')
+          return {
+            Component: () => <ExaminationRegisterPage initialView="calendar" initialTitle="Examination Calendar" />,
+          }
+        },
       },
       {
         path: 'examination-programmes',
         handle: { breadcrumb: 'Examination Programmes', phase: 2 } satisfies RouteHandle,
-        element: <ExaminationLibraryPage initialStatus="Approved" initialTitle="Examination Programmes" />,
+        lazy: async () => {
+          const { ExaminationLibraryPage } = await import('@/features/library/ExaminationLibraryPage')
+          return {
+            Component: () => <ExaminationLibraryPage initialStatus="Approved" initialTitle="Examination Programmes" />,
+          }
+        },
       },
       {
         path: 'fieldwork',
         handle: { breadcrumb: 'Fieldwork Workspace', phase: 2 } satisfies RouteHandle,
-        Component: FieldworkPage,
+        lazy: lazyPage(() => import('@/features/examinations/FieldworkPage'), 'FieldworkPage'),
       },
       {
         path: 'examination-library',
         handle: { breadcrumb: 'Examination Library', phase: 2 } satisfies RouteHandle,
-        Component: ExaminationLibraryPage,
+        lazy: lazyPage(() => import('@/features/library/ExaminationLibraryPage'), 'ExaminationLibraryPage'),
       },
       {
         path: 'evidence',
         handle: { breadcrumb: 'Evidence Repository', phase: 2 } satisfies RouteHandle,
-        Component: EvidenceRepositoryPage,
+        lazy: lazyPage(() => import('@/features/evidence/EvidenceRepositoryPage'), 'EvidenceRepositoryPage'),
       },
       {
         path: 'findings',
         handle: { breadcrumb: 'Supervisory Findings', phase: 2 } satisfies RouteHandle,
-        Component: FindingsRegisterPage,
+        lazy: lazyPage(() => import('@/features/findings/FindingsRegisterPage'), 'FindingsRegisterPage'),
       },
       {
         path: 'findings/:findingId',
         handle: { breadcrumb: 'Finding Detail', phase: 2 } satisfies RouteHandle,
-        Component: FindingDetailPage,
+        lazy: lazyPage(() => import('@/features/findings/FindingDetailPage'), 'FindingDetailPage'),
       },
       {
         path: 'remediation',
         handle: { breadcrumb: 'Follow-Up & Remediation', phase: 2 } satisfies RouteHandle,
-        Component: RemediationPage,
+        lazy: lazyPage(() => import('@/features/remediation/RemediationPage'), 'RemediationPage'),
       },
 
       // Prudential supervision
       {
         path: 'prudential/capital',
         handle: { breadcrumb: 'Capital Adequacy', phase: 3 } satisfies RouteHandle,
-        Component: CapitalAdequacyPage,
+        lazy: lazyPage(() => import('@/features/prudential/CapitalAdequacyPage'), 'CapitalAdequacyPage'),
       },
       {
         path: 'prudential/credit',
         handle: { breadcrumb: 'Credit & Asset Quality', phase: 3 } satisfies RouteHandle,
-        Component: CreditAssetQualityPage,
+        lazy: lazyPage(() => import('@/features/prudential/CreditAssetQualityPage'), 'CreditAssetQualityPage'),
       },
       {
         path: 'prudential/liquidity',
         handle: { breadcrumb: 'Liquidity & Treasury', phase: 3 } satisfies RouteHandle,
-        Component: LiquidityTreasuryPage,
+        lazy: lazyPage(() => import('@/features/prudential/LiquidityTreasuryPage'), 'LiquidityTreasuryPage'),
       },
       {
         path: 'prudential/stress-testing',
         handle: { breadcrumb: 'Stress Testing', phase: 3 } satisfies RouteHandle,
-        Component: StressTestingPage,
+        lazy: lazyPage(() => import('@/features/prudential/StressTestingPage'), 'StressTestingPage'),
       },
       {
         path: 'prudential/indicators',
         handle: { breadcrumb: 'Prudential Indicators', phase: 3 } satisfies RouteHandle,
-        Component: PrudentialIndicatorsPage,
+        lazy: lazyPage(() => import('@/features/prudential/PrudentialIndicatorsPage'), 'PrudentialIndicatorsPage'),
       },
 
       // Specialist supervision
       {
         path: 'specialist/governance',
         handle: { breadcrumb: 'Corporate Governance', phase: 4 } satisfies RouteHandle,
-        Component: CorporateGovernancePage,
+        lazy: lazyPage(() => import('@/features/specialist/CorporateGovernancePage'), 'CorporateGovernancePage'),
       },
       {
         path: 'specialist/erm',
         handle: { breadcrumb: 'Enterprise Risk Management', phase: 4 } satisfies RouteHandle,
-        Component: EnterpriseRiskPage,
+        lazy: lazyPage(() => import('@/features/specialist/EnterpriseRiskPage'), 'EnterpriseRiskPage'),
       },
       {
         path: 'specialist/cybersecurity',
         handle: { breadcrumb: 'IT & Cybersecurity', phase: 4 } satisfies RouteHandle,
-        Component: CybersecurityPage,
+        lazy: lazyPage(() => import('@/features/specialist/CybersecurityPage'), 'CybersecurityPage'),
       },
       {
         path: 'specialist/aml',
         handle: { breadcrumb: 'AML/CFT/CPF', phase: 4 } satisfies RouteHandle,
-        Component: AmlPage,
+        lazy: lazyPage(() => import('@/features/specialist/AmlPage'), 'AmlPage'),
       },
       {
         path: 'specialist/operations',
         handle: { breadcrumb: 'Operations & Internal Controls', phase: 4 } satisfies RouteHandle,
-        Component: OperationsPage,
+        lazy: lazyPage(() => import('@/features/specialist/OperationsPage'), 'OperationsPage'),
       },
       {
         path: 'specialist/consumer-protection',
         handle: { breadcrumb: 'Consumer Protection', phase: 4 } satisfies RouteHandle,
-        Component: ConsumerProtectionPage,
+        lazy: lazyPage(() => import('@/features/specialist/ConsumerProtectionPage'), 'ConsumerProtectionPage'),
       },
 
       // Regulatory administration
       {
         path: 'regulatory/frameworks',
         handle: { breadcrumb: 'Regulatory Frameworks', phase: 4 } satisfies RouteHandle,
-        Component: RegulatoryFrameworksPage,
+        lazy: lazyPage(() => import('@/features/regulatory/RegulatoryFrameworksPage'), 'RegulatoryFrameworksPage'),
       },
       {
         path: 'regulatory/obligations',
         handle: { breadcrumb: 'Regulatory Obligations', phase: 4 } satisfies RouteHandle,
-        Component: RegulatoryObligationsPage,
+        lazy: lazyPage(() => import('@/features/regulatory/RegulatoryObligationsPage'), 'RegulatoryObligationsPage'),
       },
       {
         path: 'regulatory/correspondence',
         handle: { breadcrumb: 'Regulatory Correspondence', phase: 4 } satisfies RouteHandle,
-        Component: RegulatoryCorrespondencePage,
+        lazy: lazyPage(() => import('@/features/regulatory/RegulatoryCorrespondencePage'), 'RegulatoryCorrespondencePage'),
       },
       {
         path: 'returns',
         handle: { breadcrumb: 'Regulatory Returns', phase: 3 } satisfies RouteHandle,
-        Component: ReturnsDashboardPage,
+        lazy: lazyPage(() => import('@/features/returns/ReturnsDashboardPage'), 'ReturnsDashboardPage'),
       },
       {
         path: 'returns/:submissionId',
         handle: { breadcrumb: 'Submission Detail', phase: 3 } satisfies RouteHandle,
-        Component: ReturnSubmissionDetailPage,
+        lazy: lazyPage(() => import('@/features/returns/ReturnSubmissionDetailPage'), 'ReturnSubmissionDetailPage'),
       },
       {
         path: 'submission-monitoring',
         handle: { breadcrumb: 'Submission Monitoring', phase: 3 } satisfies RouteHandle,
-        element: <ReturnsDashboardPage initialView="register" initialTitle="Submission Monitoring" />,
+        lazy: async () => {
+          const { ReturnsDashboardPage } = await import('@/features/returns/ReturnsDashboardPage')
+          return {
+            Component: () => <ReturnsDashboardPage initialView="register" initialTitle="Submission Monitoring" />,
+          }
+        },
       },
 
       // Supervisory action
       {
         path: 'enforcement',
         handle: { breadcrumb: 'Enforcement Cases', phase: 5 } satisfies RouteHandle,
-        Component: EnforcementRegisterPage,
+        lazy: lazyPage(() => import('@/features/enforcement/EnforcementRegisterPage'), 'EnforcementRegisterPage'),
       },
       {
         path: 'enforcement/:caseId',
         handle: { breadcrumb: 'Enforcement Case Detail', phase: 5 } satisfies RouteHandle,
-        Component: EnforcementCaseDetailPage,
+        lazy: lazyPage(() => import('@/features/enforcement/EnforcementCaseDetailPage'), 'EnforcementCaseDetailPage'),
       },
       {
         path: 'directives',
         handle: { breadcrumb: 'Supervisory Directives', phase: 5 } satisfies RouteHandle,
-        Component: SupervisoryDirectivesPage,
+        lazy: lazyPage(() => import('@/features/enforcement/SupervisoryDirectivesPage'), 'SupervisoryDirectivesPage'),
       },
       {
         path: 'sanctions',
         handle: { breadcrumb: 'Sanctions & Penalties', phase: 5 } satisfies RouteHandle,
-        Component: SanctionsPenaltiesPage,
+        lazy: lazyPage(() => import('@/features/enforcement/SanctionsPenaltiesPage'), 'SanctionsPenaltiesPage'),
       },
       {
         path: 'corrective-action-plans',
         handle: { breadcrumb: 'Corrective Action Plans', phase: 5 } satisfies RouteHandle,
-        Component: CorrectiveActionPlansPage,
+        lazy: lazyPage(() => import('@/features/enforcement/CorrectiveActionPlansPage'), 'CorrectiveActionPlansPage'),
       },
 
       // Intelligence & reporting
       {
         path: 'reports',
         handle: { breadcrumb: 'Supervisory Reports', phase: 5 } satisfies RouteHandle,
-        Component: SupervisoryReportsPage,
+        lazy: lazyPage(() => import('@/features/intelligence/SupervisoryReportsPage'), 'SupervisoryReportsPage'),
       },
       {
         path: 'intelligence',
         handle: { breadcrumb: 'Industry Intelligence', phase: 5 } satisfies RouteHandle,
-        Component: IndustryIntelligencePage,
+        lazy: lazyPage(() => import('@/features/intelligence/IndustryIntelligencePage'), 'IndustryIntelligencePage'),
       },
       {
         path: 'peer-benchmarking',
         handle: { breadcrumb: 'Peer Benchmarking', phase: 5 } satisfies RouteHandle,
-        Component: PeerBenchmarkingPage,
+        lazy: lazyPage(() => import('@/features/intelligence/PeerBenchmarkingPage'), 'PeerBenchmarkingPage'),
       },
       {
         path: 'systemic-risk',
         handle: { breadcrumb: 'Systemic Risk', phase: 5 } satisfies RouteHandle,
-        Component: SystemicRiskPage,
+        lazy: lazyPage(() => import('@/features/intelligence/SystemicRiskPage'), 'SystemicRiskPage'),
       },
       {
         path: 'ai-assistant',
         handle: { breadcrumb: 'AI Supervisory Assistant', phase: 5 } satisfies RouteHandle,
-        Component: AiAssistantPage,
+        lazy: lazyPage(() => import('@/features/intelligence/AiAssistantPage'), 'AiAssistantPage'),
       },
 
       // Administration
       {
         path: 'admin/users',
         handle: { breadcrumb: 'User Management', phase: 6 } satisfies RouteHandle,
-        Component: UserManagementPage,
+        lazy: lazyPage(() => import('@/features/admin/UserManagementPage'), 'UserManagementPage'),
       },
       {
         path: 'admin/users/:userId',
         handle: { breadcrumb: 'User Detail', phase: 6 } satisfies RouteHandle,
-        Component: UserDetailPage,
+        lazy: lazyPage(() => import('@/features/admin/UserDetailPage'), 'UserDetailPage'),
       },
       {
         path: 'admin/roles',
         handle: { breadcrumb: 'Roles & Permissions', phase: 6 } satisfies RouteHandle,
-        Component: RolesPage,
+        lazy: lazyPage(() => import('@/features/admin/RolesPage'), 'RolesPage'),
       },
       {
         path: 'admin/permissions',
         handle: { breadcrumb: 'Permissions Management', phase: 6 } satisfies RouteHandle,
-        Component: PermissionsPage,
+        lazy: lazyPage(() => import('@/features/admin/PermissionsPage'), 'PermissionsPage'),
       },
       {
         path: 'admin/teams',
         handle: { breadcrumb: 'Teams & Departments', phase: 6 } satisfies RouteHandle,
-        Component: TeamsPage,
+        lazy: lazyPage(() => import('@/features/admin/TeamsPage'), 'TeamsPage'),
       },
       {
         path: 'admin/workflows',
         handle: { breadcrumb: 'Workflow Configuration', phase: 6 } satisfies RouteHandle,
-        Component: WorkflowsPage,
+        lazy: lazyPage(() => import('@/features/admin/WorkflowsPage'), 'WorkflowsPage'),
       },
       {
         path: 'admin/jurisdictions',
         handle: { breadcrumb: 'Jurisdiction Configuration', phase: 6 } satisfies RouteHandle,
-        Component: JurisdictionsPage,
+        lazy: lazyPage(() => import('@/features/admin/JurisdictionsPage'), 'JurisdictionsPage'),
       },
       {
         path: 'admin/institution-categories',
         handle: { breadcrumb: 'Institution Categories', phase: 6 } satisfies RouteHandle,
-        Component: InstitutionCategoriesPage,
+        lazy: lazyPage(() => import('@/features/admin/InstitutionCategoriesPage'), 'InstitutionCategoriesPage'),
       },
       {
         path: 'admin/notification-settings',
         handle: { breadcrumb: 'Notification Settings', phase: 6 } satisfies RouteHandle,
-        Component: NotificationSettingsPage,
+        lazy: lazyPage(() => import('@/features/admin/NotificationSettingsPage'), 'NotificationSettingsPage'),
       },
       {
         path: 'admin/audit-trail',
         handle: { breadcrumb: 'Audit Trail', phase: 6 } satisfies RouteHandle,
-        Component: AuditTrailPage,
+        lazy: lazyPage(() => import('@/features/admin/AuditTrailPage'), 'AuditTrailPage'),
       },
       {
         path: 'admin/settings',
         handle: { breadcrumb: 'System Settings', phase: 6 } satisfies RouteHandle,
-        Component: SystemSettingsPage,
+        lazy: lazyPage(() => import('@/features/admin/SystemSettingsPage'), 'SystemSettingsPage'),
       },
       {
         path: 'profile',
         handle: { breadcrumb: 'My Profile', phase: 6 } satisfies RouteHandle,
-        Component: MyProfilePage,
+        lazy: lazyPage(() => import('@/features/admin/MyProfilePage'), 'MyProfilePage'),
       },
     ],
   },
@@ -499,56 +450,55 @@ export const router = createBrowserRouter([
       {
         path: 'dashboard',
         handle: { breadcrumb: 'Institution Dashboard', phase: 6 } satisfies RouteHandle,
-        Component: PortalDashboardPage,
+        lazy: lazyPage(() => import('@/features/portal/PortalDashboardPage'), 'PortalDashboardPage'),
       },
       {
         path: 'returns',
         handle: { breadcrumb: 'Regulatory Returns', phase: 6 } satisfies RouteHandle,
-        Component: PortalReturnsPage,
+        lazy: lazyPage(() => import('@/features/portal/PortalReturnsPage'), 'PortalReturnsPage'),
       },
       {
         path: 'requests',
         handle: { breadcrumb: 'Information Requests', phase: 6 } satisfies RouteHandle,
-        Component: PortalRequestsPage,
+        lazy: lazyPage(() => import('@/features/portal/PortalRequestsPage'), 'PortalRequestsPage'),
       },
       {
         path: 'examination-notices',
         handle: { breadcrumb: 'Examination Notices', phase: 6 } satisfies RouteHandle,
-        Component: PortalExaminationNoticesPage,
+        lazy: lazyPage(() => import('@/features/portal/PortalExaminationNoticesPage'), 'PortalExaminationNoticesPage'),
       },
       {
         path: 'remediation',
         handle: { breadcrumb: 'Remediation & Findings', phase: 6 } satisfies RouteHandle,
-        Component: PortalRemediationPage,
+        lazy: lazyPage(() => import('@/features/portal/PortalRemediationPage'), 'PortalRemediationPage'),
       },
       {
         path: 'directives',
         handle: { breadcrumb: 'Directives & Correspondence', phase: 6 } satisfies RouteHandle,
-        Component: PortalDirectivesPage,
+        lazy: lazyPage(() => import('@/features/portal/PortalDirectivesPage'), 'PortalDirectivesPage'),
       },
       {
         path: 'messages',
         handle: { breadcrumb: 'Messages', phase: 6 } satisfies RouteHandle,
-        Component: PortalMessagesPage,
+        lazy: lazyPage(() => import('@/features/portal/PortalMessagesPage'), 'PortalMessagesPage'),
       },
       {
         path: 'documents',
         handle: { breadcrumb: 'Documents', phase: 6 } satisfies RouteHandle,
-        Component: PortalDocumentsPage,
+        lazy: lazyPage(() => import('@/features/portal/PortalDocumentsPage'), 'PortalDocumentsPage'),
       },
       {
         path: 'users',
         handle: { breadcrumb: 'Organisation Users', phase: 6 } satisfies RouteHandle,
-        Component: PortalUsersPage,
+        lazy: lazyPage(() => import('@/features/portal/PortalUsersPage'), 'PortalUsersPage'),
       },
       {
         path: 'profile',
         handle: { breadcrumb: 'Profile', phase: 6 } satisfies RouteHandle,
-        Component: PortalProfilePage,
+        lazy: lazyPage(() => import('@/features/portal/PortalProfilePage'), 'PortalProfilePage'),
       },
     ],
   },
 
   { path: '*', element: <NotFoundPage /> },
 ])
-

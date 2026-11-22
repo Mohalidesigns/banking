@@ -1,86 +1,83 @@
 /**
- * Atheris Reg — inherited thirdLine design tokens (Design System v2.0).
+ * Atheris Reg — thirdLine UI/UX design tokens (Figtree + crisp slate/navy palette).
  * Single declaration point for every exact visual value.
  * Tailwind utilities are generated from these variables via the @theme
  * mapping in index.css (e.g. --tld-primary -> bg-primary / text-primary).
- *
- * Naming convention: `--tld-*` (thirdLine design) prefix avoids collisions
- * with the Tailwind theme namespace while keeping DS names recognisable.
  */
 
 :root {
-  /* 2.1 Primary palette */
-  --tld-primary: #1a365d;
-  --tld-primary-light: #2a4a7f;
-  --tld-primary-dark: #0f2340;
-  --tld-primary-surface: #2d5f9a;
+  /* Primary palette */
+  --tld-primary: #153057;
+  --tld-primary-light: #1e4276;
+  --tld-primary-dark: #0e2240;
+  --tld-primary-surface: #2563eb;
 
-  /* 2.2 Accent & brand */
-  --tld-accent: #d4af37;
-  --tld-accent-light: #e2c458;
-  --tld-accent-dark: #b8962e;
+  /* Accent & brand */
+  --tld-accent: #eab308;
+  --tld-accent-light: #facc15;
+  --tld-accent-dark: #ca8a04;
 
-  /* 2.3 Semantic colours */
-  --tld-success: #2d7d46;
-  --tld-success-light: #38a169;
-  --tld-warning: #dd6b20;
-  --tld-warning-light: #ed8936;
-  --tld-error: #c53030;
-  --tld-error-light: #e53e3e;
-  --tld-info: #319795;
+  /* Semantic colours */
+  --tld-success: #16a34a;
+  --tld-success-light: #22c55e;
+  --tld-warning: #d97706;
+  --tld-warning-light: #f59e0b;
+  --tld-error: #dc2626;
+  --tld-error-light: #ef4444;
+  --tld-info: #2563eb;
 
-  /* 2.4 Extended semantic colours */
-  --tld-purple: #6b46c1;
-  --tld-purple-bg: #faf5ff;
-  --tld-yellow: #b7791f;
-  --tld-yellow-bg: #fffff0;
+  /* Extended semantic colours */
+  --tld-purple: #7c3aed;
+  --tld-purple-bg: #f5f3ff;
+  --tld-yellow: #ca8a04;
+  --tld-yellow-bg: #fefce8;
 
-  /* 2.5 Neutrals */
-  --tld-bg: #f7fafc;
+  /* Neutrals */
+  --tld-bg: #f8fafc;
   --tld-card: #ffffff;
-  --tld-text-primary: #2d3748;
-  --tld-text-secondary: #718096;
-  --tld-text-tertiary: #a0aec0;
-  --tld-text-heading: #1a365d;
+  --tld-text-primary: #0f172a;
+  --tld-text-secondary: #64748b;
+  --tld-text-tertiary: #94a3b8;
+  --tld-text-heading: #0f172a;
   --tld-border: #e2e8f0;
-  --tld-border-light: #f0f0f0;
-  --tld-divider-sidebar: rgba(255, 255, 255, 0.1);
+  --tld-border-light: #f1f5f9;
+  --tld-divider-sidebar: rgba(255, 255, 255, 0.08);
 
-  /* 2.6 Tinted backgrounds (pair with matching text colour) */
-  --tld-tint-blue: #ebf4ff; /* text: --tld-primary */
-  --tld-tint-green: #f0fff4; /* text: --tld-success */
-  --tld-tint-orange: #fffaf0; /* text: --tld-warning */
-  --tld-tint-red: #fff5f5; /* text: --tld-error */
-  --tld-tint-purple: #faf5ff; /* text: --tld-purple */
-  --tld-tint-yellow: #fffff0; /* text: --tld-yellow */
+  /* Tinted backgrounds (pair with matching text colour) */
+  --tld-tint-blue: #eff6ff; /* text: --tld-primary-surface / --tld-primary */
+  --tld-tint-green: #f0fdf4; /* text: --tld-success */
+  --tld-tint-orange: #fffbeb; /* text: --tld-warning */
+  --tld-tint-red: #fef2f2; /* text: --tld-error */
+  --tld-tint-purple: #f5f3ff; /* text: --tld-purple */
+  --tld-tint-yellow: #fefce8; /* text: --tld-yellow */
 
-  /* 2.7 Gradients */
-  --tld-gradient-logo: linear-gradient(135deg, #d4af37, #b8962e);
-  --tld-gradient-avatar: linear-gradient(135deg, #1a365d, #2d5f9a);
-  --tld-gradient-ai-header: linear-gradient(135deg, #1a365d, #2d5f9a);
-  --tld-gradient-error-bar: linear-gradient(180deg, #c53030, #e53e3e);
-  --tld-gradient-warning-bar: linear-gradient(180deg, #dd6b20, #ed8936);
+  /* Gradients */
+  --tld-gradient-logo: linear-gradient(135deg, #eab308, #ca8a04);
+  --tld-gradient-avatar: linear-gradient(135deg, #153057, #1e4276);
+  --tld-gradient-ai-header: linear-gradient(135deg, #153057, #1e4276);
+  --tld-gradient-error-bar: linear-gradient(180deg, #dc2626, #ef4444);
+  --tld-gradient-warning-bar: linear-gradient(180deg, #d97706, #f59e0b);
 
-  /* 2.8 Risk heat-map scale (5x5) */
-  --tld-heat-very-low: #48bb78; /* 1-4 */
-  --tld-heat-low: #ecc94b; /* 5-9 */
-  --tld-heat-medium: #ed8936; /* 10-14 */
-  --tld-heat-high: #e53e3e; /* 15-19 */
-  --tld-heat-critical: #9b2c2c; /* 20-25 */
+  /* Risk heat-map scale (5x5 — vibrant thirdLine tiles) */
+  --tld-heat-very-low: #16c759; /* 1-4 */
+  --tld-heat-low: #facc15; /* 5-9 */
+  --tld-heat-medium: #f97316; /* 10-14 */
+  --tld-heat-high: #ef4444; /* 15-19 */
+  --tld-heat-critical: #dc2626; /* 20-25 */
 
-  /* 4.3 Layout dimensions */
-  --tld-sidebar-width: 250px;
+  /* Layout dimensions */
+  --tld-sidebar-width: 248px;
   --tld-sidebar-collapsed-width: 72px;
-  --tld-topbar-height: 56px;
+  --tld-topbar-height: 60px;
 
-  /* 6. Shadows & elevation */
-  --tld-shadow-subtle: 0 1px 3px rgba(0, 0, 0, 0.05);
-  --tld-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.08);
-  --tld-shadow-elevated: 0 4px 12px rgba(0, 0, 0, 0.12);
+  /* Shadows & elevation */
+  --tld-shadow-subtle: 0 1px 2px rgba(15, 23, 42, 0.03);
+  --tld-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --tld-shadow-elevated: 0 8px 24px rgba(15, 23, 42, 0.10);
 
-  /* 9. Standard transitions */
+  /* Standard transitions */
   --tld-transition-button: all 150ms ease-in-out;
-  --tld-transition-nav: all 200ms ease;
-  --tld-transition-card: transform 200ms ease, box-shadow 200ms ease;
+  --tld-transition-nav: all 180ms ease;
+  --tld-transition-card: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
   --tld-transition-progress: width 500ms ease;
 }

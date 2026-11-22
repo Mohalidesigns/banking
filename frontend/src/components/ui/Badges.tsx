@@ -10,7 +10,7 @@ import { cx } from '@/utils/cx'
  */
 
 const badgeBase =
-  'inline-flex items-center gap-1 rounded-full px-2.5 py-[3px] text-[10px] leading-none font-semibold whitespace-nowrap'
+  'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] leading-4 font-medium whitespace-nowrap'
 
 export type StatusTone =
   | 'active'
@@ -24,13 +24,13 @@ export type StatusTone =
 
 const statusTones: Record<StatusTone, string> = {
   active: 'bg-tint-green text-success',
-  planning: 'bg-tint-blue text-primary',
+  planning: 'bg-tint-blue text-primary-surface',
   fieldwork: 'bg-tint-orange text-warning',
   reporting: 'bg-tint-purple text-purple',
   completed: 'bg-tint-purple text-purple',
-  draft: 'bg-gray-100 text-gray-700',
+  draft: 'bg-slate-100 text-slate-600',
   overdue: 'bg-tint-red text-error',
-  closed: 'bg-gray-100 text-gray-700',
+  closed: 'bg-slate-100 text-slate-600',
 }
 
 export function StatusBadge({

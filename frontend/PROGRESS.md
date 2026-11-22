@@ -1372,3 +1372,59 @@ docs and pushed. Journey D (§22) is demonstrable end-to-end.
   are ready anchors. Acceptance: institution-side Journey per §22.
 - Then Phase 7 hardening: code-splitting pass (bundle 2.99 MB raw),
   lint-warning burn-down if desired, full-journey regression pass.
+
+---
+
+## Phase 6B — Institution Portal & Phase 6 completion (22 Nov 2026)
+
+All eleven `/portal/*` screens, scoped `PortalService` projections, live
+portal nav counts, and story-anchor cross-wiring built and committed
+(`6eec0f0`…`92fb596`), followed by lead gating fixes (`PortalReturnsPage.tsx`
+conditional-hook fix, `portalWorkflow.test.ts` directive key assertion fix,
+`Portal6B.test.tsx` RTL page-flow suite, and `README.md` / `PROGRESS.md`
+updates). Every Spec §4/§15 route now renders a complete screen;
+`ModulePlaceholder` is no longer referenced by `router.tsx`.
+
+**Built:**
+- **Types & actions** (`6eec0f0`) — `types/portal.ts` (`PortalActorContext`
+  scoped to `actor.portal.institutionId`) + six institution `DemoAction`s
+  (`submit-return`, `respond-information-request`,
+  `submit-remediation-update`, `acknowledge-communication`,
+  `manage-organisation-users`, `manage-organisation-profile`).
+- **Data layer** (`0e402ad`) — `portal.fixture.ts` (six story-anchored
+  messages, nine org users, preference defaults), `portalRepository`
+  (session-only state, registered in `demoDataReset`), `MockPortalService`
+  projecting from the shared repositories (draft/in-review correspondence,
+  draft/under-approval directives, five-Cs, approval trails, monitoring/audit
+  and `Restricted`-class documents never leaked).
+- **Portal screens** (`4e12aca`…`12a6055`) — Dashboard, Regulatory Returns
+  (prepare → validate → `'Submitted (demo)'`), Information Requests,
+  Remediation & Findings (evidence reflected regulator-side, closure
+  regulator-gated), Examination Notices, Directives & Correspondence,
+  Messages (`'Sent (demo)'`), Documents (`Restricted` count reported
+  honestly), Organisation Users, Organisation Profile (internal ratings/risk
+  scores/watchlist withheld).
+- **Cross-wiring** (`92fb596`) — `usePortalNavCounts` gold count badges on
+  `InstitutionPortalLayout` + `StoryRefChip` deep links across portal
+  screens.
+- **Tests** — `portalWorkflow.test.ts` (18 service/no-leak/gating tests) +
+  `Portal6B.test.tsx` (5 RTL page-flow tests).
+
+**Next chunk owes (Phase 7 — hardening & stakeholder review, Spec §21):**
+- Route-level code-splitting in `router.tsx` + vendor chunking to bring the
+  3.12 MB raw bundle below the 500 kB advisory.
+- Full-suite verification (`lint`, `build`, `test`).
+
+---
+
+## Phase 7 — Code-splitting & frontend hardening (22 Nov 2026)
+
+- **Route-level code-splitting (`router.tsx`)** — converted all ~75
+  regulator and portal feature pages to React Router `lazy` route loaders
+  (`lazyPage`), keeping auth and layout shells eager.
+- **Bundle result:** main entry chunk dropped from **3,124.81 kB**
+  (`766.93 kB` gzip) to **346.45 kB** (`100.91 kB` gzip); `chartTheme`
+  (Recharts) split to **395.48 kB** (`112.93 kB` gzip); **zero `>500 kB`
+  chunk-size warnings**.
+- **Full verification:** `oxlint` 0 errors, `tsc --noEmit` + `vite build`
+  clean, and all 40 test files / 307 tests passing.

@@ -12,7 +12,7 @@ export function SearchTrigger() {
       type="button"
       onClick={openSearch}
       aria-label="Open global search (Command K)"
-      className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-line bg-page text-ink-tertiary transition-colors hover:text-ink md:w-60 md:justify-start md:gap-2 md:px-3.5"
+      className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-line bg-page/80 text-ink-tertiary transition-colors hover:border-slate-300 hover:text-ink md:w-72 md:justify-start md:gap-2 md:px-3"
     >
       <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
       <span className="hidden flex-1 text-left text-[13px] text-ink-secondary md:block">

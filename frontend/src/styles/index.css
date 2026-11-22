@@ -2,7 +2,7 @@
 @import './tokens.css';
 
 /* Brand fonts — bundled locally via Fontsource variable packages (no blocking external CDN). */
-@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/figtree/wght.css';
 @import '@fontsource-variable/roboto-mono/wght.css';
 
 /**
@@ -13,8 +13,8 @@
  * thirdLine token values declared once in tokens.css.
  */
 @theme inline {
-  /* Typography (DS §3.1) */
-  --font-sans: 'Inter Variable', system-ui, -apple-system, sans-serif;
+  /* Typography */
+  --font-sans: 'Figtree Variable', 'Figtree', system-ui, -apple-system, sans-serif;
   --font-mono: 'Roboto Mono Variable', ui-monospace, monospace;
 
   /* Colours (DS §2) */
@@ -217,35 +217,39 @@
     box-shadow: var(--tld-shadow-elevated);
   }
 
-  /* DS §3.2 type-scale helpers */
+  /* Type-scale helpers (Figtree) */
   .page-title {
-    font-size: 20px;
+    font-size: 22px;
     font-weight: 700;
+    letter-spacing: -0.02em;
     color: var(--tld-text-heading);
   }
   .section-title {
     font-size: 14px;
     font-weight: 600;
+    letter-spacing: -0.01em;
     color: var(--tld-text-heading);
   }
   .kpi-value {
-    font-size: 28px;
+    font-size: 26px;
     font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
     color: var(--tld-text-heading);
   }
   .overline {
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 600;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--tld-text-secondary);
   }
   .nav-section-label {
     font-size: 10px;
     font-weight: 600;
-    letter-spacing: 1.5px;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.4);
+    color: rgba(255, 255, 255, 0.42);
   }
 }
 

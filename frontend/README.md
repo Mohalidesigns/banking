@@ -42,7 +42,7 @@ Session state (demo user, jurisdiction, sidebar/nav-group state) persists
 in `localStorage` under `atheris-reg-prototype-session`. Clear that key to
 reset the demo session.
 
-## What is built (Phases 1–5 complete + Phase 6A — admin & system management)
+## What is built (Phases 1–6 complete)
 
 - **App shell** — navy sidebar with the full Spec §3.2 nav tree (role-aware,
   with live actionable queue counts), topbar with global search (⌘K),
@@ -593,12 +593,20 @@ A future `Api*Service` (Spring Boot) slots in without redesigning screens.
   and permanently labelled 'Sent (demo)'; the audit trail is illustrative
   (production audit events must be backend-generated and protected).
   Brand/theme settings are design-system locked (§14.10).
-- The eleven `/portal/*` institution-portal screens remain Phase 6
-  placeholders (chunk 6B); portal roles only switch the layout and
-  navigation visibility, and institution roles are refused every
-  regulatory, specialist, §13 and §14 mutation (`assertRegulator`) with a
-  designed permission note.
-- The JS bundle exceeds 500 kB (Recharts weight); code-splitting is
-  scheduled for the Phase 7 hardening pass.
+- **Institution Portal** (`/portal/*`, Phase 6B) — all eleven institution-facing
+  screens are live over scoped projections of the shared repositories
+  (`PortalService` / `MockPortalService`): Dashboard, Regulatory Returns
+  (submit with simulated upload & certification `'Submitted (demo)'`),
+  Information Requests, Examination Notices, Remediation Tracking (evidence
+  uploads reflected regulator-side, closure remains regulator-gated),
+  Directives & Correspondence (issued-and-later only), Messages (`'Sent (demo)'`),
+  Documents (`Restricted`-class documents withheld with an honest count),
+  Organisation Users, and Organisation Profile (internal supervisory ratings/
+  risk scores/watchlist status withheld). Institution roles are refused
+  regulator-only `/app/*` mutations (`assertRegulator`) with designed
+  permission notes.
+- Route-level code-splitting (`React Router` `lazy`) is active across all
+  regulator and portal feature screens; the main entry bundle is ~346 kB
+  (~101 kB gzip) with no `>500 kB` chunk warnings.
 
 See `PROGRESS.md` for the phase-by-phase build log.

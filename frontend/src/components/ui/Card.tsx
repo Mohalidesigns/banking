@@ -15,8 +15,8 @@ export function Card({ hoverable = false, className, children, ...rest }: CardPr
   return (
     <div
       className={cx(
-        'rounded-xl border border-line bg-card shadow-card',
-        hoverable && 'card-hover',
+        'rounded-xl border border-line/90 bg-card shadow-card',
+        hoverable && 'card-hover hover:border-slate-300',
         className,
       )}
       {...rest}
@@ -26,7 +26,7 @@ export function Card({ hoverable = false, className, children, ...rest }: CardPr
   )
 }
 
-/** Card header per DS §8.3: 16px/20px padding, bottom border, 14px/600 navy title. */
+/** Card header: 16px/20px padding, subtle bottom border, 14px/600 title. */
 export function CardHeader({
   title,
   subtitle,
@@ -39,7 +39,7 @@ export function CardHeader({
   className?: string
 }) {
   return (
-    <div className={cx('flex items-center justify-between gap-3 border-b border-line px-5 py-4', className)}>
+    <div className={cx('flex items-center justify-between gap-3 border-b border-line-light px-5 py-3.5', className)}>
       <div className="min-w-0">
         <div className="section-title truncate">{title}</div>
         {subtitle && <p className="mt-0.5 text-xs text-ink-secondary">{subtitle}</p>}

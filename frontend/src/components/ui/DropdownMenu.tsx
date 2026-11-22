@@ -120,7 +120,7 @@ export function DropdownMenu({
           role={semantics === 'dialog' ? 'dialog' : 'menu'}
           aria-label={ariaLabel}
           className={cx(
-            'animate-dropdown-in absolute top-full z-50 mt-2 min-w-56 rounded-md bg-white shadow-lg ring-1 ring-black/5',
+            'animate-dropdown-in absolute top-full z-50 mt-2 min-w-56 rounded-xl border border-line bg-card py-1 shadow-elevated',
             align === 'right' ? 'right-0' : 'left-0',
             panelClassName,
           )}

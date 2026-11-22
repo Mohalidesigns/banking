@@ -85,32 +85,6 @@ export function PortalReturnsPage() {
     return rows
   }, [rows, filter])
 
-  if (!session) return <PortalSignInRequired />
-
-  const openDetail = async (row: PortalReturnRow) => {
-    const d = await portalService.getReturn(session, row.id)
-    if (!d) {
-      toast.error('Not available', 'This submission is not visible to your institution (demo scope).')
-      return
-    }
-    setDetail(d)
-    setDetailOpen(true)
-    setSearchParams((p) => {
-      const next = new URLSearchParams(p)
-      next.set('ref', row.reference)
-      return next
-    })
-  }
-
-  const closeDetail = () => {
-    setDetailOpen(false)
-    setSearchParams((p) => {
-      const next = new URLSearchParams(p)
-      next.delete('ref')
-      return next
-    })
-  }
-
   const columns = useMemo<Array<ColumnDef<PortalReturnRow, unknown>>>(
     () => [
       {
@@ -157,6 +131,32 @@ export function PortalReturnsPage() {
     ],
     [],
   )
+
+  if (!session) return <PortalSignInRequired />
+
+  const openDetail = async (row: PortalReturnRow) => {
+    const d = await portalService.getReturn(session, row.id)
+    if (!d) {
+      toast.error('Not available', 'This submission is not visible to your institution (demo scope).')
+      return
+    }
+    setDetail(d)
+    setDetailOpen(true)
+    setSearchParams((p) => {
+      const next = new URLSearchParams(p)
+      next.set('ref', row.reference)
+      return next
+    })
+  }
+
+  const closeDetail = () => {
+    setDetailOpen(false)
+    setSearchParams((p) => {
+      const next = new URLSearchParams(p)
+      next.delete('ref')
+      return next
+    })
+  }
 
   return (
     <div>

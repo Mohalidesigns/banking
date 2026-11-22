@@ -24,8 +24,8 @@ export function PageHeader({
       {breadcrumbs && breadcrumbs.length > 0 && <Breadcrumbs items={breadcrumbs} className="mb-2" />}
       <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
         <div className="min-w-0">
-          <h2 className="text-2xl font-bold text-ink">{title}</h2>
-          {subtitle && <p className="mt-1 text-sm text-ink-secondary">{subtitle}</p>}
+          <h2 className="text-2xl font-bold tracking-tight text-ink">{title}</h2>
+          {subtitle && <p className="mt-1 text-xs text-ink-secondary md:text-sm">{subtitle}</p>}
         </div>
         {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
       </div>
