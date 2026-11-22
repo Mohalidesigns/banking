@@ -72,6 +72,8 @@ import { PortalDashboardPage } from '@/features/portal/PortalDashboardPage'
 import { PortalReturnsPage } from '@/features/portal/PortalReturnsPage'
 import { PortalRequestsPage } from '@/features/portal/PortalRequestsPage'
 import { PortalRemediationPage } from '@/features/portal/PortalRemediationPage'
+import { PortalExaminationNoticesPage } from '@/features/portal/PortalExaminationNoticesPage'
+import { PortalDirectivesPage } from '@/features/portal/PortalDirectivesPage'
 import { SurveillancePage } from '@/features/surveillance/SurveillancePage'
 import { EarlyWarningsPage } from '@/features/early-warnings/EarlyWarningsPage'
 import { AuthLayout } from '@/layouts/AuthLayout'
@@ -510,13 +512,21 @@ export const router = createBrowserRouter([
         handle: { breadcrumb: 'Information Requests', phase: 6 } satisfies RouteHandle,
         Component: PortalRequestsPage,
       },
-      { path: 'examination-notices', ...moduleRoute('Examination Notices', 6) },
+      {
+        path: 'examination-notices',
+        handle: { breadcrumb: 'Examination Notices', phase: 6 } satisfies RouteHandle,
+        Component: PortalExaminationNoticesPage,
+      },
       {
         path: 'remediation',
         handle: { breadcrumb: 'Remediation & Findings', phase: 6 } satisfies RouteHandle,
         Component: PortalRemediationPage,
       },
-      { path: 'directives', ...moduleRoute('Directives & Correspondence', 6) },
+      {
+        path: 'directives',
+        handle: { breadcrumb: 'Directives & Correspondence', phase: 6 } satisfies RouteHandle,
+        Component: PortalDirectivesPage,
+      },
       { path: 'messages', ...moduleRoute('Messages', 6) },
       { path: 'documents', ...moduleRoute('Documents', 6) },
       { path: 'users', ...moduleRoute('Organisation Users', 6) },
