@@ -1,5 +1,4 @@
 import { createBrowserRouter, Navigate } from 'react-router'
-import { ModulePlaceholder } from '@/components/navigation/ModulePlaceholder'
 import { CommandCentrePage } from '@/features/dashboard/CommandCentrePage'
 import { NotFoundPage } from '@/features/errors/NotFoundPage'
 import { MyWorkPage } from '@/features/work/MyWorkPage'
@@ -76,6 +75,8 @@ import { PortalExaminationNoticesPage } from '@/features/portal/PortalExaminatio
 import { PortalDirectivesPage } from '@/features/portal/PortalDirectivesPage'
 import { PortalMessagesPage } from '@/features/portal/PortalMessagesPage'
 import { PortalDocumentsPage } from '@/features/portal/PortalDocumentsPage'
+import { PortalUsersPage } from '@/features/portal/PortalUsersPage'
+import { PortalProfilePage } from '@/features/portal/PortalProfilePage'
 import { SurveillancePage } from '@/features/surveillance/SurveillancePage'
 import { EarlyWarningsPage } from '@/features/early-warnings/EarlyWarningsPage'
 import { AuthLayout } from '@/layouts/AuthLayout'
@@ -86,14 +87,10 @@ import type { RouteHandle } from '@/app/handle'
 /**
  * Every Spec §4 route is registered, plus routes for sidebar-only items so
  * navigation has no dead ends. `handle` metadata drives the topbar title,
- * breadcrumbs and placeholder phase labels. Unimplemented modules render the
- * shared designed placeholder; each phase replaces its own routes' elements.
+ * breadcrumbs and placeholder phase labels. As of Phase 6B every route
+ * renders a complete screen — the shared ModulePlaceholder is no longer
+ * referenced by the router.
  */
-const moduleRoute = (breadcrumb: string, phase: number) => ({
-  handle: { breadcrumb, phase } satisfies RouteHandle,
-  Component: ModulePlaceholder,
-})
-
 export const router = createBrowserRouter([
   { path: '/', element: <Navigate to="/app/dashboard" replace /> },
 
@@ -539,8 +536,16 @@ export const router = createBrowserRouter([
         handle: { breadcrumb: 'Documents', phase: 6 } satisfies RouteHandle,
         Component: PortalDocumentsPage,
       },
-      { path: 'users', ...moduleRoute('Organisation Users', 6) },
-      { path: 'profile', ...moduleRoute('Profile', 6) },
+      {
+        path: 'users',
+        handle: { breadcrumb: 'Organisation Users', phase: 6 } satisfies RouteHandle,
+        Component: PortalUsersPage,
+      },
+      {
+        path: 'profile',
+        handle: { breadcrumb: 'Profile', phase: 6 } satisfies RouteHandle,
+        Component: PortalProfilePage,
+      },
     ],
   },
 
