@@ -1,0 +1,86 @@
+package com.banking.backend.auth;
+
+import com.banking.backend.common.domain.AuditableEntity;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.Table;
+
+import java.util.LinkedHashSet;
+import java.util.Set;
+import java.util.UUID;
+
+@Entity
+@Table(name = "app_users")
+public class AppUserEntity extends AuditableEntity {
+
+    @Column(name = "staff_id", nullable = false, unique = true, length = 32)
+    private String staffId;
+
+    @Column(name = "full_name", nullable = false, length = 160)
+    private String fullName;
+
+    @Column(nullable = false, unique = true, length = 180)
+    private String email;
+
+    @Column(nullable = false, length = 8)
+    private String initials;
+
+    @Column(name = "job_title", nullable = false, length = 160)
+    private String jobTitle;
+
+    @Column(name = "role_key", nullable = false, length = 64)
+    private String roleKey;
+
+    @Column(name = "password_hash", nullable = false, length = 120)
+    private String passwordHash;
+
+    @Column(nullable = false)
+    private boolean active = true;
+
+    @Column(name = "mfa_enabled", nullable = false)
+    private boolean mfaEnabled = true;
+
+    @Column(name = "portal_institution_id")
+    private UUID portalInstitutionId;
+
+    @Column(name = "portal_institution_code", length = 32)
+    private String portalInstitutionCode;
+
+    @Column(name = "portal_institution_name", length = 180)
+    private String portalInstitutionName;
+
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "user_jurisdictions",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "jurisdiction_id")
+    )
+    private Set<JurisdictionEntity> jurisdictions = new LinkedHashSet<>();
+
+    public String getStaffId() { return staffId; }
+    public void setStaffId(String staffId) { this.staffId = staffId; }
+    public String getFullName() { return fullName; }
+    public void setFullName(String fullName) { this.fullName = fullName; }
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+    public String getInitials() { return initials; }
+    public void setInitials(String initials) { this.initials = initials; }
+    public String getJobTitle() { return jobTitle; }
+    public void setJobTitle(String jobTitle) { this.jobTitle = jobTitle; }
+    public String getRoleKey() { return roleKey; }
+    public void setRoleKey(String roleKey) { this.roleKey = roleKey; }
+    public String getPasswordHash() { return passwordHash; }
+    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
+    public boolean isActive() { return active; }
+    public void setActive(boolean active) { this.active = active; }
+    public boolean isMfaEnabled() { return mfaEnabled; }
+    public void setMfaEnabled(boolean mfaEnabled) { this.mfaEnabled = mfaEnabled; }
+    public UUID getPortalInstitutionId() { return portalInstitutionId; }
+    public String getPortalInstitutionCode() { return portalInstitutionCode; }
+    public String getPortalInstitutionName() { return portalInstitutionName; }
+    public Set<JurisdictionEntity> getJurisdictions() { return jurisdictions; }
+}

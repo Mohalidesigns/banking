@@ -1,3 +1,5 @@
+import { USE_LIVE_API } from '@/services/api/apiClient'
+import { ApiInstitutionService } from '@/services/api/ApiInstitutionService'
 import { institutionRepository } from '@/mocks/repositories/institutionRepository'
 import { authRepository } from '@/mocks/repositories/authRepository'
 import { SUPERVISORY_TEAMS, STAFF } from '@/mocks/fixtures/people.fixture'
@@ -217,4 +219,6 @@ export class MockInstitutionService implements InstitutionService {
   }
 }
 
-export const institutionService: InstitutionService = new MockInstitutionService()
+export const institutionService: InstitutionService = USE_LIVE_API
+  ? new ApiInstitutionService()
+  : new MockInstitutionService()

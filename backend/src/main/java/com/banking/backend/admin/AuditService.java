@@ -1,0 +1,30 @@
+package com.banking.backend.admin;
+
+import com.banking.backend.auth.AuthenticatedActor;
+import org.springframework.stereotype.Service;
+
+import java.util.UUID;
+
+@Service
+public class AuditService {
+
+    private final AuditEventRepository repository;
+
+    public AuditService(AuditEventRepository repository) {
+        this.repository = repository;
+    }
+
+    public void record(AuthenticatedActor actor, String action, String targetType, String targetId, String detail) {
+        AuditEventEntity event = new AuditEventEntity();
+        event.setCorrelationId("CORR-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
+        event.setActorId(actor.userId().toString());
+        event.setActorName(actor.fullName());
+        event.setActorRole(actor.role().getKey());
+        event.setAction(action);
+        event.setTargetType(targetType);
+        event.setTargetId(targetId);
+        event.setOutcome("SUCCESS");
+        event.setDetail(detail);
+        repository.save(event);
+    }
+}
