@@ -181,6 +181,8 @@ export interface RoleRecord {
 
 /** A permission entry in the module-grouped catalogue. */
 export interface PermissionEntry {
+  /** UUID-shaped id */
+  id: string
   /** The DemoAction key this permission visualises. */
   key: DemoAction
   label: string
