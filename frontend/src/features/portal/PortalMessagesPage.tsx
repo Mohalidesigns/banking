@@ -14,7 +14,7 @@ import {
   PortalPermissionNote,
   PortalPill,
   PortalSignInRequired,
-  RefChip,
+  StoryRefChip,
 } from '@/features/portal/panels'
 import { usePortalSession } from '@/features/portal/usePortalSession'
 import { can } from '@/config/roles'
@@ -199,7 +199,7 @@ export function PortalMessagesPage() {
                   <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-line pt-3">
                     <span className="text-[10px] font-semibold uppercase tracking-wide text-ink-tertiary">Related records</span>
                     {selected.relatedRefs.map((r) => (
-                      <RefChip key={r} reference={r} />
+                      <StoryRefChip key={r} reference={r} />
                     ))}
                   </div>
                 )}

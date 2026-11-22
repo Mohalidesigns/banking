@@ -17,6 +17,7 @@ import {
   PortalSignInRequired,
   PortalStatusBadge,
   RefChip,
+  StoryRefChip,
 } from '@/features/portal/panels'
 import { usePortalSession } from '@/features/portal/usePortalSession'
 import { can } from '@/config/roles'
@@ -459,7 +460,7 @@ export function PortalDirectivesPage() {
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-[10px] font-semibold uppercase tracking-wide text-ink-tertiary">Related records</span>
                 {openLetter.relatedRefs.map((r) => (
-                  <RefChip key={r.ref} reference={r.ref} label={r.label} />
+                  <StoryRefChip key={r.ref} reference={r.ref} label={r.label} />
                 ))}
               </div>
             )}

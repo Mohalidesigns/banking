@@ -7,6 +7,7 @@ import { toast } from '@/components/feedback/toastStore'
 import { UserAvatar } from '@/components/ui/UserAvatar'
 import { PORTAL_NAV } from '@/config/navigation'
 import { visiblePortalNav } from '@/config/roles'
+import { usePortalNavCounts } from '@/features/portal/usePortalNavCounts'
 import { authService } from '@/services/mock/MockAuthService'
 import { useSessionStore } from '@/store/sessionStore'
 import { cx } from '@/utils/cx'
@@ -22,6 +23,19 @@ export function InstitutionPortalLayout() {
   const currentUser = useSessionStore((s) => s.currentUser)
   const endSession = useSessionStore((s) => s.endSession)
   const [drawerOpen, setDrawerOpen] = useState(false)
+
+  // Build the portal actor context (or null pre-auth) BEFORE any early
+  // return so the live-count hook is called unconditionally (Rules of Hooks).
+  const portalSession =
+    currentUser && currentUser.portal
+      ? {
+          actorId: currentUser.id,
+          actorName: currentUser.fullName,
+          actorRole: currentUser.role,
+          portal: currentUser.portal,
+        }
+      : null
+  const navCounts = usePortalNavCounts(portalSession)
 
   if (!currentUser) {
     return <Navigate to="/portal/login" replace state={{ from: location.pathname }} />
@@ -48,6 +62,7 @@ export function InstitutionPortalLayout() {
     <nav aria-label="Portal" className="flex h-full flex-col gap-0.5 overflow-y-auto p-3">
       {portalNav.map((item) => {
         const Icon = item.icon
+        const count = navCounts[item.path]
         return (
           <NavLink
             key={item.path}
@@ -64,6 +79,14 @@ export function InstitutionPortalLayout() {
           >
             <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
             <span className="truncate">{item.label}</span>
+            {count ? (
+              <span
+                className="ml-auto flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold text-primary"
+                aria-label={`${count} item${count === 1 ? '' : 's'} needing attention`}
+              >
+                {count}
+              </span>
+            ) : null}
           </NavLink>
         )
       })}

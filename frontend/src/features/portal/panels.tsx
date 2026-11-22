@@ -87,6 +87,23 @@ export function RefChip({ reference, label, to }: { reference: string; label?: s
   )
 }
 
+/** Resolve a story-anchor reference to its portal deep link (cross-wiring,
+ *  Phase 6B). Regulator-only record kinds intentionally resolve to null and
+ *  render as plain chips — the portal never links into /app routes. */
+export function portalRouteForRef(reference: string): string | undefined {
+  if (reference.startsWith('SUB-')) return `/portal/returns?ref=${reference}`
+  if (reference.startsWith('CAP-')) return `/portal/remediation?ref=${reference}`
+  if (reference.startsWith('DIR-')) return `/portal/directives?ref=${reference}`
+  if (reference.startsWith('COR-')) return `/portal/requests?ref=${reference}`
+  if (reference.startsWith('EXM-')) return '/portal/examination-notices'
+  return undefined
+}
+
+/** RefChip that auto-resolves its portal deep link from the reference. */
+export function StoryRefChip({ reference, label }: { reference: string; label?: string }) {
+  return <RefChip reference={reference} label={label} to={portalRouteForRef(reference)} />
+}
+
 /** Tone map shared by portal status badges (colour is never decorative). */
 export const PORTAL_STATUS_TONES: Record<string, StatusTone> = {
   'Response Required': 'fieldwork',

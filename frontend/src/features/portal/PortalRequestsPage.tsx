@@ -15,7 +15,7 @@ import {
   PortalPill,
   PortalSignInRequired,
   PortalStatusBadge,
-  RefChip,
+  StoryRefChip,
 } from '@/features/portal/panels'
 import { usePortalSession } from '@/features/portal/usePortalSession'
 import { can } from '@/config/roles'
@@ -229,7 +229,7 @@ export function PortalRequestsPage() {
                 <dt className="text-[10px] font-semibold uppercase tracking-wide text-ink-tertiary">Related examination</dt>
                 <dd className="mt-0.5 text-ink">
                   {selected.relatedExaminationRef ? (
-                    <RefChip reference={selected.relatedExaminationRef} label={selected.relatedExaminationLabel} />
+                    <StoryRefChip reference={selected.relatedExaminationRef} label={selected.relatedExaminationLabel} />
                   ) : (
                     <span className="text-ink-secondary">Not examination-linked</span>
                   )}
@@ -243,7 +243,7 @@ export function PortalRequestsPage() {
                 <dt className="text-[10px] font-semibold uppercase tracking-wide text-ink-tertiary">Story anchors</dt>
                 <dd className="mt-1 flex flex-wrap gap-1.5">
                   {selected.relatedRefs.map((rel) => (
-                    <RefChip key={rel.ref} reference={rel.ref} label={rel.label} />
+                    <StoryRefChip key={rel.ref} reference={rel.ref} label={rel.label} />
                   ))}
                 </dd>
               </div>
