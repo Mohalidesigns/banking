@@ -51,6 +51,8 @@ import { RegulatoryObligationsPage } from '@/features/regulatory/RegulatoryOblig
 import { IndustryIntelligencePage } from '@/features/intelligence/IndustryIntelligencePage'
 import { UserManagementPage } from '@/features/admin/UserManagementPage'
 import { UserDetailPage } from '@/features/admin/UserDetailPage'
+import { RolesPage } from '@/features/admin/RolesPage'
+import { PermissionsPage } from '@/features/admin/PermissionsPage'
 import { AiAssistantPage } from '@/features/intelligence/AiAssistantPage'
 import { SupervisoryReportsPage } from '@/features/intelligence/SupervisoryReportsPage'
 import { SystemicRiskPage } from '@/features/intelligence/SystemicRiskPage'
@@ -417,8 +419,16 @@ export const router = createBrowserRouter([
         handle: { breadcrumb: 'User Detail', phase: 6 } satisfies RouteHandle,
         Component: UserDetailPage,
       },
-      { path: 'admin/roles', ...moduleRoute('Roles & Permissions', 6) },
-      { path: 'admin/permissions', ...moduleRoute('Permissions Management', 6) },
+      {
+        path: 'admin/roles',
+        handle: { breadcrumb: 'Roles & Permissions', phase: 6 } satisfies RouteHandle,
+        Component: RolesPage,
+      },
+      {
+        path: 'admin/permissions',
+        handle: { breadcrumb: 'Permissions Management', phase: 6 } satisfies RouteHandle,
+        Component: PermissionsPage,
+      },
       { path: 'admin/teams', ...moduleRoute('Teams & Departments', 6) },
       { path: 'admin/workflows', ...moduleRoute('Workflow Configuration', 6) },
       { path: 'admin/jurisdictions', ...moduleRoute('Jurisdiction Configuration', 6) },
