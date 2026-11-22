@@ -70,6 +70,7 @@ import { ReturnsDashboardPage } from '@/features/returns/ReturnsDashboardPage'
 import { ReturnSubmissionDetailPage } from '@/features/returns/ReturnSubmissionDetailPage'
 import { PortalDashboardPage } from '@/features/portal/PortalDashboardPage'
 import { PortalReturnsPage } from '@/features/portal/PortalReturnsPage'
+import { PortalRequestsPage } from '@/features/portal/PortalRequestsPage'
 import { SurveillancePage } from '@/features/surveillance/SurveillancePage'
 import { EarlyWarningsPage } from '@/features/early-warnings/EarlyWarningsPage'
 import { AuthLayout } from '@/layouts/AuthLayout'
@@ -503,7 +504,11 @@ export const router = createBrowserRouter([
         handle: { breadcrumb: 'Regulatory Returns', phase: 6 } satisfies RouteHandle,
         Component: PortalReturnsPage,
       },
-      { path: 'requests', ...moduleRoute('Information Requests', 6) },
+      {
+        path: 'requests',
+        handle: { breadcrumb: 'Information Requests', phase: 6 } satisfies RouteHandle,
+        Component: PortalRequestsPage,
+      },
       { path: 'examination-notices', ...moduleRoute('Examination Notices', 6) },
       { path: 'remediation', ...moduleRoute('Remediation & Findings', 6) },
       { path: 'directives', ...moduleRoute('Directives & Correspondence', 6) },
