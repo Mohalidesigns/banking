@@ -1214,3 +1214,161 @@ were banked first after the data layer, per the brief.
   are ready anchors; the audit-trail screen can aggregate the existing
   per-module audit/event arrays.
 - Consider the Phase-7 code-splitting pass if the bundle keeps growing.
+
+---
+
+## Phase 6A — Administration, notifications & profile (22 Nov 2026)
+
+Built by the chunk agent as 13 units, one commit each (`d73732b`…`94c9c4a`,
+06:17–07:30). The agent then stalled during the docs unit, leaving the
+README update written but uncommitted and no PROGRESS entry; the lead took
+over: ran the gate, found and fixed two test defects (below), finished the
+docs and pushed. Journey D (§22) is demonstrable end-to-end.
+
+**Built (13 units):**
+
+1. **Domain types** (`d73732b`) — `types/admin.ts` over the ONE §19
+   story-world: AdminUser administration view seeded from the SAME 17 demo
+   identities (staffId/department/MFA/sessions/access-reviews), RoleRecord
+   derived from DEMO_ROLE_ORDER + ROLE_PROFILES, module-grouped
+   PermissionEntry catalogue + session-only PermissionOverride, Team/
+   Department records over SUPERVISORY_TEAMS, WorkflowDefinition state/
+   transition designer model, JurisdictionConfig, InstitutionCategoryConfig,
+   illustrative AuditEvent with correlation ids + before/after changes,
+   SystemSettings, §16 NotificationSubscription + profile preferences;
+   eleven new DemoActions.
+2. **Fixtures + repository** (`362a5fa`) — ADMIN_USERS derived from the 17
+   identities (team portfolios computed from `institutions.supervisory.
+   teamId`, no parallel dataset), ROLE_RECORDS with live assigned-user
+   counts, 65-entry PERMISSION_CATALOG, TEAM_RECORDS/DEPARTMENTS with
+   derived active-exam counts, seven prebuilt §14.6 workflows (incl. the
+   report-approval review-tier-never-approves, §12.2 enforcement and §7.8
+   CAP-closure hard rules), three fictional jurisdictions (MBA/NSPA/UFC),
+   category configs with live counts, twelve seeded AUD-2026 audit events
+   anchored to the story refs, §14.10 settings defaults, §16 subscriptions;
+   `adminRepository` owns session-only mutations and appends a 'Simulated'
+   audit event for every admin action; registered in demoDataReset.
+3. **AdminService + §19 tiers** (`ec70429`) — new ADMIN_ACTIONS block owned
+   by system-administrator and deliberately kept OUT of ALL_ACTIONS so
+   supervisory approval tiers never inherit system administration (§14.3
+   SoD); director-of-supervision gains delegated user+team administration
+   and the audit view only; every regulator role gains manage-own-profile
+   (§14.11); MockAdminService gates every mutation, provisions with a
+   simulated dispatch permanently labelled 'Sent (demo)' (§17.4), pushes
+   demo notifications; institution roles refused everything.
+4. **User Management + Detail** (`dd35b5b`, §14.1/§14.2) — register over
+   the 17 identities with the §14.1 columns and six filters; 4-step
+   create/edit wizard (personal → access → security → review with SoD
+   conflict warnings) ending in the simulated-dispatch completion panel;
+   detail workspace with the six §14.2 tabs incl. live effective-permission
+   preview, session-only role/scope/team assignment, simulated password
+   reset + access review, suspend/reactivate, audit-fed activity tab;
+   shared admin panels (AdminPill, PermissionNote, SimulatedDispatchNote,
+   ConflictWarnings).
+5. **Roles + Permissions** (`90a7768`, §14.3/§14.4) — roles register with
+   derived counts + detail drawer (permissions, SoD restrictions, assigned
+   users, version history); module-grouped permission matrix with role
+   selector, search, bulk toggles, pending-change model with unsaved-change
+   banner, effective-permission preview, local+applied conflict warnings
+   (review tier never approves; system-admin SoD) and a derived module ×
+   role overview tab; overrides are session-only mutations.
+6. **Teams + Workflows** (`90f2c0b`, §14.5/§14.6) — department register +
+   supervisory-team cards over the shared SUPERVISORY_TEAMS with session
+   create/edit; visual workflow designer (state flow, happy-path preview,
+   transition table with permission/approval-level/notification columns,
+   add state/transition, activate toggle, execution-simulated note).
+7. **Jurisdictions / Categories / Settings / Notification settings**
+   (`81e8818`, §14.7/§14.8/§14.10 + §16 admin) — jurisdiction cards with
+   detail/edit drawer; category register with live counts; twelve-section
+   system settings with the design-system-LOCKED brand panel, simulated
+   email templates, feature flags and the §17.4 Reset Demo Data action;
+   admin subscription matrix (subscribe/quiet-hours + simulated channels).
+8. **Audit Trail** (`b2f93da`, §14.9) — illustrative register (eight
+   columns, six filters + search, `?user=` deep link, detail drawer with
+   before/after values, correlation ids, related-record links); appended
+   live by every session admin action; restricted to view-audit-trail.
+9. **Notifications centre** (`aac70f4`, §16) — full-page feed over the SAME
+   NotificationService/store as the topbar bell: eight-category filter
+   chips with unread counts, mark read/unread, mark-all-read,
+   open-related-record navigation, subscription-settings shortcut, §17.4
+   no-real-alerts note.
+10. **My Profile** (`9987aa2`, §14.11) — the signed-in identity's own
+    record from the same admin dataset: personal/job/team/portfolio, roles
+    with live effective-permission count + §19 restricted areas, mock
+    security & sessions, personal notification + appearance preferences
+    (session-only), recent activity; persistent DEMO ROLE indicator.
+11. **Cross-wiring** (`9960835`) — global search Administration group
+    derived LIVE from the admin repository (session-provisioned users are
+    searchable); topbar bell 'View all' and avatar-menu My Profile land on
+    the real pages; Command Centre Refresh demo data also resets the admin
+    repository.
+12. **Service tests** (`e0e95e4`) — `adminWorkflow.test.ts`, 17 tests:
+    Journey D steps 2–5 at the service layer, provisioning → 'Sent (demo)'
+    dispatch → role/team/portfolio assignment → effective-permission
+    preview, §19 tier refusals (institution roles refused everything,
+    examiner refused provisioning/overrides/settings, director holds
+    delegated administration but not the permission matrix), audit gating,
+    session overrides with conflict flag + baseline restore, simulated
+    password reset / access review, suspend/reactivate, SoD computation,
+    team/workflow/jurisdiction/category saves, feature-flag + subscription
+    gating, own-profile prefs, full demo-data reset.
+13. **Page-flow tests** (`94c9c4a`) — `Admin6A.test.tsx`, 7 tests: Journey
+    D UI click-through (register → wizard → role/team/portfolio → review →
+    save → completion panel → register search shows the New (demo) row),
+    examiner read-only register, institution-role designed refusal,
+    user-detail effective-permission preview (examiner never approves),
+    permissions-matrix unsaved-change banner + review-tier conflict +
+    apply-override toast, team creation modal, notifications
+    open-related-record navigation.
+
+**Lead fixes during gating (2 defects, both latent — not 6A regressions):**
+
+- **`demoIds.ts` `isoDateTime` future-seed clamp** — the Journey-B seeds
+  'Targeted examination initiated' at *today 09:15*; any suite run before
+  09:15 local made that seed future-dated, so it outranked live-recorded
+  decisions in every newest-first list and
+  `earlyWarningsWorkflow.test.ts` ('request-clarification decisions land
+  in the institution decision history') failed on `decisions[0]`. Fixed in
+  the helper (clamp any future seed to now − 1 min), not in the test —
+  this also fixes the real UI ordering for decisions recorded before
+  09:15. All other isoDateTime seeds use negative offsets (verified).
+- **`Admin6A.test.tsx` toast timeouts** — the apply-override and
+  team-created toast assertions used the 1s default `findByText` timeout;
+  under the 37-worker load the 120ms mock latency + commit could exceed
+  it (failed once in four full runs). Given `{ timeout: 4000 }`, matching
+  the existing `LiquidityTreasuryPage.test.tsx` pattern.
+
+**Verified (real output, lead-run 22 Nov 2026):**
+
+- `npm run build` → tsc clean; vite ✓ (2.99 MB JS / 741 kB gzip — the
+  >500 kB advisory stands, code-splitting is the Phase-7 hardening item).
+- `npm run lint` → oxlint: **0 errors, 121 warnings** (baseline 101 + 20
+  new accepted `set-state-in-effect` React-Compiler advisories on the new
+  pages' standard async-load pattern — same documented class as 2A–5B).
+- `npm test` → **37 files, 276 tests, all passing** (252 prior + 24 new),
+  re-run green after the two fixes; two consecutive full greens.
+- README updated ('What is built' → Phase 6A sections, structure tree,
+  AdminService, Known boundaries rewritten for 6A/6B split).
+
+**Decisions / deviations:**
+
+- No new libraries. No Modal/Drawer changes (the onClose-ref pattern held).
+- One-dataset rule enforced throughout: admin screens administer the SAME
+  17 §19 identities and the live `config/roles.ts` matrix; permission
+  edits are session overrides, never a second source of truth; everything
+  resets via Refresh demo data / System Settings → Reset.
+- ADMIN_ACTIONS kept out of ALL_ACTIONS so approval tiers can never
+  silently inherit system administration (§14.3 SoD); the audit trail is
+  illustrative and says so (production audit must be backend-generated).
+- All dispatches simulated and permanently labelled 'Sent (demo)'; brand/
+  theme settings are design-system locked (§14.10).
+
+**Next chunk owes (Phase 6B — institution portal, Spec §15/§21):**
+
+- The eleven `/portal/*` screens — swap the Phase-6B `moduleRoute(...)`
+  placeholders only. Portal roles already switch layout/nav and are
+  refused every §14 mutation with designed notes; `visiblePortalNav` in
+  `config/roles.ts` and the portal login (MCB-001/NMB-002/CPB-004 codes)
+  are ready anchors. Acceptance: institution-side Journey per §22.
+- Then Phase 7 hardening: code-splitting pass (bundle 2.99 MB raw),
+  lint-warning burn-down if desired, full-journey regression pass.

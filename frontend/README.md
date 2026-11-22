@@ -42,7 +42,7 @@ Session state (demo user, jurisdiction, sidebar/nav-group state) persists
 in `localStorage` under `atheris-reg-prototype-session`. Clear that key to
 reset the demo session.
 
-## What is built (Phases 1–5 complete — enforcement, intelligence & reporting)
+## What is built (Phases 1–5 complete + Phase 6A — admin & system management)
 
 - **App shell** — navy sidebar with the full Spec §3.2 nav tree (role-aware,
   with live actionable queue counts), topbar with global search (⌘K),
@@ -369,6 +369,62 @@ reset the demo session.
   industry dashboard → PG-LARGE peer group → benchmark comparison →
   aggregate prudential trends → MPS-2026-001 systemic scenario → draft
   intelligence report generated on THC-2026-Q4 (demo).
+- **User Management** (`/app/admin/users`, `/app/admin/users/:userId`,
+  Phase 6A) — register over the SAME 17 §19 demo identities (no parallel
+  dataset) with the §14.1 columns and six filters; 4-step create/edit
+  wizard (personal → access with roles/jurisdiction/team/institution scope
+  → security → review with SoD conflict warnings) ending in a provisioning
+  panel whose simulated email is permanently labelled **'Sent (demo)'**
+  (§17.4); detail workspace with the six §14.2 tabs including a live
+  effective-permissions preview, session-only role/scope/team assignment,
+  simulated password reset and access review, suspend/reactivate and an
+  activity tab fed by the audit trail.
+- **Roles & Permissions** (`/app/admin/roles`, `/app/admin/permissions`) —
+  the 17 §19 role templates with derived assigned-user/permission counts
+  and a detail drawer (permissions, data scope, SoD restrictions, version
+  history); module-grouped permission matrix with role selector, search,
+  bulk toggles, unsaved-change warning, effective-permission preview,
+  conflict warnings (review tier never approves; system-admin SoD) and a
+  derived module × role overview — overrides are session-only deviations
+  from the live matrix, restored on Reset Demo Data.
+- **Teams / Workflows / Jurisdictions / Categories / Settings**
+  (`/app/admin/*`) — department register + supervisory-team cards over the
+  shared `SUPERVISORY_TEAMS` (portfolios and active-exam counts derived
+  from the institutions/examinations fixtures) with session create/edit;
+  visual workflow designer over seven prebuilt §14.6 definitions (state
+  flow, route preview, transitions with permission/approval-level/
+  notification columns, add state/transition, activate toggle — execution
+  simulated); three fictional jurisdiction configs with detail/edit
+  drawer; configurable institution-category register with live counts;
+  twelve-section system settings with the design-system-LOCKED brand
+  panel, simulated email templates, feature flags and the §17.4 Reset Demo
+  Data action.
+- **Audit Trail** (`/app/admin/audit-trail`) — illustrative §14.9 register
+  seeded over the story-world (ENF-2026-001, DIR-2026-004, RPT-2026-014,
+  CAP-2026-003, SUB-2026-0141/0143, SAN-2026-001, provisioning) and
+  appended live by every session admin action ('Simulated' outcome);
+  eight columns, six filters + search, `?user=` deep link, detail drawer
+  with before/after values, correlation ids and related-record links;
+  restricted to `view-audit-trail` (administrator + director).
+- **Notifications** (`/app/notifications`) and **Notification Settings**
+  (`/app/admin/notification-settings`) — full-page §16 feed over the SAME
+  NotificationService/store as the topbar bell (eight-category filter
+  chips with unread counts, mark read/unread, mark-all-read,
+  open-related-record) plus the admin subscription matrix (per-category
+  subscribe/quiet-hours and in-app / email (simulated) / sms (simulated)
+  channels — nothing is ever really sent).
+- **My Profile** (`/app/profile`) — the signed-in demo identity's own
+  §14.11 record read from the same admin dataset: personal/job/team/
+  portfolio, roles with effective-permission count and §19 restricted
+  areas, mock security & sessions, personal notification and appearance
+  preferences (session-only), recent activity.
+  **Journey D (§22) is demonstrable end-to-end**: sign in as System
+  Administrator → provision a demo examiner (wizard, 'Sent (demo)') →
+  assign the Examiner role → assign Team A + institution portfolio →
+  preview effective permissions (never approves) → switch to the examiner
+  demo role (existing role-switch machinery shows the restricted §19
+  navigation/actions) → switch to an institution user (portal layout;
+  every §14 screen refuses with a designed permission note).
 
 ## Stack
 
@@ -416,7 +472,12 @@ src/
 │                   sanctions, CAP register),
 │                   intelligence/ (industry intelligence, systemic risk,
 │                   peer benchmarking, supervisory reports, AI assistant,
-│                   shared §13 panels), errors/
+│                   shared §13 panels),
+│                   admin/ (user management + detail, user wizard, roles,
+│                   permissions matrix, teams, workflow designer,
+│                   jurisdictions, institution categories, notification
+│                   settings, audit trail, system settings, notifications
+│                   centre, my profile, shared §14 panels), errors/
 ├── hooks/          useMediaQuery (responsive shell)
 ├── layouts/        RegulatorLayout, AuthLayout, InstitutionPortalLayout
 ├── mocks/          fixtures/ + repositories/ (never imported by components)
@@ -433,7 +494,10 @@ src/
 │   │               SpecialistService (§9 domains),
 │   │               EnforcementService (§12 cases/directives/sanctions),
 │   │               IntelligenceService (§13 reports/intelligence/
-│   │               benchmarking/AI assistant)
+│   │               benchmarking/AI assistant),
+│   │               AdminService (§14 users/roles/permissions/teams/
+│   │               workflows/jurisdictions/categories/audit/settings/
+│   │               notification subscriptions + simulated dispatches)
 │   └── mock/       Mock* implementations over the repositories
 ├── store/          sessionStore, notificationStore, uiStore, navCountStore
 ├── styles/         tokens.css, index.css
@@ -442,7 +506,9 @@ src/
                     prudential.ts (§8.1–§8.5), regulatory.ts (§10.1–§10.3),
                     specialist.ts (§9, all six domains),
                     enforcement.ts (§12.1–§12.3),
-                    intelligence.ts (§13.1–§13.4)
+                    intelligence.ts (§13.1–§13.4),
+                    admin.ts (§14 user access management & system
+                    administration)
 ```
 
 **Rule (Spec §18.3):** components import service *interfaces* from
@@ -517,10 +583,21 @@ A future `Api*Service` (Spring Boot) slots in without redesigning screens.
 - Indicator readings for NSFR/PC/DC/FXOP/LEV use seeded four-period demo
   histories; only CAR/LCR/NPL derive from the full eight-quarter snapshot
   series.
-- Portal screens, the admin/* suite, Notifications and My Profile remain
-  Phase 6 placeholders; portal roles only switch the layout and navigation
-  visibility. Institution roles are refused every regulatory, specialist
-  and §13 mutation (`assertRegulator`).
+- **Phase 6A admin data is mocked by design (Spec §14):** user, role,
+  permission, team, workflow, jurisdiction, category, settings,
+  subscription and audit state is prototype-session only and resets via
+  Command Centre → Refresh demo data or System Settings → Reset. The
+  admin screens administer the SAME 17 §19 demo identities and the live
+  `config/roles.ts` matrix — permission edits are session overrides, never
+  a second source of truth. Provisioning emails/dispatches are simulated
+  and permanently labelled 'Sent (demo)'; the audit trail is illustrative
+  (production audit events must be backend-generated and protected).
+  Brand/theme settings are design-system locked (§14.10).
+- The eleven `/portal/*` institution-portal screens remain Phase 6
+  placeholders (chunk 6B); portal roles only switch the layout and
+  navigation visibility, and institution roles are refused every
+  regulatory, specialist, §13 and §14 mutation (`assertRegulator`) with a
+  designed permission note.
 - The JS bundle exceeds 500 kB (Recharts weight); code-splitting is
   scheduled for the Phase 7 hardening pass.
 
