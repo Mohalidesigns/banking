@@ -75,6 +75,27 @@ const ALL_ACTIONS: DemoAction[] = [
   'use-ai-assistant',
 ]
 
+/**
+ * Phase 6A — user access management & system administration (Spec §14).
+ * The system administrator owns system administration; these actions are
+ * NOT part of ALL_ACTIONS because supervisory approval tiers must not
+ * silently inherit system-administration powers (separation of duties,
+ * §14.3). The Director of Supervision receives delegated user
+ * administration only (§14.4 example matrix).
+ */
+const ADMIN_ACTIONS: DemoAction[] = [
+  'manage-users',
+  'manage-roles',
+  'manage-permissions',
+  'manage-teams',
+  'configure-workflows',
+  'configure-jurisdictions',
+  'configure-institution-categories',
+  'manage-notification-settings',
+  'view-audit-trail',
+  'manage-system-settings',
+]
+
 const WORK_ACTIONS: DemoAction[] = ['view', 'manage-work-queue', 'add-note']
 
 /** Fieldwork contribution (execute procedures, capture evidence, raise findings). */
@@ -187,7 +208,16 @@ type ProfileSeed = Omit<RolePermissionProfile, 'role' | 'label'>
 const seeds: Record<DemoRole, ProfileSeed> = {
   'system-administrator': {
     portal: false,
-    allowedActions: ['view', 'export', 'import-institutions', 'reset-demo-data'],
+    allowedActions: [
+      'view',
+      'export',
+      'import-institutions',
+      'reset-demo-data',
+      // Phase 6A — owns user access management & system administration
+      // (Spec §14); never a supervisory approver (canApprove = false).
+      ...ADMIN_ACTIONS,
+      'manage-own-profile',
+    ],
     scope: 'authority',
     canApprove: false,
     canExport: true,
@@ -195,7 +225,9 @@ const seeds: Record<DemoRole, ProfileSeed> = {
   },
   'director-of-supervision': {
     portal: false,
-    allowedActions: ALL_ACTIONS,
+    // Phase 6A — delegated user administration (§14.4): manage users/teams
+    // and view the audit trail, but not the full system-administration set.
+    allowedActions: [...ALL_ACTIONS, 'manage-users', 'manage-teams', 'view-audit-trail', 'manage-own-profile'],
     scope: 'authority',
     canApprove: true,
     canExport: true,
@@ -487,10 +519,15 @@ const seeds: Record<DemoRole, ProfileSeed> = {
 }
 
 export const ROLE_PROFILES: Record<DemoRole, RolePermissionProfile> = Object.fromEntries(
-  (Object.keys(seeds) as DemoRole[]).map((role) => [
-    role,
-    { role, label: DEMO_ROLE_LABELS[role], ...seeds[role] },
-  ]),
+  (Object.keys(seeds) as DemoRole[]).map((role) => {
+    const seed = seeds[role]
+    // Phase 6A — every regulator role may edit its own profile & preferences
+    // (§14.11 My Profile); institution roles manage theirs in the portal (6B).
+    const allowedActions: DemoAction[] = seed.portal
+      ? seed.allowedActions
+      : [...new Set<DemoAction>([...seed.allowedActions, 'manage-own-profile'])]
+    return [role, { role, label: DEMO_ROLE_LABELS[role], ...seed, allowedActions }]
+  }),
 ) as Record<DemoRole, RolePermissionProfile>
 
 export const getRoleProfile = (role: DemoRole): RolePermissionProfile => ROLE_PROFILES[role]
