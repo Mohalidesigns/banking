@@ -43,9 +43,9 @@ describe('Institution Registry', () => {
 
   it('lists the demo institutions', async () => {
     renderRegistry()
-    expect(await screen.findByText('Meridian Commercial Bank', {}, { timeout: 4000 })).toBeInTheDocument()
-    expect(screen.getByText('Vanguard Regional Bank')).toBeInTheDocument()
-    expect(screen.getByText('8 records · demo data')).toBeInTheDocument()
+    expect(await screen.findByText('Access Bank', {}, { timeout: 4000 })).toBeInTheDocument()
+    expect(screen.getByText('AB Microfinance Bank')).toBeInTheDocument()
+    expect(screen.getByText('49 records · demo data')).toBeInTheDocument()
   })
 
   it('honours the risk filter from the URL (Command Centre KPI navigation)', async () => {
@@ -59,18 +59,18 @@ describe('Institution Registry', () => {
   it('filters by category through the toolbar select', async () => {
     const user = userEvent.setup()
     renderRegistry()
-    await screen.findByText('Meridian Commercial Bank', {}, { timeout: 4000 })
+    await screen.findByText('49 records · demo data', {}, { timeout: 4000 })
 
     await user.selectOptions(screen.getByLabelText('Filter by category'), 'Payment Service Bank')
 
     expect(await screen.findByText('Crestline Payment Bank', {}, { timeout: 4000 })).toBeInTheDocument()
-    expect(screen.queryByText('Meridian Commercial Bank')).not.toBeInTheDocument()
+    expect(screen.queryByText('Access Bank')).not.toBeInTheDocument()
   })
 
   it('sorts by open findings ascending then descending', async () => {
     const user = userEvent.setup()
     renderRegistry()
-    await screen.findByText('Meridian Commercial Bank', {}, { timeout: 4000 })
+    await screen.findByText('49 records · demo data', {}, { timeout: 4000 })
 
     const sortButton = screen.getByRole('button', { name: /open findings/i })
 
@@ -81,7 +81,7 @@ describe('Institution Registry', () => {
     // Second click: ascending — zero-finding institutions come first.
     await user.click(sortButton)
     expect(
-      within(bodyRows()[0] as HTMLElement).getByText(/aurora savings|sentinel custody/i),
+      within(bodyRows()[0] as HTMLElement).getByText('0'),
     ).toBeInTheDocument()
   })
 })

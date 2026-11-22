@@ -12,6 +12,7 @@ import {
   Users,
 } from 'lucide-react'
 import { DataTable } from '@/components/data-display/DataTable'
+import { InstitutionLogo } from '@/components/brand/InstitutionLogo'
 import { toast } from '@/components/feedback/toastStore'
 import { Select, TextInput } from '@/components/forms/FormControls'
 import { RiskBadge, StatusBadge, type StatusTone } from '@/components/ui/Badges'
@@ -215,9 +216,12 @@ export function InstitutionRegistryPage() {
         accessorKey: 'legalName',
         header: 'Institution',
         cell: ({ row }) => (
-          <div className="min-w-0">
-            <p className="truncate text-[13px] font-semibold text-ink">{row.original.tradingName}</p>
-            <p className="font-mono text-[10px] text-ink-secondary">{row.original.code}</p>
+          <div className="flex min-w-0 items-center gap-2.5">
+            <InstitutionLogo institution={row.original} size={32} />
+            <div className="min-w-0">
+              <p className="truncate text-[13px] font-semibold text-ink">{row.original.tradingName}</p>
+              <p className="font-mono text-[10px] text-ink-secondary">{row.original.code}</p>
+            </div>
           </div>
         ),
       },

@@ -5,6 +5,7 @@
  */
 import { demoUuid, iso } from '@/mocks/fixtures/demoIds'
 import { JURISDICTIONS } from '@/mocks/fixtures/identity.fixture'
+import { NIGERIAN_BANKS } from '@/mocks/fixtures/nigerianBanks.fixture'
 import { SUPERVISORY_TEAMS } from '@/mocks/fixtures/people.fixture'
 import type {
   ActivityEvent,
@@ -369,6 +370,7 @@ export const INSTITUTIONS: Institution[] = [
     createdAt: iso(2024, 4, 12) + 'T09:30:00Z',
     updatedAt: iso(2026, 11, 10) + 'T08:45:00Z',
   },
+  ...NIGERIAN_BANKS,
 ]
 
 export const INSTITUTION_GROUPS: InstitutionGroup[] = [
@@ -586,7 +588,17 @@ const PERIODS: Array<[string, string]> = [
 ]
 
 export const FINANCIAL_SNAPSHOTS: FinancialSnapshot[] = INSTITUTIONS.flatMap((inst, instIdx) => {
-  const base = FIN_BASELINES[inst.id]
+  const assets = Number(inst.totalAssetsMM) || 500
+  const base: FinBaseline = FIN_BASELINES[inst.id] ?? {
+    assets,
+    car: inst.riskRating === 'Medium' ? 14.8 : 17.4,
+    npl: inst.riskRating === 'Medium' ? 4.2 : 2.6,
+    liq: inst.riskRating === 'Medium' ? 132 : 148,
+    roa: inst.riskRating === 'Medium' ? 1.3 : 1.9,
+    roe: inst.riskRating === 'Medium' ? 13.5 : 18.2,
+    profit: Number((assets * 0.014).toFixed(2)),
+    drift: 1.018,
+  }
   return PERIODS.map(([periodEnd, periodLabel], i) => {
     const growth = Math.pow(base.drift, i)
     const wobble = 1 + Math.sin(instIdx * 3 + i) * 0.01

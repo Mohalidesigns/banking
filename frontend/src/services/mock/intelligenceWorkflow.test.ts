@@ -146,7 +146,7 @@ describe('§13.1 report lifecycle and §19 gating', () => {
 describe('§13.2 industry intelligence over the one story-world', () => {
   it('derives the aggregate overview from the shared snapshots (no parallel figures)', async () => {
     const overview = await intelligenceService.industryOverview()
-    expect(overview.institutionCount).toBe(8)
+    expect(overview.institutionCount).toBe(49)
     expect(overview.trend).toHaveLength(8)
     expect(overview.periodLabel).toBe('Q3 2026')
 

@@ -7,6 +7,7 @@ import {
   Network,
   StickyNote,
 } from 'lucide-react'
+import { InstitutionLogo } from '@/components/brand/InstitutionLogo'
 import { PrudentialTrendChart } from '@/components/charts/PrudentialTrendChart'
 import { toast } from '@/components/feedback/toastStore'
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/feedback/States'
@@ -1111,7 +1112,8 @@ export function InstitutionProfilePage() {
         ]}
         title={
           <span className="flex flex-wrap items-center gap-3">
-            {inst.legalName}
+            <InstitutionLogo institution={inst} size={38} />
+            <span>{inst.legalName}</span>
             <span className="font-mono text-sm font-medium text-ink-secondary">{inst.code}</span>
           </span>
         }

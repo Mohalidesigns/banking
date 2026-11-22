@@ -38,6 +38,17 @@ export interface ContactPerson {
   phone: string
 }
 
+export interface InstitutionLogoSpec {
+  /** Primary brand background colour (hex). */
+  bg: string
+  /** Foreground/monogram text colour (hex). */
+  fg: string
+  /** 2–4 character bank emblem monogram (e.g. "GTB", "UBA", "ZEN"). */
+  monogram: string
+  /** Optional secondary accent stripe/dot colour (hex). */
+  accent?: string
+}
+
 export interface Institution {
   /** UUID-shaped id */
   id: string
@@ -89,6 +100,7 @@ export interface Institution {
   totalAssetsMM: string
   onWatchlist: boolean
   notes?: string
+  logo?: InstitutionLogoSpec
   /** ISO 8601 */
   createdAt: string
   updatedAt: string

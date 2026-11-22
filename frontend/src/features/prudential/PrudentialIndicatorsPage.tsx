@@ -365,12 +365,13 @@ function IndicatorDetailView({ codeOrId, onBack }: { codeOrId: string; onBack: (
 
   const readings = useMemo(() => {
     if (!detail) return []
+    const rank = (b: string) => (b === 'Red' ? 0 : b === 'Amber' ? 1 : 2)
     return detail.readings
       .filter((r) => !fInstitution || r.institutionId === fInstitution)
       .filter((r) => !fPeriod || r.periodLabel === fPeriod)
       .filter((r) => !fBreach || r.breach === fBreach)
       .slice()
-      .reverse()
+      .sort((a, b) => rank(a.breach) - rank(b.breach) || b.periodLabel.localeCompare(a.periodLabel))
   }, [detail, fInstitution, fPeriod, fBreach])
 
   const periodOptions = useMemo(
