@@ -59,6 +59,7 @@ import { JurisdictionsPage } from '@/features/admin/JurisdictionsPage'
 import { InstitutionCategoriesPage } from '@/features/admin/InstitutionCategoriesPage'
 import { NotificationSettingsPage } from '@/features/admin/NotificationSettingsPage'
 import { SystemSettingsPage } from '@/features/admin/SystemSettingsPage'
+import { AuditTrailPage } from '@/features/admin/AuditTrailPage'
 import { AiAssistantPage } from '@/features/intelligence/AiAssistantPage'
 import { SupervisoryReportsPage } from '@/features/intelligence/SupervisoryReportsPage'
 import { SystemicRiskPage } from '@/features/intelligence/SystemicRiskPage'
@@ -460,7 +461,11 @@ export const router = createBrowserRouter([
         handle: { breadcrumb: 'Notification Settings', phase: 6 } satisfies RouteHandle,
         Component: NotificationSettingsPage,
       },
-      { path: 'admin/audit-trail', ...moduleRoute('Audit Trail', 6) },
+      {
+        path: 'admin/audit-trail',
+        handle: { breadcrumb: 'Audit Trail', phase: 6 } satisfies RouteHandle,
+        Component: AuditTrailPage,
+      },
       {
         path: 'admin/settings',
         handle: { breadcrumb: 'System Settings', phase: 6 } satisfies RouteHandle,
