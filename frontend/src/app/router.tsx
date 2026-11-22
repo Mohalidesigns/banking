@@ -55,6 +55,10 @@ import { RolesPage } from '@/features/admin/RolesPage'
 import { PermissionsPage } from '@/features/admin/PermissionsPage'
 import { TeamsPage } from '@/features/admin/TeamsPage'
 import { WorkflowsPage } from '@/features/admin/WorkflowsPage'
+import { JurisdictionsPage } from '@/features/admin/JurisdictionsPage'
+import { InstitutionCategoriesPage } from '@/features/admin/InstitutionCategoriesPage'
+import { NotificationSettingsPage } from '@/features/admin/NotificationSettingsPage'
+import { SystemSettingsPage } from '@/features/admin/SystemSettingsPage'
 import { AiAssistantPage } from '@/features/intelligence/AiAssistantPage'
 import { SupervisoryReportsPage } from '@/features/intelligence/SupervisoryReportsPage'
 import { SystemicRiskPage } from '@/features/intelligence/SystemicRiskPage'
@@ -441,11 +445,27 @@ export const router = createBrowserRouter([
         handle: { breadcrumb: 'Workflow Configuration', phase: 6 } satisfies RouteHandle,
         Component: WorkflowsPage,
       },
-      { path: 'admin/jurisdictions', ...moduleRoute('Jurisdiction Configuration', 6) },
-      { path: 'admin/institution-categories', ...moduleRoute('Institution Categories', 6) },
-      { path: 'admin/notification-settings', ...moduleRoute('Notification Settings', 6) },
+      {
+        path: 'admin/jurisdictions',
+        handle: { breadcrumb: 'Jurisdiction Configuration', phase: 6 } satisfies RouteHandle,
+        Component: JurisdictionsPage,
+      },
+      {
+        path: 'admin/institution-categories',
+        handle: { breadcrumb: 'Institution Categories', phase: 6 } satisfies RouteHandle,
+        Component: InstitutionCategoriesPage,
+      },
+      {
+        path: 'admin/notification-settings',
+        handle: { breadcrumb: 'Notification Settings', phase: 6 } satisfies RouteHandle,
+        Component: NotificationSettingsPage,
+      },
       { path: 'admin/audit-trail', ...moduleRoute('Audit Trail', 6) },
-      { path: 'admin/settings', ...moduleRoute('System Settings', 6) },
+      {
+        path: 'admin/settings',
+        handle: { breadcrumb: 'System Settings', phase: 6 } satisfies RouteHandle,
+        Component: SystemSettingsPage,
+      },
       { path: 'profile', ...moduleRoute('My Profile', 6) },
     ],
   },
