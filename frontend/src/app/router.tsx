@@ -60,6 +60,7 @@ import { InstitutionCategoriesPage } from '@/features/admin/InstitutionCategorie
 import { NotificationSettingsPage } from '@/features/admin/NotificationSettingsPage'
 import { SystemSettingsPage } from '@/features/admin/SystemSettingsPage'
 import { AuditTrailPage } from '@/features/admin/AuditTrailPage'
+import { NotificationsPage } from '@/features/admin/NotificationsPage'
 import { AiAssistantPage } from '@/features/intelligence/AiAssistantPage'
 import { SupervisoryReportsPage } from '@/features/intelligence/SupervisoryReportsPage'
 import { SystemicRiskPage } from '@/features/intelligence/SystemicRiskPage'
@@ -117,7 +118,11 @@ export const router = createBrowserRouter([
         handle: { breadcrumb: 'My Work', phase: 2 } satisfies RouteHandle,
         Component: MyWorkPage,
       },
-      { path: 'notifications', ...moduleRoute('Notifications', 6) },
+      {
+        path: 'notifications',
+        handle: { breadcrumb: 'Notifications', phase: 6 } satisfies RouteHandle,
+        Component: NotificationsPage,
+      },
 
       // Institution management
       {
