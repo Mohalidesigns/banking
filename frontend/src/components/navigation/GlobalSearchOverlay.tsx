@@ -16,6 +16,7 @@ import {
   SearchX,
   ShieldCheck,
   TriangleExclamationPoint,
+  UserCog,
   X,
 } from 'lucide-react'
 import { searchService } from '@/services/mock/MockSearchService'
@@ -27,8 +28,9 @@ import { useUIStore } from '@/store/uiStore'
  * searches, results grouped by Institutions / Examinations / Findings /
  * Returns / Directives / Enforcement / Reports / Prudential / Regulatory /
  * Specialist / Intelligence (§13 screens, systemic entries, scenarios,
- * thematic cycle, peer groups), select navigates to the detail page,
- * no-result state and clear action. Mock results only.
+ * thematic cycle, peer groups) / Administration (§14 demo users, teams and
+ * workflows — derived live from the admin repository), select navigates to
+ * the detail page, no-result state and clear action. Mock results only.
  */
 const groupIcons: Record<SearchEntityGroup, typeof Building> = {
   Institutions: Building,
@@ -42,6 +44,7 @@ const groupIcons: Record<SearchEntityGroup, typeof Building> = {
   Regulatory: Library,
   Specialist: ShieldCheck,
   Intelligence: Globe,
+  Administration: UserCog,
 }
 
 export function GlobalSearchOverlay() {
