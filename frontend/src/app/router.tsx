@@ -68,6 +68,7 @@ import { SystemicRiskPage } from '@/features/intelligence/SystemicRiskPage'
 import { PeerBenchmarkingPage } from '@/features/intelligence/PeerBenchmarkingPage'
 import { ReturnsDashboardPage } from '@/features/returns/ReturnsDashboardPage'
 import { ReturnSubmissionDetailPage } from '@/features/returns/ReturnSubmissionDetailPage'
+import { PortalDashboardPage } from '@/features/portal/PortalDashboardPage'
 import { SurveillancePage } from '@/features/surveillance/SurveillancePage'
 import { EarlyWarningsPage } from '@/features/early-warnings/EarlyWarningsPage'
 import { AuthLayout } from '@/layouts/AuthLayout'
@@ -491,7 +492,11 @@ export const router = createBrowserRouter([
     element: <InstitutionPortalLayout />,
     children: [
       { index: true, element: <Navigate to="/portal/dashboard" replace /> },
-      { path: 'dashboard', ...moduleRoute('Institution Dashboard', 6) },
+      {
+        path: 'dashboard',
+        handle: { breadcrumb: 'Institution Dashboard', phase: 6 } satisfies RouteHandle,
+        Component: PortalDashboardPage,
+      },
       { path: 'returns', ...moduleRoute('Regulatory Returns', 6) },
       { path: 'requests', ...moduleRoute('Information Requests', 6) },
       { path: 'examination-notices', ...moduleRoute('Examination Notices', 6) },
