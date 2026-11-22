@@ -144,6 +144,18 @@ export type DemoAction =
   | 'review-reports'
   | 'approve-reports'
   | 'use-ai-assistant'
+  // User access management & system administration (Spec §14, Phase 6A)
+  | 'manage-users'
+  | 'manage-roles'
+  | 'manage-permissions'
+  | 'manage-teams'
+  | 'configure-workflows'
+  | 'configure-jurisdictions'
+  | 'configure-institution-categories'
+  | 'manage-notification-settings'
+  | 'view-audit-trail'
+  | 'manage-system-settings'
+  | 'manage-own-profile'
 
 export type DemoScope = 'authority' | 'department' | 'team' | 'portfolio' | 'institution'
 
