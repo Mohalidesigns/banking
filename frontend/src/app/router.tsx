@@ -61,6 +61,7 @@ import { NotificationSettingsPage } from '@/features/admin/NotificationSettingsP
 import { SystemSettingsPage } from '@/features/admin/SystemSettingsPage'
 import { AuditTrailPage } from '@/features/admin/AuditTrailPage'
 import { NotificationsPage } from '@/features/admin/NotificationsPage'
+import { MyProfilePage } from '@/features/admin/MyProfilePage'
 import { AiAssistantPage } from '@/features/intelligence/AiAssistantPage'
 import { SupervisoryReportsPage } from '@/features/intelligence/SupervisoryReportsPage'
 import { SystemicRiskPage } from '@/features/intelligence/SystemicRiskPage'
@@ -476,7 +477,11 @@ export const router = createBrowserRouter([
         handle: { breadcrumb: 'System Settings', phase: 6 } satisfies RouteHandle,
         Component: SystemSettingsPage,
       },
-      { path: 'profile', ...moduleRoute('My Profile', 6) },
+      {
+        path: 'profile',
+        handle: { breadcrumb: 'My Profile', phase: 6 } satisfies RouteHandle,
+        Component: MyProfilePage,
+      },
     ],
   },
 
