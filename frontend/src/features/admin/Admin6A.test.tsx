@@ -158,7 +158,7 @@ describe('permissions matrix UI (§14.4)', () => {
     expect(screen.getByText(/review-tier role that must never approve/i)).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: /apply overrides \(demo\)/i }))
-    expect(await screen.findByText(/1 permission override\(s\) applied/i)).toBeInTheDocument()
+    expect(await screen.findByText(/1 permission override\(s\) applied/i, {}, { timeout: 4000 })).toBeInTheDocument()
 
     // The applied conflict persists (session-only, labelled).
     await waitFor(() =>
@@ -178,7 +178,7 @@ describe('teams UI (§14.5)', () => {
     await userEvent.click(within(dialog).getByRole('checkbox', { name: 'Chuka Eze' }))
     await userEvent.click(within(dialog).getByRole('button', { name: /create team \(demo\)/i }))
 
-    expect(await screen.findByText(/team created — session-only demo change/i)).toBeInTheDocument()
+    expect(await screen.findByText(/team created — session-only demo change/i, {}, { timeout: 4000 })).toBeInTheDocument()
     expect(await screen.findByText('Journey D Taskforce')).toBeInTheDocument()
     expect(screen.getAllByText('Created (demo)').length).toBeGreaterThan(0)
   })

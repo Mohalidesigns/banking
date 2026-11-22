@@ -22,6 +22,11 @@ export function isoDay(offsetDays: number): string {
 export function isoDateTime(offsetDays: number, hour = 9, minute = 0): string {
   const d = new Date(Date.now() + offsetDays * MS_PER_DAY)
   d.setHours(hour, minute, 0, 0)
+  // A seeded "today 09:15" event is future-dated whenever the app or tests
+  // run before that wall-clock time, and would then outrank live-recorded
+  // entries in every newest-first list — clamp seeds into the past.
+  const now = Date.now()
+  if (d.getTime() > now) d.setTime(now - 60_000)
   return d.toISOString()
 }
 
