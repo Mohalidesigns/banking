@@ -49,6 +49,8 @@ import { OperationsPage } from '@/features/specialist/OperationsPage'
 import { ConsumerProtectionPage } from '@/features/specialist/ConsumerProtectionPage'
 import { RegulatoryObligationsPage } from '@/features/regulatory/RegulatoryObligationsPage'
 import { IndustryIntelligencePage } from '@/features/intelligence/IndustryIntelligencePage'
+import { UserManagementPage } from '@/features/admin/UserManagementPage'
+import { UserDetailPage } from '@/features/admin/UserDetailPage'
 import { AiAssistantPage } from '@/features/intelligence/AiAssistantPage'
 import { SupervisoryReportsPage } from '@/features/intelligence/SupervisoryReportsPage'
 import { SystemicRiskPage } from '@/features/intelligence/SystemicRiskPage'
@@ -405,8 +407,16 @@ export const router = createBrowserRouter([
       },
 
       // Administration
-      { path: 'admin/users', ...moduleRoute('User Management', 6) },
-      { path: 'admin/users/:userId', ...moduleRoute('User Detail', 6) },
+      {
+        path: 'admin/users',
+        handle: { breadcrumb: 'User Management', phase: 6 } satisfies RouteHandle,
+        Component: UserManagementPage,
+      },
+      {
+        path: 'admin/users/:userId',
+        handle: { breadcrumb: 'User Detail', phase: 6 } satisfies RouteHandle,
+        Component: UserDetailPage,
+      },
       { path: 'admin/roles', ...moduleRoute('Roles & Permissions', 6) },
       { path: 'admin/permissions', ...moduleRoute('Permissions Management', 6) },
       { path: 'admin/teams', ...moduleRoute('Teams & Departments', 6) },
