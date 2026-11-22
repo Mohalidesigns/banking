@@ -156,6 +156,14 @@ export type DemoAction =
   | 'view-audit-trail'
   | 'manage-system-settings'
   | 'manage-own-profile'
+  // Institution portal (Spec §15/§11.4, Phase 6B) — held ONLY by the three
+  // institution roles; no regulator role ever carries a portal action.
+  | 'submit-return'
+  | 'respond-information-request'
+  | 'submit-remediation-update'
+  | 'acknowledge-communication'
+  | 'manage-organisation-users'
+  | 'manage-organisation-profile'
 
 export type DemoScope = 'authority' | 'department' | 'team' | 'portfolio' | 'institution'
 

@@ -485,7 +485,23 @@ const seeds: Record<DemoRole, ProfileSeed> = {
   },
   'institution-administrator': {
     portal: true,
-    allowedActions: ['view', 'add-note', 'respond-finding', 'manage-remediation', 'upload-evidence', 'respond-enforcement'],
+    allowedActions: [
+      'view',
+      'add-note',
+      'respond-finding',
+      'manage-remediation',
+      'upload-evidence',
+      'respond-enforcement',
+      // Phase 6B — institution portal actions (Spec §15/§11.4). The
+      // administrator runs the organisation: returns, requests,
+      // remediation, acknowledgements, users and the organisation profile.
+      'submit-return',
+      'respond-information-request',
+      'submit-remediation-update',
+      'acknowledge-communication',
+      'manage-organisation-users',
+      'manage-organisation-profile',
+    ],
     scope: 'institution',
     canApprove: false,
     canExport: true,
@@ -501,7 +517,18 @@ const seeds: Record<DemoRole, ProfileSeed> = {
       '/portal/messages',
       '/portal/documents',
     ],
-    allowedActions: ['view', 'respond-finding', 'upload-evidence', 'respond-enforcement'],
+    allowedActions: [
+      'view',
+      'respond-finding',
+      'upload-evidence',
+      'respond-enforcement',
+      // Phase 6B — the submitter prepares and lodges the institution's
+      // regulatory content but never administers users or the profile.
+      'submit-return',
+      'respond-information-request',
+      'submit-remediation-update',
+      'acknowledge-communication',
+    ],
     scope: 'institution',
     canApprove: false,
     canExport: false,
