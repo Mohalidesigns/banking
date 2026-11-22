@@ -53,6 +53,8 @@ import { UserManagementPage } from '@/features/admin/UserManagementPage'
 import { UserDetailPage } from '@/features/admin/UserDetailPage'
 import { RolesPage } from '@/features/admin/RolesPage'
 import { PermissionsPage } from '@/features/admin/PermissionsPage'
+import { TeamsPage } from '@/features/admin/TeamsPage'
+import { WorkflowsPage } from '@/features/admin/WorkflowsPage'
 import { AiAssistantPage } from '@/features/intelligence/AiAssistantPage'
 import { SupervisoryReportsPage } from '@/features/intelligence/SupervisoryReportsPage'
 import { SystemicRiskPage } from '@/features/intelligence/SystemicRiskPage'
@@ -429,8 +431,16 @@ export const router = createBrowserRouter([
         handle: { breadcrumb: 'Permissions Management', phase: 6 } satisfies RouteHandle,
         Component: PermissionsPage,
       },
-      { path: 'admin/teams', ...moduleRoute('Teams & Departments', 6) },
-      { path: 'admin/workflows', ...moduleRoute('Workflow Configuration', 6) },
+      {
+        path: 'admin/teams',
+        handle: { breadcrumb: 'Teams & Departments', phase: 6 } satisfies RouteHandle,
+        Component: TeamsPage,
+      },
+      {
+        path: 'admin/workflows',
+        handle: { breadcrumb: 'Workflow Configuration', phase: 6 } satisfies RouteHandle,
+        Component: WorkflowsPage,
+      },
       { path: 'admin/jurisdictions', ...moduleRoute('Jurisdiction Configuration', 6) },
       { path: 'admin/institution-categories', ...moduleRoute('Institution Categories', 6) },
       { path: 'admin/notification-settings', ...moduleRoute('Notification Settings', 6) },
