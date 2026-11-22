@@ -69,6 +69,7 @@ import { PeerBenchmarkingPage } from '@/features/intelligence/PeerBenchmarkingPa
 import { ReturnsDashboardPage } from '@/features/returns/ReturnsDashboardPage'
 import { ReturnSubmissionDetailPage } from '@/features/returns/ReturnSubmissionDetailPage'
 import { PortalDashboardPage } from '@/features/portal/PortalDashboardPage'
+import { PortalReturnsPage } from '@/features/portal/PortalReturnsPage'
 import { SurveillancePage } from '@/features/surveillance/SurveillancePage'
 import { EarlyWarningsPage } from '@/features/early-warnings/EarlyWarningsPage'
 import { AuthLayout } from '@/layouts/AuthLayout'
@@ -497,7 +498,11 @@ export const router = createBrowserRouter([
         handle: { breadcrumb: 'Institution Dashboard', phase: 6 } satisfies RouteHandle,
         Component: PortalDashboardPage,
       },
-      { path: 'returns', ...moduleRoute('Regulatory Returns', 6) },
+      {
+        path: 'returns',
+        handle: { breadcrumb: 'Regulatory Returns', phase: 6 } satisfies RouteHandle,
+        Component: PortalReturnsPage,
+      },
       { path: 'requests', ...moduleRoute('Information Requests', 6) },
       { path: 'examination-notices', ...moduleRoute('Examination Notices', 6) },
       { path: 'remediation', ...moduleRoute('Remediation & Findings', 6) },
