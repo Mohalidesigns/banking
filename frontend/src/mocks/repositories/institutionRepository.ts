@@ -26,6 +26,9 @@ import type {
 
 const records: Institution[] = INSTITUTIONS.map((i) => ({ ...i }))
 
+/** Session-only documents added via the portal upload (Spec §15, Phase 6B). */
+const sessionDocuments: InstitutionDocument[] = []
+
 const nextId = (): string =>
   `d0000000-0000-4000-a000-${String(Date.now() % 1e12).padStart(12, '0')}`
 
@@ -100,7 +103,16 @@ export const institutionRepository = {
   },
 
   documents(institutionId: string): InstitutionDocument[] {
-    return INSTITUTION_DOCUMENTS.filter((d) => d.institutionId === institutionId).map((d) => ({ ...d }))
+    return [...INSTITUTION_DOCUMENTS, ...sessionDocuments]
+      .filter((d) => d.institutionId === institutionId)
+      .map((d) => ({ ...d }))
+  },
+
+  /** Session-only document addition (Phase 6B portal simulated upload —
+   *  metadata only, no real file is stored, §17.4). */
+  addDocument(doc: InstitutionDocument): InstitutionDocument {
+    sessionDocuments.unshift({ ...doc })
+    return { ...doc }
   },
 
   ratingDimensions(institutionId: string): RatingDimension[] {
@@ -129,5 +141,6 @@ export const institutionRepository = {
   reset(): void {
     records.length = 0
     INSTITUTIONS.forEach((i) => records.push({ ...i }))
+    sessionDocuments.length = 0
   },
 }

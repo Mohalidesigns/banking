@@ -396,11 +396,15 @@ export type PortalMessageDirection = 'incoming' | 'outgoing'
 
 export interface PortalMessage {
   id: string
+  /** Institution the message belongs to — portal scoping key. */
+  institutionId: string
   subject: string
   body: string
   direction: PortalMessageDirection
   /** Counterparty display name (regulator unit or institution user). */
   counterpart: string
+  /** Institution user who sent an outgoing message (demo). */
+  byName?: string
   /** ISO 8601 */
   at: string
   read: boolean
@@ -454,6 +458,8 @@ export type PortalUserRole = 'Administrator' | 'Submitter' | 'Viewer'
 
 export interface PortalOrganisationUser {
   id: string
+  /** Institution the user belongs to — portal scoping key. */
+  institutionId: string
   fullName: string
   email: string
   jobTitle: string

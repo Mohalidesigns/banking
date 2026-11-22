@@ -9,9 +9,11 @@ import { examinationRepository } from '@/mocks/repositories/examinationRepositor
 import { evidenceRepository } from '@/mocks/repositories/evidenceRepository'
 import { findingRepository } from '@/mocks/repositories/findingRepository'
 import { intelligenceRepository } from '@/mocks/repositories/intelligenceRepository'
+import { institutionRepository } from '@/mocks/repositories/institutionRepository'
 import { libraryRepository } from '@/mocks/repositories/libraryRepository'
 import { notificationRepository } from '@/mocks/repositories/notificationRepository'
 import { planRepository } from '@/mocks/repositories/planRepository'
+import { portalRepository } from '@/mocks/repositories/portalRepository'
 import { prudentialRepository } from '@/mocks/repositories/prudentialRepository'
 import { regulatoryRepository } from '@/mocks/repositories/regulatoryRepository'
 import { remediationRepository } from '@/mocks/repositories/remediationRepository'
@@ -28,8 +30,10 @@ export function resetAllDemoData(): void {
   evidenceRepository.reset()
   findingRepository.reset()
   intelligenceRepository.reset()
+  institutionRepository.reset()
   libraryRepository.reset()
   planRepository.reset()
+  portalRepository.reset()
   prudentialRepository.reset()
   regulatoryRepository.reset()
   remediationRepository.reset()

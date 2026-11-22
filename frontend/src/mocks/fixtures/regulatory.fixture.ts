@@ -1751,6 +1751,101 @@ export const REGULATORY_CORRESPONDENCE: RegulatoryCorrespondence[] = [
       { daysAgo: 8, byName: 'Daniel Adeyemi', action: 'Sent (demo)', note: 'Simulated dispatch — no real communication sent.' },
     ],
   }),
+  // Phase 6B — institution-portal seeds (Spec §15). Appended so the portal
+  // reads the SAME correspondence repository as the regulator side; the
+  // references continue the COR-2026 series and anchor the existing story
+  // (EXM-2026-014 / FND-2026-101 / CAP-2026-003 / DIR-2026-004 for
+  // Meridian; EXM-2026-024 / EWA-2026-011 for Northstar).
+  cor({
+    reference: 'COR-2026-011',
+    institution: 'meridian',
+    type: 'Examination Notice',
+    direction: 'Outgoing',
+    subject: 'Notice of AML/CFT targeted examination EXM-2026-014',
+    body:
+      'Dear Madam/Sir,\n\nThe Authority gives notice of a targeted AML/CFT examination (EXM-2026-014) of Meridian Commercial Bank covering transaction monitoring coverage and calibration, suspicious transaction reporting timeliness, customer due diligence for high-risk segments and the governance of the financial-crime compliance function.\n\nFieldwork commences on the date shown in the notice schedule. Please ensure the Head of Regulatory Reporting and the Money Laundering Reporting Officer are available, and that the document request list annexed to this notice is prepared in advance.\n\nAll content is fictional demo data.\n\nYours faithfully,\nAmara Osei\nDirector of Supervision',
+    date: isoDay(-62),
+    senderName: 'Amara Osei',
+    senderRole: 'Director of Supervision',
+    recipientName: 'Grace Mbeki',
+    recipientRole: 'Head of Regulatory Reporting, Meridian Commercial Bank',
+    authorisedByName: 'Amara Osei',
+    authorisedDaysAgo: 63,
+    status: 'Sent',
+    attachments: [['EXM-2026-014-Document-Request-List-demo.pdf', 175, 'Internal']],
+    relations: [
+      ['EXM-2026-014', 'AML/CFT targeted examination — Meridian'],
+      ['OBL-2026-004', 'STR filing obligation'],
+    ],
+    thread: [
+      { daysAgo: 64, byName: 'Tunde Bakare', action: 'Draft composed', note: 'Prepared from the 2026 supervisory plan (EXM-2026-014).' },
+      { daysAgo: 63, byName: 'Amara Osei', action: 'Approved', note: 'Director sign-off (demo).' },
+      { daysAgo: 62, byName: 'Amara Osei', action: 'Sent (demo)', note: 'Simulated dispatch — no real communication sent.' },
+    ],
+  }),
+  cor({
+    reference: 'COR-2026-012',
+    institution: 'meridian',
+    type: 'Information Request',
+    direction: 'Outgoing',
+    subject: 'Follow-up request: independent validation of deployed transaction monitoring rule packs — CAP-2026-003',
+    body:
+      'Dear Madam/Sir,\n\nFollowing the bank\'s progress update of 6 days ago under CAP-2026-003 (finding FND-2026-101, corrective directive DIR-2026-004), the Authority requests within seven (7) calendar days:\n\n1. The independent validation report for the nine deployed below-threshold structuring rule packs, including calibration evidence and false-negative testing results.\n2. The deployment change records for the remaining two rule packs with the revised milestone dates.\n3. The FIU filing confirmations for the six additional STRs referenced in the bank\'s update.\n\nAll data exchanged is fictional demo content for prototype purposes.\n\nYours faithfully,\nHauwa Sadiq\nAML Specialist, Financial Crime Compliance Unit',
+    date: isoDay(-4),
+    senderName: 'Hauwa Sadiq',
+    senderRole: 'AML Specialist',
+    recipientName: 'Grace Mbeki',
+    recipientRole: 'Head of Regulatory Reporting, Meridian Commercial Bank',
+    authorisedByName: 'Tunde Bakare',
+    authorisedDaysAgo: 5,
+    status: 'Response Required',
+    responseDueDate: isoDay(3),
+    attachments: [
+      ['CAP-2026-003-Follow-Up-Request-Schedule-demo.pdf', 205, 'Internal'],
+      ['DIR-2026-004-Milestone-Extract-demo.pdf', 120, 'Restricted'],
+    ],
+    relations: [
+      ['CAP-2026-003', 'AML corrective action plan — overdue'],
+      ['FND-2026-101', 'Transaction monitoring gaps (High)'],
+      ['DIR-2026-004', 'Corrective directive: AML remediation'],
+      ['EXM-2026-014', 'AML/CFT targeted examination'],
+    ],
+    thread: [
+      { daysAgo: 5, byName: 'Hauwa Sadiq', action: 'Draft composed', note: 'Prepared from the CAP-2026-003 progress update (COR-2026-006).' },
+      { daysAgo: 5, hour: 13, byName: 'Tunde Bakare', action: 'Approved' },
+      { daysAgo: 4, byName: 'Tunde Bakare', action: 'Sent (demo)', note: 'Simulated dispatch — no real communication sent.' },
+      { daysAgo: 4, hour: 16, byName: 'Hauwa Sadiq', action: 'Marked response required', note: 'Response due within seven calendar days.' },
+    ],
+  }),
+  cor({
+    reference: 'COR-2026-013',
+    institution: 'northstar',
+    type: 'Information Request',
+    direction: 'Outgoing',
+    subject: 'Daily LCR projections and ALCO minutes for the examination period — EXM-2026-024',
+    body:
+      'Dear Sir,\n\nIn connection with targeted liquidity examination EXM-2026-024 (supervisory letter COR-2026-002, exception EXC-2026-011, alert EWA-2026-011), the Authority requests within five (5) business days:\n\n1. Daily LCR projections for the current quarter with the contingency funding trigger levels.\n2. ALCO minutes for the last three meetings, including the buffer restoration plan discussion.\n3. The top-ten wholesale funding counterparties with concentration limits and tenor profile.\n\nAll data exchanged is fictional demo content for prototype purposes.\n\nYours faithfully,\nFatima Bello\nPrudential Analyst, Off-Site Surveillance',
+    date: isoDay(-3),
+    senderName: 'Fatima Bello',
+    senderRole: 'Prudential Analyst',
+    recipientName: 'Ibrahim Sani',
+    recipientRole: 'Compliance Officer, Northstar Merchant Bank',
+    authorisedByName: 'Daniel Adeyemi',
+    authorisedDaysAgo: 4,
+    status: 'Response Required',
+    responseDueDate: isoDay(4),
+    attachments: [['EXM-2026-024-LCR-Data-Request-demo.xlsx', 96, 'Internal']],
+    relations: [
+      ['EXM-2026-024', 'Targeted liquidity examination — Northstar'],
+      ['EWA-2026-011', 'Northstar LCR amber alert'],
+      ['SUB-2026-0144', 'October 2026 MPR-04 — in review'],
+    ],
+    thread: [
+      { daysAgo: 4, byName: 'Fatima Bello', action: 'Draft composed' },
+      { daysAgo: 4, hour: 11, byName: 'Daniel Adeyemi', action: 'Approved' },
+      { daysAgo: 3, byName: 'Daniel Adeyemi', action: 'Sent (demo)', note: 'Simulated dispatch — no real communication sent.' },
+    ],
+  }),
 ]
 
 export const CORRESPONDENCE_ID_BY_REF: Record<string, string> = Object.fromEntries(

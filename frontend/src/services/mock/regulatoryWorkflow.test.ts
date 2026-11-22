@@ -336,7 +336,7 @@ describe('Regulatory correspondence service (§10.3)', () => {
       PRINCIPAL,
     )
     expect(created).toBeDefined()
-    expect(created!.reference).toBe('COR-2026-011')
+    expect(created!.reference).toBe('COR-2026-014')
     expect(created!.status).toBe('Draft')
     expect(examRef.kind).toBe('examination')
     const relation = created!.relations.find((r) => r.targetRef === 'EXM-2026-014')!

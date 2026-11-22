@@ -67,7 +67,10 @@ describe('Regulatory Correspondence page (§10.3)', () => {
     renderPage()
     expect(await screen.findByText('Correspondence register', {}, { timeout: 4000 })).toBeInTheDocument()
     expect(screen.getAllByText('Illustrative demo data').length).toBeGreaterThan(0)
-    for (const ref of ['COR-2026-001', 'COR-2026-002', 'COR-2026-005']) {
+    // Phase 6B appended COR-2026-011..013 (portal seeds), so the register's
+    // first page (10 rows, newest first) now shows the recent letters; the
+    // older COR-2026-001 anchor lives on page 2.
+    for (const ref of ['COR-2026-012', 'COR-2026-002', 'COR-2026-005']) {
       expect(screen.getAllByText(ref).length).toBeGreaterThan(0)
     }
     // Queue badges: COR-2026-008 is In Review; two incoming threads await a response.
@@ -153,7 +156,7 @@ describe('Regulatory Correspondence page (§10.3)', () => {
     await user1.click(screen.getByRole('button', { name: /Create draft/i }))
     expect(await screen.findByText('Saved in prototype session', {}, { timeout: 4000 })).toBeInTheDocument()
     // Lands on the new draft's detail with the relation and attachment kept.
-    expect((await screen.findAllByText(/COR-2026-011/i, {}, { timeout: 6000 })).length).toBeGreaterThan(0)
+    expect((await screen.findAllByText(/COR-2026-014/i, {}, { timeout: 6000 })).length).toBeGreaterThan(0)
     expect(await screen.findByRole('button', { name: /EXM-2026-014/ }, { timeout: 6000 })).toBeInTheDocument()
     expect((await screen.findAllByText('milestone-annex-demo.pdf', {}, { timeout: 6000 })).length).toBeGreaterThan(0)
   })

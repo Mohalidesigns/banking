@@ -106,9 +106,60 @@ export const returnsRepository = {
     return d ? cloneDefinition(d) : undefined
   },
 
-  /** Re-run the demo rule engine against the submitted data (Spec §11.3). */
-  runValidation(id: string, actor: ActorContext): ReturnSubmissionDetail | undefined {
+  /** Institution-side submission / corrected resubmission (Spec §11.4
+   *  portal: upload return → validate draft → submit for certification).
+   *  Simulated upload — metadata only, nothing real is stored (§17.4). */
+  submitByInstitution(
+    id: string,
+    input: { fileName: string; sizeKb: number; certificationNote: string },
+    actorName: string,
+  ): ReturnSubmissionDetail | undefined {
     const s = byId(id)
+    if (!s) return undefined
+    const now = new Date().toISOString()
+    const resubmit = Boolean(s.submittedAt)
+    s.version += 1
+    s.submittedAt = now
+    s.status = 'Submitted'
+    s.reviewStatus = 'Awaiting Review'
+    s.fileMetadata = {
+      fileName: input.fileName,
+      format: s.fileMetadata?.format ?? 'Excel workbook',
+      sizeKb: input.sizeKb,
+      uploadedAt: now,
+      uploadedByName: actorName,
+      checksum: `sha256-demo:${Math.random().toString(16).slice(2, 18)}… (placeholder — prototype stores no real file)`,
+    }
+    s.certification = {
+      certifiedByName: actorName,
+      certifiedRole: 'Authorised institution submitter (demo)',
+      certifiedAt: now,
+      statement: input.certificationNote,
+    }
+    s.versions.forEach((v) => {
+      v.isCurrent = false
+    })
+    s.versions.push({
+      version: s.version,
+      submittedAt: now,
+      byName: actorName,
+      note: resubmit
+        ? 'Corrected resubmission via the institution portal (demo)'
+        : 'Submitted via the institution portal (demo)',
+      validation: s.validation,
+      isCurrent: true,
+    })
+    event(
+      s,
+      actorName,
+      resubmit ? 'Resubmitted (demo)' : 'Submitted (demo)',
+      `Institution portal submission — ${input.fileName}. Simulated upload (demo); no real file is stored.`,
+    )
+    return cloneDetail(s)
+  },
+
+  /** Re-run the demo rule engine against the submitted data (Spec §11.3). */
+  runValidation(id: string, actor: ActorContext): ReturnSubmissionDetail | undefined {    const s = byId(id)
     if (!s) return undefined
     const def = definitions.find((d) => d.id === s.definitionId)
     if (!def) return undefined
