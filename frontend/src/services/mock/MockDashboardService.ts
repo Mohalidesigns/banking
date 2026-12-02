@@ -1,3 +1,5 @@
+import { USE_LIVE_API } from '@/services/api/apiClient'
+import { ApiDashboardService } from '@/services/api/ApiDashboardService'
 import { institutionRepository } from '@/mocks/repositories/institutionRepository'
 import { regulatoryRepository } from '@/mocks/repositories/regulatoryRepository'
 import { supervisionRepository } from '@/mocks/repositories/supervisionRepository'
@@ -238,4 +240,6 @@ export class MockDashboardService implements DashboardService {
   }
 }
 
-export const dashboardService: DashboardService = new MockDashboardService()
+export const dashboardService: DashboardService = USE_LIVE_API
+  ? new ApiDashboardService()
+  : new MockDashboardService()

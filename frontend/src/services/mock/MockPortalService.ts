@@ -1,3 +1,5 @@
+import { USE_LIVE_API } from '@/services/api/apiClient'
+import { createApiPortalService } from '@/services/api/ApiPortalService'
 import { enforcementRepository } from '@/mocks/repositories/enforcementRepository'
 import { evidenceRepository } from '@/mocks/repositories/evidenceRepository'
 import { examinationRepository } from '@/mocks/repositories/examinationRepository'
@@ -353,7 +355,7 @@ const visibleCorrespondence = (institutionId: string): RegulatoryCorrespondence[
     .filter((c) => c.institutionId === institutionId)
     .filter((c) => VISIBLE_CORRESPONDENCE_STATUSES.includes(c.status))
 
-class MockPortalService implements PortalService {
+export class MockPortalService implements PortalService {
   // Dashboard (§15) ----------------------------------------------------------------
   async dashboard(actor: PortalActorContext): Promise<PortalDashboard> {
     const institutionId = scopeOf(actor)
@@ -945,4 +947,6 @@ function projectDocuments(institutionId: string): PortalDocumentPage {
   }
 }
 
-export const portalService: PortalService = new MockPortalService()
+export const portalService: PortalService = USE_LIVE_API
+  ? createApiPortalService(new MockPortalService())
+  : new MockPortalService()

@@ -283,7 +283,7 @@ export function MyWorkPage() {
                   ) : (
                     <ul className="divide-y divide-line-light">
                       {section.rows.map((item) => {
-                        const TypeIcon = TYPE_ICONS[item.type]
+                        const TypeIcon = TYPE_ICONS[item.type] ?? ClipboardList
                         return (
                           <li
                             key={item.id}

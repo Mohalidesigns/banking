@@ -1,3 +1,5 @@
+import { USE_LIVE_API } from '@/services/api/apiClient'
+import { ApiNotificationService } from '@/services/api/ApiNotificationService'
 import { notificationRepository } from '@/mocks/repositories/notificationRepository'
 import { resetAllDemoData } from '@/mocks/repositories/demoDataReset'
 import type { NotificationService } from '@/services/contracts/NotificationService'
@@ -51,4 +53,6 @@ export class MockNotificationService implements NotificationService {
   }
 }
 
-export const notificationService: NotificationService = new MockNotificationService()
+export const notificationService: NotificationService = USE_LIVE_API
+  ? new ApiNotificationService()
+  : new MockNotificationService()

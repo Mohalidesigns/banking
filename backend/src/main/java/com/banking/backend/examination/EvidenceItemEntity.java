@@ -49,6 +49,9 @@ public class EvidenceItemEntity {
     @Column(name = "uploaded_at", nullable = false)
     private Instant uploadedAt;
 
+    @Column(name = "storage_path", length = 300)
+    private String storagePath;
+
     @PrePersist
     protected void onCreate() {
         if (id == null) id = UUID.randomUUID();
@@ -77,4 +80,6 @@ public class EvidenceItemEntity {
     public String getUploadedBy() { return uploadedBy; }
     public void setUploadedBy(String uploadedBy) { this.uploadedBy = uploadedBy; }
     public Instant getUploadedAt() { return uploadedAt; }
+    public String getStoragePath() { return storagePath; }
+    public void setStoragePath(String storagePath) { this.storagePath = storagePath; }
 }

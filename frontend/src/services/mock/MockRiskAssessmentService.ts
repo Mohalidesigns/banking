@@ -1,3 +1,5 @@
+import { USE_LIVE_API } from '@/services/api/apiClient'
+import { createApiRiskAssessmentService } from '@/services/api/ApiRiskAssessmentService'
 import { riskAssessmentRepository } from '@/mocks/repositories/riskAssessmentRepository'
 import { notificationRepository } from '@/mocks/repositories/notificationRepository'
 import { workQueueRepository } from '@/mocks/repositories/workQueueRepository'
@@ -23,7 +25,7 @@ import { latency } from '@/services/mock/latency'
  * Scoring helpers delegate to the configured demo methodology — the UI
  * never hardcodes a universal formula.
  */
-class MockRiskAssessmentService implements RiskAssessmentService {
+export class MockRiskAssessmentService implements RiskAssessmentService {
   async list(query: RiskAssessmentQuery = {}): Promise<RiskAssessmentDetail[]> {
     await latency()
     const search = query.search?.trim().toLowerCase()
@@ -164,4 +166,6 @@ class MockRiskAssessmentService implements RiskAssessmentService {
   }
 }
 
-export const riskAssessmentService: RiskAssessmentService = new MockRiskAssessmentService()
+export const riskAssessmentService: RiskAssessmentService = USE_LIVE_API
+  ? createApiRiskAssessmentService(new MockRiskAssessmentService())
+  : new MockRiskAssessmentService()

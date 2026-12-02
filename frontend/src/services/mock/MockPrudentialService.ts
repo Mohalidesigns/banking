@@ -1,3 +1,8 @@
+import { USE_LIVE_API } from '@/services/api/apiClient'
+import {
+  createApiIndicatorCatalogueService,
+  createApiStressTestingService,
+} from '@/services/api/ApiPrudentialService'
 import { institutionRepository } from '@/mocks/repositories/institutionRepository'
 import { notificationRepository } from '@/mocks/repositories/notificationRepository'
 import { prudentialRepository } from '@/mocks/repositories/prudentialRepository'
@@ -665,7 +670,7 @@ class MockLiquidityTreasuryService implements LiquidityTreasuryService {
 // Stress testing (§8.4) — illustrative demo calculations only
 // ---------------------------------------------------------------------------
 
-class MockStressTestingService implements StressTestingService {
+export class MockStressTestingService implements StressTestingService {
   private fillNames(run: StressRun): StressRun {
     return {
       ...run,
@@ -760,7 +765,7 @@ class MockStressTestingService implements StressTestingService {
 // Indicator catalogue (§8.5)
 // ---------------------------------------------------------------------------
 
-class MockIndicatorCatalogueService implements IndicatorCatalogueService {
+export class MockIndicatorCatalogueService implements IndicatorCatalogueService {
   private fillReadings(readings: IndicatorReadingRow[], query: PrudentialPeriodQuery): IndicatorReadingRow[] {
     return readings
       .filter((r) => !query.institutionId || r.institutionId === query.institutionId)
@@ -831,5 +836,9 @@ class MockIndicatorCatalogueService implements IndicatorCatalogueService {
 export const capitalAdequacyService: CapitalAdequacyService = new MockCapitalAdequacyService()
 export const creditQualityService: CreditQualityService = new MockCreditQualityService()
 export const liquidityTreasuryService: LiquidityTreasuryService = new MockLiquidityTreasuryService()
-export const stressTestingService: StressTestingService = new MockStressTestingService()
-export const indicatorCatalogueService: IndicatorCatalogueService = new MockIndicatorCatalogueService()
+export const stressTestingService: StressTestingService = USE_LIVE_API
+  ? createApiStressTestingService(new MockStressTestingService())
+  : new MockStressTestingService()
+export const indicatorCatalogueService: IndicatorCatalogueService = USE_LIVE_API
+  ? createApiIndicatorCatalogueService(new MockIndicatorCatalogueService())
+  : new MockIndicatorCatalogueService()

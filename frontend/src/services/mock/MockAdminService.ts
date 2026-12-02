@@ -1,3 +1,5 @@
+import { USE_LIVE_API } from '@/services/api/apiClient'
+import { createApiAdminService } from '@/services/api/ApiAdminService'
 import { adminRepository } from '@/mocks/repositories/adminRepository'
 import { notificationRepository } from '@/mocks/repositories/notificationRepository'
 import { PERMISSION_CATALOG } from '@/mocks/fixtures/admin.fixture'
@@ -60,7 +62,7 @@ const matchesAudit = (e: AuditEvent, q: AuditQuery): boolean => {
   )
 }
 
-class MockAdminService implements AdminService {
+export class MockAdminService implements AdminService {
   // -- §14.1 / §14.2 users ----------------------------------------------------
 
   async listUsers(query: UserQuery = {}): Promise<AdminUser[]> {
@@ -312,4 +314,6 @@ class MockAdminService implements AdminService {
   }
 }
 
-export const adminService: AdminService = new MockAdminService()
+export const adminService: AdminService = USE_LIVE_API
+  ? createApiAdminService(new MockAdminService())
+  : new MockAdminService()

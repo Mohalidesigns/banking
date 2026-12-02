@@ -1,3 +1,5 @@
+import { USE_LIVE_API } from '@/services/api/apiClient'
+import { createApiRemediationService } from '@/services/api/ApiRemediationService'
 import { remediationRepository } from '@/mocks/repositories/remediationRepository'
 import { findingRepository } from '@/mocks/repositories/findingRepository'
 import { notificationRepository } from '@/mocks/repositories/notificationRepository'
@@ -18,7 +20,7 @@ import { latency } from '@/services/mock/latency'
  * closure decision asserts a regulator role with `close-remediation` —
  * institution roles can never close, enforced via DemoPermissionError.
  */
-class MockRemediationService implements RemediationService {
+export class MockRemediationService implements RemediationService {
   async list(query: RemediationQuery = {}): Promise<CorrectiveActionDetail[]> {
     await latency()
     const search = query.search?.trim().toLowerCase()
@@ -194,4 +196,6 @@ class MockRemediationService implements RemediationService {
   }
 }
 
-export const remediationService: RemediationService = new MockRemediationService()
+export const remediationService: RemediationService = USE_LIVE_API
+  ? createApiRemediationService(new MockRemediationService())
+  : new MockRemediationService()

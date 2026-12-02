@@ -1,3 +1,5 @@
+import { USE_LIVE_API } from '@/services/api/apiClient'
+import { createApiReturnsService } from '@/services/api/ApiReturnsService'
 import { institutionRepository } from '@/mocks/repositories/institutionRepository'
 import { notificationRepository } from '@/mocks/repositories/notificationRepository'
 import { returnsRepository } from '@/mocks/repositories/returnsRepository'
@@ -33,7 +35,7 @@ import type {
 
 const MS_PER_DAY = 86_400_000
 
-class MockReturnsService implements ReturnsService {
+export class MockReturnsService implements ReturnsService {
   private rows(): SubmissionRow[] {
     const institutions = institutionRepository.list()
     return returnsRepository.list().map((s) => {
@@ -390,5 +392,7 @@ class MockReturnTemplateService implements ReturnTemplateService {
   }
 }
 
-export const returnsService: ReturnsService = new MockReturnsService()
+export const returnsService: ReturnsService = USE_LIVE_API
+  ? createApiReturnsService(new MockReturnsService())
+  : new MockReturnsService()
 export const returnTemplateService: ReturnTemplateService = new MockReturnTemplateService()

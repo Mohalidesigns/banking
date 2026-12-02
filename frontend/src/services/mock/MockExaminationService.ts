@@ -1,3 +1,5 @@
+import { USE_LIVE_API } from '@/services/api/apiClient'
+import { createApiExaminationService } from '@/services/api/ApiExaminationService'
 import { examinationRepository } from '@/mocks/repositories/examinationRepository'
 import { findingRepository } from '@/mocks/repositories/findingRepository'
 import { evidenceRepository } from '@/mocks/repositories/evidenceRepository'
@@ -41,7 +43,7 @@ const syncExamFindingCounts = (examinationId: string): void => {
 const workspaceLink = (examinationId: string): string =>
   `/app/examinations/${examinationId}/workspace`
 
-class MockExaminationService implements ExaminationService {
+export class MockExaminationService implements ExaminationService {
   async list(query: ExaminationQuery = {}): Promise<ExaminationDetail[]> {
     await latency()
     const search = query.search?.trim().toLowerCase()
@@ -382,4 +384,6 @@ class MockExaminationService implements ExaminationService {
   }
 }
 
-export const examinationService: ExaminationService = new MockExaminationService()
+export const examinationService: ExaminationService = USE_LIVE_API
+  ? createApiExaminationService(new MockExaminationService())
+  : new MockExaminationService()

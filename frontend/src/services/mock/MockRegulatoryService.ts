@@ -1,3 +1,9 @@
+import { USE_LIVE_API } from '@/services/api/apiClient'
+import {
+  createApiCorrespondenceService,
+  createApiFrameworkService,
+  createApiObligationService,
+} from '@/services/api/ApiRegulatoryService'
 import { institutionRepository } from '@/mocks/repositories/institutionRepository'
 import { notificationRepository } from '@/mocks/repositories/notificationRepository'
 import { regulatoryRepository } from '@/mocks/repositories/regulatoryRepository'
@@ -53,7 +59,7 @@ const isoToday = (): string => new Date().toISOString().slice(0, 10)
 // Frameworks (Spec §10.1)
 // ---------------------------------------------------------------------------
 
-class MockFrameworkService implements FrameworkService {
+export class MockFrameworkService implements FrameworkService {
   async list(query: FrameworkQuery = {}): Promise<RegulatoryFramework[]> {
     await latency()
     const search = query.search?.trim().toLowerCase()
@@ -192,7 +198,7 @@ function obligationDetail(o: RegulatoryObligation): ObligationDetail {
   }
 }
 
-class MockObligationService implements ObligationService {
+export class MockObligationService implements ObligationService {
   async list(query: ObligationQuery = {}): Promise<ObligationRow[]> {
     await latency()
     const search = query.search?.trim().toLowerCase()
@@ -282,7 +288,7 @@ function correspondenceRow(c: RegulatoryCorrespondence): CorrespondenceRow {
 
 const corLink = (ref: string): string => `/app/regulatory/correspondence?correspondence=${encodeURIComponent(ref)}`
 
-class MockCorrespondenceService implements CorrespondenceService {
+export class MockCorrespondenceService implements CorrespondenceService {
   async list(query: CorrespondenceQuery = {}): Promise<CorrespondenceRow[]> {
     await latency()
     const search = query.search?.trim().toLowerCase()
@@ -447,6 +453,12 @@ class MockCorrespondenceService implements CorrespondenceService {
   }
 }
 
-export const frameworkService: FrameworkService = new MockFrameworkService()
-export const obligationService: ObligationService = new MockObligationService()
-export const correspondenceService: CorrespondenceService = new MockCorrespondenceService()
+export const frameworkService: FrameworkService = USE_LIVE_API
+  ? createApiFrameworkService(new MockFrameworkService())
+  : new MockFrameworkService()
+export const obligationService: ObligationService = USE_LIVE_API
+  ? createApiObligationService(new MockObligationService())
+  : new MockObligationService()
+export const correspondenceService: CorrespondenceService = USE_LIVE_API
+  ? createApiCorrespondenceService(new MockCorrespondenceService())
+  : new MockCorrespondenceService()

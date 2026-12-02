@@ -1,3 +1,5 @@
+import { USE_LIVE_API } from '@/services/api/apiClient'
+import { createApiSpecialistService } from '@/services/api/ApiSpecialistService'
 import { examinationRepository } from '@/mocks/repositories/examinationRepository'
 import { findingRepository } from '@/mocks/repositories/findingRepository'
 import { institutionRepository } from '@/mocks/repositories/institutionRepository'
@@ -38,7 +40,7 @@ import type {
 
 const isOpen = (status: string): boolean => status !== 'Closed'
 
-class MockSpecialistService implements SpecialistService {
+export class MockSpecialistService implements SpecialistService {
   // ---- reads ----------------------------------------------------------------
 
   async domainSpec(domain: SupervisoryDomain): Promise<SpecialistDomainSpec | undefined> {
@@ -466,4 +468,6 @@ class MockSpecialistService implements SpecialistService {
   }
 }
 
-export const specialistService: SpecialistService = new MockSpecialistService()
+export const specialistService: SpecialistService = USE_LIVE_API
+  ? createApiSpecialistService(new MockSpecialistService())
+  : new MockSpecialistService()

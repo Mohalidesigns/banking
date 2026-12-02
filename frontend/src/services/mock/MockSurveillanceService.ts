@@ -1,3 +1,5 @@
+import { USE_LIVE_API } from '@/services/api/apiClient'
+import { createApiEarlyWarningService } from '@/services/api/ApiEarlyWarningService'
 import { institutionRepository } from '@/mocks/repositories/institutionRepository'
 import { notificationRepository } from '@/mocks/repositories/notificationRepository'
 import { returnsRepository } from '@/mocks/repositories/returnsRepository'
@@ -385,7 +387,7 @@ class MockSurveillanceService implements SurveillanceService {
   }
 }
 
-class MockEarlyWarningService implements EarlyWarningService {
+export class MockEarlyWarningService implements EarlyWarningService {
   private rows(): AlertRow[] {
     const institutions = institutionRepository.list()
     return surveillanceRepository.alerts().map((a) => {
@@ -514,7 +516,9 @@ class MockEarlyWarningService implements EarlyWarningService {
 }
 
 export const surveillanceService: SurveillanceService = new MockSurveillanceService()
-export const earlyWarningService: EarlyWarningService = new MockEarlyWarningService()
+export const earlyWarningService: EarlyWarningService = USE_LIVE_API
+  ? createApiEarlyWarningService(new MockEarlyWarningService())
+  : new MockEarlyWarningService()
 
 /** Re-export for screens that render alert summaries from Phase-2A shapes. */
 export type { EarlyWarningAlert }

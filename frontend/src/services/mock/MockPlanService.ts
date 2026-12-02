@@ -1,3 +1,5 @@
+import { USE_LIVE_API } from '@/services/api/apiClient'
+import { createApiPlanService } from '@/services/api/ApiPlanService'
 import { planRepository } from '@/mocks/repositories/planRepository'
 import { notificationRepository } from '@/mocks/repositories/notificationRepository'
 import type { ActorContext } from '@/types/common'
@@ -18,7 +20,7 @@ import { latency } from '@/services/mock/latency'
  * `manage-plans`; approval/return require `approve-plans` (assistant
  * director and above in the demo matrix). Prototype-session state only.
  */
-class MockPlanService implements PlanService {
+export class MockPlanService implements PlanService {
   async list(): Promise<SupervisoryPlanDetail[]> {
     await latency()
     return planRepository.list().sort((a, b) => b.year - a.year || a.name.localeCompare(b.name))
@@ -111,4 +113,6 @@ class MockPlanService implements PlanService {
   }
 }
 
-export const planService: PlanService = new MockPlanService()
+export const planService: PlanService = USE_LIVE_API
+  ? createApiPlanService(new MockPlanService())
+  : new MockPlanService()

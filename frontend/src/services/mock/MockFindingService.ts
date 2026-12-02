@@ -1,3 +1,5 @@
+import { USE_LIVE_API } from '@/services/api/apiClient'
+import { createApiFindingService } from '@/services/api/ApiFindingService'
 import { findingRepository } from '@/mocks/repositories/findingRepository'
 import { notificationRepository } from '@/mocks/repositories/notificationRepository'
 import { workQueueRepository } from '@/mocks/repositories/workQueueRepository'
@@ -20,7 +22,7 @@ import { latency } from '@/services/mock/latency'
  * (`approve-finding`); institution roles may record management responses
  * but can never approve or close. Prototype-session state only.
  */
-class MockFindingService implements FindingService {
+export class MockFindingService implements FindingService {
   async list(query: FindingQuery = {}): Promise<FindingDetail[]> {
     await latency()
     const search = query.search?.trim().toLowerCase()
@@ -175,4 +177,6 @@ class MockFindingService implements FindingService {
   }
 }
 
-export const findingService: FindingService = new MockFindingService()
+export const findingService: FindingService = USE_LIVE_API
+  ? createApiFindingService(new MockFindingService())
+  : new MockFindingService()

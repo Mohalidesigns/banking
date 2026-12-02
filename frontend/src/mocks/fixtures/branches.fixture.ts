@@ -64,7 +64,12 @@ const statusFor = (risk: RiskRating, instId: string, i: number): BranchStatus =>
 }
 
 export const BRANCHES: Branch[] = INSTITUTIONS.flatMap((inst, instIdx) => {
-  const seed = SEEDS[inst.id]
+  const seed: BranchSeed = SEEDS[inst.id] ?? {
+    count: Math.max(1, Math.min(inst.branchCount || 2, 4)),
+    regions: [inst.region || 'Lagos', 'Abuja', 'Rivers'],
+    managers: [inst.officialContact?.name || 'Branch Operations Lead', 'Regional Manager'],
+    riskMix: [inst.riskRating || 'Low', 'Low', 'Medium'],
+  }
   return Array.from({ length: seed.count }, (_, i): Branch => {
     const type: BranchType = i === 0 ? 'Head Office' : TYPES[(instIdx + i) % TYPES.length]
     const risk = seed.riskMix[i % seed.riskMix.length]

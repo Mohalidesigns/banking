@@ -1,3 +1,5 @@
+import { USE_LIVE_API } from '@/services/api/apiClient'
+import { createApiEvidenceService } from '@/services/api/ApiEvidenceService'
 import { evidenceRepository } from '@/mocks/repositories/evidenceRepository'
 import { notificationRepository } from '@/mocks/repositories/notificationRepository'
 import { workQueueRepository } from '@/mocks/repositories/workQueueRepository'
@@ -17,7 +19,7 @@ import { latency } from '@/services/mock/latency'
  * hashes are labelled placeholders. Reviews are gated by `review-evidence`
  * and enqueue/complete My Work items.
  */
-class MockEvidenceService implements EvidenceService {
+export class MockEvidenceService implements EvidenceService {
   async list(query: EvidenceQuery = {}): Promise<EvidenceItem[]> {
     await latency()
     const search = query.search?.trim().toLowerCase()
@@ -137,4 +139,6 @@ class MockEvidenceService implements EvidenceService {
   }
 }
 
-export const evidenceService: EvidenceService = new MockEvidenceService()
+export const evidenceService: EvidenceService = USE_LIVE_API
+  ? createApiEvidenceService(new MockEvidenceService())
+  : new MockEvidenceService()

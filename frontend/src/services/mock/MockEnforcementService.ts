@@ -1,3 +1,5 @@
+import { USE_LIVE_API } from '@/services/api/apiClient'
+import { createApiEnforcementService } from '@/services/api/ApiEnforcementService'
 import { enforcementRepository } from '@/mocks/repositories/enforcementRepository'
 import { notificationRepository } from '@/mocks/repositories/notificationRepository'
 import type { ActorContext } from '@/types/common'
@@ -36,7 +38,7 @@ import { latency } from '@/services/mock/latency'
  * review event on the case — a system recommendation never suffices, and the
  * service refuses to issue a directive on a case that lacks it.
  */
-class MockEnforcementService implements EnforcementService {
+export class MockEnforcementService implements EnforcementService {
   // -- Cases ------------------------------------------------------------------
 
   async listCases(query: EnforcementCaseQuery = {}): Promise<EnforcementCaseDetail[]> {
@@ -328,4 +330,6 @@ class MockEnforcementService implements EnforcementService {
   }
 }
 
-export const enforcementService: EnforcementService = new MockEnforcementService()
+export const enforcementService: EnforcementService = USE_LIVE_API
+  ? createApiEnforcementService(new MockEnforcementService())
+  : new MockEnforcementService()

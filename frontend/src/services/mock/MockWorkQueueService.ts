@@ -1,3 +1,5 @@
+import { USE_LIVE_API } from '@/services/api/apiClient'
+import { ApiWorkQueueService } from '@/services/api/ApiWorkQueueService'
 import { STAFF } from '@/mocks/fixtures/people.fixture'
 import { workQueueRepository } from '@/mocks/repositories/workQueueRepository'
 import type {
@@ -86,4 +88,6 @@ export class MockWorkQueueService implements WorkQueueService {
   }
 }
 
-export const workQueueService: WorkQueueService = new MockWorkQueueService()
+export const workQueueService: WorkQueueService = USE_LIVE_API
+  ? new ApiWorkQueueService()
+  : new MockWorkQueueService()

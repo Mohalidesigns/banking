@@ -1,3 +1,5 @@
+import { USE_LIVE_API } from '@/services/api/apiClient'
+import { createApiIntelligenceService } from '@/services/api/ApiIntelligenceService'
 import { intelligenceRepository, periodLabels } from '@/mocks/repositories/intelligenceRepository'
 import { notificationRepository } from '@/mocks/repositories/notificationRepository'
 import { AI_SUGGESTED_PROMPTS } from '@/mocks/fixtures/intelligence.fixture'
@@ -39,7 +41,7 @@ import { latency } from '@/services/mock/latency'
  *   demo text with the permanent 'Demo AI response' label (§13.4).
  * Institution roles are refused every mutation (assertRegulator).
  */
-class MockIntelligenceService implements IntelligenceService {
+export class MockIntelligenceService implements IntelligenceService {
   // -- §13.1 Supervisory reports ------------------------------------------------
 
   async listReportDefinitions(): Promise<ReportDefinition[]> {
@@ -271,4 +273,6 @@ class MockIntelligenceService implements IntelligenceService {
   }
 }
 
-export const intelligenceService: IntelligenceService = new MockIntelligenceService()
+export const intelligenceService: IntelligenceService = USE_LIVE_API
+  ? createApiIntelligenceService(new MockIntelligenceService())
+  : new MockIntelligenceService()
