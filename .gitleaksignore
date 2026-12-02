@@ -1,0 +1,2 @@
+# Historical dev-only JWT fallback remediated in M0 (never used in production)
+5369fb9a1742413a2134f4c046a02a547d27f843:backend/src/main/resources/application.properties:spring-hardcoded-jwt-secret:15

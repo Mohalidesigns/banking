@@ -1,0 +1,26 @@
+title = "Atheris Reg Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "spring-hardcoded-mail-password"
+description = "Hardcoded default value in spring.mail.password property"
+regex = '''spring\.mail\.password\s*=\s*(?:\$\{[^:}]+:([^}\s]+)\}|([^\s$][^\s]*))'''
+tags = ["secret", "smtp", "spring"]
+
+[[rules]]
+id = "spring-hardcoded-jwt-secret"
+description = "Hardcoded default value in app.jwt.secret within main application.properties"
+path = '''src/main/resources/application\.properties$'''
+regex = '''app\.jwt\.secret\s*=\s*(?:\$\{[^:}]+:([^}\s]+)\}|([^\s$][^\s]*))'''
+tags = ["secret", "jwt", "spring"]
+
+[allowlist]
+description = "Ignore build outputs, dependencies, and example templates"
+paths = [
+  '''(^|/)node_modules/''',
+  '''(^|/)target/''',
+  '''(^|/)dist/''',
+  '''\.example$''',
+]

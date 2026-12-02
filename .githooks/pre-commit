@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+set -eu
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "ERROR: gitleaks is not installed. Install it (e.g. 'brew install gitleaks') before committing." >&2
+  exit 1
+fi
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+exec gitleaks protect --staged --redact --config "$REPO_ROOT/.gitleaks.toml"
