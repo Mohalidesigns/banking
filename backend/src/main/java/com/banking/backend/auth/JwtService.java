@@ -3,7 +3,10 @@ package com.banking.backend.auth;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
@@ -14,15 +17,42 @@ import java.util.UUID;
 @Service
 public class JwtService {
 
+    static final int MIN_SECRET_BYTES = 32;
+    private static final String DEV_FALLBACK_SECRET =
+            "dev-profile-only-ephemeral-signing-key-not-for-prod";
+
     private final SecretKey key;
     private final long expirationMs;
 
+    @Autowired
     public JwtService(
-            @Value("${app.jwt.secret}") String secret,
-            @Value("${app.jwt.expiration-ms:86400000}") long expirationMs
+            @Value("${app.jwt.secret:}") String secret,
+            @Value("${app.jwt.expiration-ms:86400000}") long expirationMs,
+            Environment environment
     ) {
-        this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        boolean isDevProfile = environment != null && environment.acceptsProfiles(Profiles.of("dev"));
+        String resolved = resolveAndValidateSecret(secret, isDevProfile);
+        this.key = Keys.hmacShaKeyFor(resolved.getBytes(StandardCharsets.UTF_8));
         this.expirationMs = expirationMs;
+    }
+
+    static String resolveAndValidateSecret(String configuredSecret, boolean isDevProfile) {
+        if ((configuredSecret == null || configuredSecret.isBlank()) && isDevProfile) {
+            return DEV_FALLBACK_SECRET;
+        }
+        if (configuredSecret == null || configuredSecret.isBlank()) {
+            throw new IllegalStateException(
+                    "APP_JWT_SECRET (app.jwt.secret) must be configured outside the 'dev' profile"
+            );
+        }
+        int byteLength = configuredSecret.getBytes(StandardCharsets.UTF_8).length;
+        if (byteLength < MIN_SECRET_BYTES) {
+            throw new IllegalStateException(
+                    "APP_JWT_SECRET (app.jwt.secret) must be at least " + MIN_SECRET_BYTES
+                            + " bytes (got " + byteLength + " bytes)"
+            );
+        }
+        return configuredSecret;
     }
 
     public String generateToken(AppUserEntity user) {

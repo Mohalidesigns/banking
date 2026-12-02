@@ -1,0 +1,27 @@
+# Copy to src/main/resources/application-local.properties (git-ignored) for local overrides,
+# or export the corresponding environment variables. Never commit real credentials.
+
+spring.profiles.active=dev
+
+# Database (PostgreSQL example for local non-H2 testing)
+# spring.datasource.url=jdbc:postgresql://localhost:5432/atheris_reg
+# spring.datasource.username=atheris
+# spring.datasource.password=CHANGE_ME
+
+# JWT secret — REQUIRED (>= 32 UTF-8 bytes) outside the 'dev' profile
+# app.jwt.secret=CHANGE_ME_GENERATE_AT_LEAST_32_RANDOM_BYTES
+
+# Initial production System Administrator bootstrap (used only when no system-administrator exists)
+# app.bootstrap.admin-email=admin@regulator.gov.example
+# app.bootstrap.admin-password=CHANGE_ME_STRONG_INITIAL_PASSWORD
+# app.bootstrap.admin-name=System Administrator
+
+# Outbound email (Mailpit default on localhost:1025; set app.mail.enabled=true to send)
+app.mail.enabled=false
+spring.mail.host=localhost
+spring.mail.port=1025
+spring.mail.username=
+spring.mail.password=
+app.mail.from-address=noreply@atheris-reg.local
+app.mail.from-name=Atheris Reg
+app.frontend-url=http://localhost:5173
