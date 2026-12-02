@@ -1,0 +1,303 @@
+# Atheris Reg — Module Review & Improvement Workplan
+
+_Prepared 2 Dec 2026 from a full read-only review of `backend/` (Spring Boot 4.1, Java 21) and
+`frontend/` (React 19, TS 7, Vite 8). Every item cites the file where the problem was found.
+Tick boxes as work lands; each track names the agent that owns it._
+
+---
+
+## 1. Where the project stands
+
+| Area | State |
+|---|---|
+| Frontend prototype | Phases 1–7 complete. 22 feature modules, ~75 lazy routes, mock + API service layers. `tsc` clean, **lint 0 errors / 138 warnings**, **307/307 tests pass** (40 files). |
+| Backend | Phases 0–6 committed (foundation, JWT + 17-role RBAC, admin, institutions, risk/plans, examinations/findings/evidence/CAPs). Phases for surveillance, prudential, regulatory, specialist, enforcement, intelligence, portal, mail, storage, TOTP are **written but uncommitted** (V8–V16 migrations untracked). |
+| Integration | Real backend data is used only for Auth, Search, WorkQueue, Notifications, Institution core and some Dashboard KPIs. Most other `Api*Service`s are a **"shadow" integration**: they call the backend, throw the result away and show mock data. |
+
+### Top risks (fix before anything else)
+
+1. **Secrets in the working tree**: SMTP password and JWT secret are hardcoded as defaults in
+   `backend/src/main/resources/application.properties`. They are not in git history yet, so
+   **don't commit that file as it stands**. Rotate the mail password anyway.
+2. **Credentials seeded into every environment**:
+   - `V2__auth_and_rbac.sql` creates 17 users with one shared demo password.
+   - `V16__seed_super_admin_*.sql` seeds a real personal address as super-admin.
+   - That account's plaintext password is in `EndToEndPlatformTest.java:96`.
+3. **Privilege escalation**:
+   - Director of Supervision can create system administrators (`admin/AdminService.java:67`).
+   - The frontend "Switch demo role" signs in as any seeded user in live mode (`frontend/src/services/api/ApiAuthService.ts:92`).
+   - Most write endpoints only check `requireRegulator()`, so read-only roles can write.
+4. **Data leak**: notification endpoints don't check who is calling, so portal (bank) users see
+   regulator notifications about other banks (`workspace/NotificationController`, `V5:42-45`).
+5. **Workflow integrity**: approve, close, impose, publish and issue steps don't check the
+   record's current status, and there is no maker-checker anywhere.
+6. **Live mode is broken for creates**: the Evidence, Risk Assessment and Plan create payloads
+   fail backend validation every time, and live mode is on by default
+   (`frontend/src/services/api/apiClient.ts:8`).
+
+---
+
+## 2. Agent roster (`.claude/agents/`)
+
+| Agent | Owns | Model |
+|---|---|---|
+| `module-reviewer` | Read-only audit of one module before work starts; produces a verified findings table | sonnet |
+| `backend-security-engineer` | Secrets, JWT/refresh/revocation, MFA, password flows, RBAC policy, rate limiting, uploads, audit | opus |
+| `backend-domain-engineer` | Service layer, DTOs, workflow state machines, pagination, per-module features | opus |
+| `database-engineer` | Flyway migrations, indexes/FKs/constraints, sequences, seed hygiene, Postgres parity | sonnet |
+| `frontend-api-integrator` | `Api*Service` real mappings, `apiClient`, service registry, contract tests | opus |
+| `frontend-uiux-engineer` | Screens, splitting large files, shared components, a11y, error states | sonnet |
+| `qa-test-engineer` | Backend RBAC/scope/transition tests, Testcontainers, Vitest gaps, Playwright journeys A–E | sonnet |
+| `devops-engineer` | Profiles/env, Docker + compose, CI, secret scanning, OpenAPI, logging | sonnet |
+
+The original prototype build contract is in `.qwen/agents/uiux-engineer.md`, and
+`frontend-uiux-engineer` follows it.
+
+### How to run a module track
+
+1. `module-reviewer <module>`: confirm or refresh the findings below (the code may have moved).
+2. `backend-domain-engineer` + `database-engineer`: fix the backend items, one commit per unit.
+3. `frontend-api-integrator`: replace the shadow mapping for that module and fix payloads.
+4. `frontend-uiux-engineer`: UI items for that module.
+5. `qa-test-engineer`: add the required tests (the five-case matrix in §6) and run all suites.
+6. Tick the boxes here and note anything deferred.
+
+---
+
+## 3. Track 0 — Immediate security & secrets (P0, `backend-security-engineer` + `devops-engineer`)
+
+- [x] Remove the default values for `MAIL_PASSWORD` and `APP_JWT_SECRET` from `application.properties`. Fail at startup outside the `dev` profile if the JWT secret is missing or shorter than 32 bytes.
+- [ ] Rotate the SMTP mailbox password (it has been on disk and shared in this repo's working tree).
+  - _Manual external step for mailbox owner: rotate the hosting SMTP password in the provider panel (removed from the working tree prior to git commit)._
+- [x] Add `application-local.properties` (git-ignored) and `application.properties.example`.
+- [x] Add `.env`, `.env.local` and `.env.*.local` to `frontend/.gitignore`; keep `.env.example` tracked. `frontend/.env` is currently untracked but not ignored.
+- [x] Move the V2 demo users and the V16 super-admin seed to a dev-only Flyway location (`db/seed-dev`, enabled by the `dev` profile). Bootstrap the first prod admin from env vars or a one-time CLI. Because V16 is not committed yet, **delete it rather than adding a new migration**.
+- [x] Remove the plaintext password from `EndToEndPlatformTest.java:96`, use a generated test user, and rotate that account's password.
+  - _Plaintext password and personal seed removed from source; rotate external password if reused outside this repo._
+- [x] Add a test `application.properties` with `app.mail.enabled=false` so the suite never contacts real SMTP.
+- [x] Gate `switchDemoRole` and the click-to-fill demo identity list to mock/dev builds only (`ApiAuthService.ts:92-95`, `UserMenu.tsx:91`).
+- [x] Flip the live-mode default to `VITE_USE_API === 'true'` (`apiClient.ts:8`); delete the unused `VITE_MOCK_SERVICES` and `VITE_APP_ENV`.
+- [x] Add a gitleaks pre-commit hook and a CI job.
+- [x] Commit the uncommitted backend phases (V8–V16 and the new packages) **only after** the items above are done.
+
+---
+
+## 4. Track 1 — Backend platform foundations (`backend-domain-engineer`, `backend-security-engineer`, `database-engineer`)
+
+### Authorization model
+- [ ] Enable `@EnableMethodSecurity`. Create one `PermissionPolicy` mapping each action to its allowed `RoleKey`s (extend the `AdminPermissionPolicy` pattern), and replace the bare `requireRegulator()` checks on writes.
+- [ ] Add maker-checker to approvals (risk assessments, plans, findings, directives, sanctions, stress tests, reports): the approver must not be the creator.
+- [ ] Add an institution-scope guard helper that every portal-reachable endpoint uses.
+
+### Service layer & transactions
+- [ ] Move business logic out of controllers into `*Service` classes for every module except `institution`, which already has one. Mark mutations `@Transactional` so the entity and its audit row commit together (e.g. `surveillance/EarlyWarningController.java:80-85`).
+- [ ] Give each workflow entity an explicit allowed-transition map. Invalid moves throw `ConflictException` (409). Replace free-text status inputs with enums.
+- [ ] Add `@Version` optimistic locking to all workflow entities.
+
+### API shape
+- [ ] Return DTO records instead of entities. Never serialise `storagePath` (evidence, documents, returns).
+- [ ] Paginate every list endpoint with `PaginatedResponse` and push filtering into repository queries. Today they use `findAll()` and filter in memory: `RiskAssessmentController:87`, `EvidenceController:61`, `SearchController`, `DashboardController`, `RegulatoryController:95`, intelligence benchmarking/systemic.
+- [ ] Generate reference numbers from DB sequences instead of `count()+1`, and stop hardcoding "2026". Affected: `ExaminationController:81`, `FindingController:101`, `AdminService:71` and the other creates.
+- [ ] `GlobalExceptionHandler`:
+  - handle `IllegalArgumentException`, `DateTimeParseException`, `MissingServletRequestParameterException`, `HttpMessageNotReadableException`, `DataIntegrityViolationException`, `MaxUploadSizeExceededException`, `AccessDeniedException` and a generic fallback, with no internals in messages;
+  - add a JSON `AuthenticationEntryPoint` so unauthenticated calls get 401.
+- [ ] Use `ContentDisposition.attachment().filename(name, UTF_8)` on every download (portal, evidence, returns).
+- [ ] Add an allow-list of file types and extensions for uploads, check the file's actual content, and set per-endpoint size limits (`common/storage/FileStorageService.java`).
+
+### Database (`database-engineer`)
+- [ ] New migration: index every `institution_id` and other FK column, plus the filter pairs (`institution_id, status`) and (`institution_id, is_read`) across the V6–V14 tables.
+- [ ] Add the missing FKs:
+  - `evidence_items.examination_id`, `finding_id`, `cap_id`
+  - `work_queue_items.institution_id`, `assignee_id`
+  - `notifications.recipient_user_id`
+  - `institutions.team_id`, `lead_supervisor_id`
+- [ ] Add a unique index on `lower(email)` in `app_users`.
+- [ ] Plan to stop copying `institution_name` into every table: use joins or a view.
+- [ ] Encrypt `mfa_secret` at rest.
+- [ ] Testcontainers Postgres profile so the suite also runs against real PostgreSQL.
+
+---
+
+## 5. Track 2 — Authentication & identity (`backend-security-engineer` + `frontend-api-integrator`)
+
+**Backend**
+- [ ] Use short-lived access tokens (~15 min) plus rotating refresh tokens, with a logout/revoke endpoint.
+- [ ] Add `iss`/`aud`/`jti` claims and a `tokenVersion` check so suspended users or role changes take effect immediately (`JwtAuthFilter.java:35-38`).
+- [ ] Refuse `/mfa/setup` once MFA is verified, or require the current code (`AuthService.java:93-100`).
+- [ ] Enforce MFA enrolment for regulator roles on first login (honour the `mfa.requiredForRegulators` setting in `V3:37`).
+- [ ] Add TOTP replay protection (`lastTotpStep`).
+- [ ] Rate-limit and lock out login, portal login and TOTP attempts (Bucket4j or a counter).
+- [ ] Return one generic login error and run a dummy bcrypt check when the user doesn't exist, to stop user enumeration (`AuthService.java:47-53`).
+- [ ] Password policy:
+  - random temporary passwords and a `mustChangePassword` flag, replacing the `demo1234` default in `AdminService:77` and `PortalController:425`;
+  - change-password endpoint;
+  - token-based reset (request + confirm);
+  - invite emails send a set-password link, never a password.
+- [ ] Audit login success and failure, MFA events, permission denials and role changes. Make the `outcome` field real and the audit table append-only.
+- [ ] Security headers (HSTS, frame-deny); set `allowCredentials(false)` in CORS unless cookies are adopted.
+
+**Frontend**
+- [ ] `apiClient`: on a 401, clear the token and session and redirect to login. Call `/auth/me` on boot. Turn network failures into a typed error.
+- [ ] Add an MFA step to login (send `totpCode`, handle `MFA_REQUIRED`), an enrolment screen (`setupMfa`/`verifyMfaSetup`), and real forgot/reset password calls.
+- [ ] Map auth errors properly; today everything becomes `invalid-email` (`ApiAuthService.ts:47-49`).
+- [ ] Decide where the token is stored: an httpOnly refresh cookie plus an in-memory access token (recommended), instead of `localStorage`.
+
+---
+
+## 6. Per-module tracks
+
+Every module carries the **standard test matrix** (`qa-test-engineer`):
+① allowed role succeeds, ② disallowed role gets 403, ③ portal user on another institution gets 403/404, ④ invalid transition gets 409, ⑤ invalid payload gets 400.
+On the frontend each module also needs a working real `Api*Service` mapping (no shadow pattern), an error state on every page, and at least one RTL test.
+
+### 6.1 Institutions (`institution` / `features/institutions`)
+- [ ] Backend: add update (PUT); validate that `teamId`/`leadSupervisorId` exist in `assignTeam`.
+- [ ] Backend: build the missing Branch, Director and Shareholder endpoints (the contracts exist only as mocks).
+- [ ] Backend: add a `SupervisionRead` endpoint for the profile tabs, or document it as mock-only.
+- [ ] Frontend: use server-side filtering and paging (`ApiInstitutionService.ts:36-46`) and a cheap `isCodeAvailable` check.
+- [ ] Frontend: split `InstitutionProfilePage.tsx` (1,247 LOC) into a folder of tab components.
+
+### 6.2 Risk assessments & supervisory plans (`supervision` / `features/risk`, `features/plans`)
+- [ ] Backend: check state on submit, approve and return (`RiskAssessmentController.java:166,186,207`; `SupervisoryPlanController.java:104`); add maker-checker; range-validate scores (:118).
+- [ ] Backend: add a plan submit endpoint; validate `jurisdictionId`.
+- [ ] Frontend: fix the create payloads.
+  - Risk: send `year`, `periodStart`, `periodEnd`, `methodologyId` (`ApiRiskAssessmentService.ts:15-27`).
+  - Plan: send `name`, `year`, `cycle`, `jurisdictionId` (`ApiPlanService.ts:15-24`).
+- [ ] Frontend: add error states to `RiskAssessmentsPage` and `SupervisoryPlansPage`; remove the `Date` calls during render in `RiskBasedSupervisionPage.tsx:103`.
+- [ ] Tests: the plans module has none; add wizard and approval-flow RTL tests.
+
+### 6.3 Examinations, findings, evidence, remediation (`examination` / 4 features)
+- [ ] Backend: guard CAP closure. It must be Open or Submitted with evidence, and Closed CAPs reject evidence (`RemediationController.java:67,93`).
+- [ ] Backend: check finding approval state (`FindingController.java:133`) and validate exam stage transitions (`ExaminationController.java:108`).
+- [ ] Backend: when an institution uploads evidence, check that the exam, finding and CAP belong to that institution. Block `INSTITUTION_VIEWER`. The server sets confidentiality (`EvidenceController.java:78-80,109-111`).
+- [ ] Backend: add CAP-create and evidence-review endpoints; reject unknown exam ids; check that the finding's institution matches the exam's.
+- [ ] Frontend: fix the evidence payload to `category` + `confidentiality` (`ApiEvidenceService.ts:15-25`); wire multipart upload.
+- [ ] Frontend: split `ExaminationWorkspacePage` (1,158), `CreateExaminationPage` (1,143) and `ExaminationDetailPage` (1,032). Make clickable table rows keyboard accessible (`ExaminationDetailPage.tsx:629,694`).
+- [ ] Frontend: give `RemediationPage` an error state (today a failed `Promise.all` leaves the skeleton spinning forever).
+- [ ] Tests: evidence, findings and remediation have no UI tests; add them.
+
+### 6.4 Returns & surveillance (`surveillance` / `features/returns`, `surveillance`, `early-warnings`)
+- [ ] Backend: block resubmission after acceptance; replace the hardcoded "Passed" with a real validation step (`ReturnsController.java:75-77,104-106`); require Submitted before review; make the decision an enum (:142).
+- [ ] Backend: make convert-alert-to-exam run once only, reusing the examination service.
+- [ ] Backend: build a Surveillance overview endpoint, or mark that screen as mock-only.
+- [ ] Frontend: real mappings for returns and early warnings; error state on initial load in `EarlyWarningsPage` (862 LOC; split it).
+- [ ] Tests: surveillance has none; add returns-via-JSON and convert-to-exam backend tests.
+
+### 6.5 Prudential (`prudential` / `features/prudential`)
+- [ ] Backend: validate threshold ordering; record old values in the threshold audit (`PrudentialController.java:101-107`); check state and maker-checker on stress-test review (:158).
+- [ ] Backend: build Capital Adequacy, Credit Quality and Liquidity endpoints (none exist yet).
+- [ ] Frontend: stop sending hardcoded CAR/LCR figures (`ApiPrudentialService.ts:23-26`).
+- [ ] Frontend: split `CapitalAdequacyPage` (1,275), `CreditQualityPage` (966), `LiquidityPage` (903) and `StressTestingPage` (754).
+
+### 6.6 Regulatory (`regulatory` / `features/regulatory`)
+- [ ] Backend: check state on correspondence issue and acknowledge (no re-issuing Responded items, no status moving backwards) (:181).
+- [ ] Backend: use `existsByCodeIgnoreCase` for framework codes (:95).
+- [ ] Frontend: split `RegulatoryFrameworksPage` (1,225), `CorrespondencePage` (1,170) and `ObligationsPage` (970).
+- [ ] Tests: correspondence issue/respond.
+
+### 6.7 Specialist domains (`specialist` / `features/specialist`)
+- [ ] Backend: add a state machine and role checks on start, submit-review, issue-report and complete (`SpecialistController.java:110,126,142,157`).
+- [ ] Frontend: wire the submit-review, issue-report and complete endpoints (not called today); split `SpecialistAssessmentDetailView` (1,103); fix the `Date` call during render at :138.
+- [ ] Reuse: the shared-view pattern here is the model for other modules.
+
+### 6.8 Enforcement (`enforcement` / `features/enforcement`)
+- [ ] Backend: make the directive flow Draft → Under Approval → Issued, with maker-checker and status checks (`EnforcementController.java:244`).
+- [ ] Backend: sanctions:
+  - check status on impose, so a Lifted sanction can't be re-imposed (:350);
+  - require `amountNgn > 0`;
+  - make the case status an enum (:155).
+- [ ] Backend: only institution roles can acknowledge or respond to directives (:259,285).
+- [ ] Frontend: wire the watchlist, case status, appeal and lift endpoints; stop sending hardcoded `severity: 'High'` (`ApiEnforcementService.ts:43`).
+- [ ] Frontend: split `EnforcementCaseDetailPage` (1,208), Directives (906) and Sanctions (817); extract `DrawerTerm` (copied 3×); add error states to 4 of the 5 pages.
+
+### 6.9 Intelligence & reports (`intelligence` / `features/intelligence`)
+- [ ] Backend: check state and role on report publish (:159); make systemic-risk and benchmarking use aggregate queries instead of `findAll()`.
+- [ ] Frontend: wire the programmes, peer-benchmarking and systemic-risk endpoints; remove the hardcoded bank name in `SupervisoryReportsPage.tsx:682`.
+- [ ] Decide on the AI Assistant: keep it labelled demo, or design a real LLM integration (separate epic).
+
+### 6.10 Institution portal (`portal` / `features/portal`)
+- [ ] Backend: give new portal users an invite link and forced password set, not a fixed password (`PortalController.java:425`).
+- [ ] Backend: dashboard should count with queries, not load full lists (:173-180); stop exposing `storagePath` in DTOs.
+- [ ] Frontend: remove the direct fixture import in `panels.tsx:5`; add error and catch handling to all 10 pages.
+- [ ] Frontend: wire `/portal/profile`.
+- [ ] Tests: a cross-institution access test for every portal-reachable resource (CAPs, returns, evidence, documents, directives, messages).
+
+### 6.11 Workspace: dashboard, notifications, search, My Work (`workspace` / `dashboard`, `work`)
+- [x] Backend: scope notifications to the caller and fix broadcast rows. Read state is per user (`notification_reads` table). `markRead` checks ownership (`NotificationController`).
+- [ ] Backend: filter the work queue by assignee/team and check permission on mutations; scope the dashboard unread count to the user.
+  - _Dashboard unread count scoped to caller in M0; work-queue filtering & mutation guards remain for 6.11._
+- [ ] Backend: search should use scoped queries, not `findAll()`.
+- [ ] Frontend: wire reassign and markUnread; give `QueueCountsService` an Api implementation.
+- [ ] Tests: My Work has none.
+
+### 6.12 Administration (`admin` / `features/admin`)
+- [x] Backend: only System Administrator can grant or modify admin-tier roles; block self-suspension and suspending the last system admin (`AdminService.java:67,94-98`).
+- [x] Backend: validate `roleKey` (today `RoleKey.fromKey` gives a 500).
+- [ ] Frontend: split `UserDetailPage` (761); remove the local `Field`/`Section` copies; add error states to the User and Notifications pages.
+
+### 6.13 Examination library (`features/library`)
+- [ ] Backend: build a library controller over the V13 tables (the tables exist, no controller).
+- [ ] Frontend: `ApiLibraryService`; first RTL test.
+
+---
+
+## 7. Track 3 — Frontend platform (`frontend-api-integrator` + `frontend-uiux-engineer`)
+
+- [ ] **Central service registry** (`src/services/registry.ts`): pick mock or API in one place, and stop 82 feature files importing `@/services/mock/Mock*Service`. This also breaks the circular Mock↔Api imports.
+- [ ] **End the shadow pattern**: each Api service returns backend data mapped by a zod schema per DTO, with no mock fallback in live mode. Remove the UUID-regex mutation gate (`ApiFindingService.ts:31` and others). Order: Examination → Finding → Remediation → Returns → the rest.
+- [ ] **Contract tests**: one per `Api*Service` asserting URL, verb, body and mapping.
+- [ ] **TanStack Query**: replace about 100 `useEffect(() => void load())` blocks. This fixes the 100 `set-state-in-effect` warnings and gives caching, invalidation and `AbortSignal` support.
+- [ ] **Error boundaries**: `errorElement` on the root and the layout routes in `src/app/router.tsx`, plus a chunk-load retry.
+- [ ] **Shared components**: `DescriptionList` (replaces `DrawerTerm`, `Field` and `Section` copies), `PermissionNote`, and one `utils/statusTone.ts` instead of about 42 local `*_TONE` maps.
+- [ ] **Split the 28 files over 600 LOC** (listed per module above).
+- [ ] **Accessibility**: move the 19 raw `<table>`s to `DataTable` or proper semantics; give charts a text summary or a data-table fallback; add axe checks to the RTL and e2e suites.
+- [ ] **Lint debt**: get from 138 warnings to under 20. Fix the 11 `react(purity)` and 5 `exhaustive-deps` warnings first.
+- [ ] **Formatting & i18n readiness**: `utils/format.ts` (NGN currency, dates, percentages via `Intl`); choose a message-catalog library before translation is needed.
+- [ ] Storybook for the ~29 shared components (optional, recommended).
+
+---
+
+## 8. Track 4 — Quality & testing (`qa-test-engineer`)
+
+- [ ] The backend five-case matrix (§6) for every module. Priority: portal cross-institution access, read-only role on writes, invalid transitions.
+- [ ] Auth tests: failed and locked logins, MFA setup/disable/replay, suspended-user token, Director → sysadmin escalation, invalid `roleKey`, oversized or malicious upload, `/admin/**` as an institution user, CORS.
+- [ ] Unit-test `TotpService` against the RFC 6238 vectors.
+- [ ] Postgres Testcontainers run in CI.
+- [ ] Frontend RTL tests for modules with none: evidence, findings, plans, remediation, surveillance, library, work.
+- [ ] Playwright e2e (`frontend/e2e/`) for journeys A–E against the docker-compose stack using dev-seed users only.
+
+---
+
+## 9. Track 5 — DevOps & operations (`devops-engineer`)
+
+- [ ] Spring profiles: `dev` (H2, Mailpit, dev seeds) and `prod` (Postgres, required env, no seeds).
+- [ ] `backend/Dockerfile` (multi-stage, JRE 21, non-root), `frontend/Dockerfile` (static build served by nginx), root `docker-compose.yml` (Postgres 16 + Mailpit + both apps).
+- [ ] `.github/workflows/ci.yml`:
+  - backend `./mvnw -B verify`;
+  - frontend `npm ci && lint && build && test`;
+  - gitleaks;
+  - `npm audit` and OWASP dependency-check;
+  - Playwright on the compose stack (nightly).
+- [ ] springdoc OpenAPI (`/v3/api-docs`, auth-protected outside dev). Optionally generate the TS DTO types from it.
+- [ ] JSON structured logs with a request/correlation id; keep actuator limited to `health`/`info`.
+- [ ] Root `README.md` covering run, env vars, profiles, and how mock vs live mode works.
+
+---
+
+## 10. Suggested sequencing
+
+| Milestone | Contents | Exit criteria |
+|---|---|---|
+| **M0 — Stop the bleeding** (1–2 days) | Track 0 in full; notifications scoping (6.11); admin escalation (6.12); `switchDemoRole` gating | No secrets or real-person seeds in the tree; uncommitted phases committed; tests green |
+| **M1 — Platform** (1–2 wks) | Track 1 (policy, service layer, transitions, DTOs, pagination, sequences, indexes); Track 2 backend; profiles + CI | Five-case matrix passes for examination + portal; CI green |
+| **M2 — Core journey live** (2 wks) | Frontend registry, TanStack Query, error boundaries; real mappings + fixes for 6.2, 6.3, 6.4; MFA/refresh UI | Journey A runs end-to-end on the live backend in Playwright |
+| **M3 — Remaining modules live** (2–3 wks) | 6.1, 6.5–6.10, 6.13 backend gaps + real mappings | No shadow services left; Journeys B–E pass in Playwright |
+| **M4 — Hardening** (1 wk) | File splitting, shared components, a11y/axe, lint debt, OpenAPI, Docker, docs | Lint under 20 warnings; axe clean on core pages; `docker compose up` gives a working stack |
+
+## 11. Definition of done (every item)
+
+- Code reviewed against the module checklist in `.claude/agents/module-reviewer.md`.
+- `./mvnw -q test` and `npm run lint && npm run build && npm test` green, with real counts recorded in the commit body.
+- New behaviour has tests; no assertion weakened.
+- One logical change per commit, prefixed `backend(<module>):`, `frontend(<feature>):`, `test(...)`, or `ops:`.
+- Box ticked here; anything deferred is written under the item.
