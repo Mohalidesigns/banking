@@ -1,4 +1,5 @@
-# Copy to src/main/resources/application-local.properties (git-ignored) for local overrides,
+# Copy to backend/application-local.properties (git-ignored; NOT under src/main/resources, so it is
+# never packaged into a jar) and run the app from backend/ for local overrides,
 # or export the corresponding environment variables. Never commit real credentials.
 
 spring.profiles.active=dev

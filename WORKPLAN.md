@@ -79,6 +79,9 @@ The original prototype build contract is in `.qwen/agents/uiux-engineer.md`, and
 - [x] Flip the live-mode default to `VITE_USE_API === 'true'` (`apiClient.ts:8`); delete the unused `VITE_MOCK_SERVICES` and `VITE_APP_ENV`.
 - [x] Add a gitleaks pre-commit hook and a CI job.
 - [x] Commit the uncommitted backend phases (V8–V16 and the new packages) **only after** the items above are done.
+- [x] Keep `application-local.properties` out of built jars. It moved from `src/main/resources` to `backend/application-local.properties`, and the config now imports it only from the working directory (`optional:file:`). It had set `spring.profiles.default=dev`, so a jar built locally would have started with demo users and a throwaway JWT key.
+- [x] Remove the shared `demo1234` fallback for new accounts (`AdminService` user creation, `PortalController` portal-user creation). Every account now gets a unique 16-character password from `common/security/TemporaryPasswords`. Admin-supplied initial passwords must be at least 12 characters. Tests: `TemporaryPasswordsTest`, two new cases in `AdminControllerTest`, and the `EndToEndPlatformTest` portal flow now proves `demo1234` is rejected.
+  - _Still Track 2: emailing the temporary password, forcing a change on first login, and invite links instead of passwords._
 
 ---
 

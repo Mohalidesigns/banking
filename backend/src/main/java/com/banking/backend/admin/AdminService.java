@@ -18,6 +18,7 @@ import com.banking.backend.common.exception.ConflictException;
 import com.banking.backend.common.exception.ForbiddenActionException;
 import com.banking.backend.common.exception.ResourceNotFoundException;
 import com.banking.backend.common.mail.EmailNotificationService;
+import com.banking.backend.common.security.TemporaryPasswords;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -29,6 +30,8 @@ import java.util.UUID;
 
 @Service
 public class AdminService {
+
+    static final int MIN_INITIAL_PASSWORD_LENGTH = 12;
 
     private final AppUserRepository userRepository;
     private final JurisdictionRepository jurisdictionRepository;
@@ -97,9 +100,16 @@ public class AdminService {
         entity.setInitials(computeInitials(req.fullName()));
         entity.setJobTitle(req.jobTitle().trim());
         entity.setRoleKey(role.getKey());
-        String rawPassword = req.initialPassword() != null && !req.initialPassword().isBlank()
-                ? req.initialPassword()
-                : "demo1234";
+        String rawPassword;
+        if (req.initialPassword() != null && !req.initialPassword().isBlank()) {
+            if (req.initialPassword().length() < MIN_INITIAL_PASSWORD_LENGTH) {
+                throw new BadRequestException("Initial password must be at least "
+                        + MIN_INITIAL_PASSWORD_LENGTH + " characters");
+            }
+            rawPassword = req.initialPassword();
+        } else {
+            rawPassword = TemporaryPasswords.generate();
+        }
         entity.setPasswordHash(passwordEncoder.encode(rawPassword));
         entity.setActive(true);
         entity.setMfaEnabled(true);

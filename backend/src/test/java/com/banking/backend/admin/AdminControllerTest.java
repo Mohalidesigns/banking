@@ -174,4 +174,37 @@ class AdminControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("BAD_REQUEST"));
     }
+
+    @Test
+    void shortInitialPasswordIsRejected() throws Exception {
+        String sysAdminToken = login("samuel.tunde@meridia-central.gov");
+
+        mockMvc.perform(post("/api/v1/admin/users")
+                        .header("Authorization", "Bearer " + sysAdminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"fullName":"Weak Password","email":"weak.password@meridia-central.gov","jobTitle":"Analyst","roleKey":"examiner","initialPassword":"demo1234"}
+                                """))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void userProvisionedWithoutPasswordCannotSignInWithFormerSharedDefault() throws Exception {
+        String sysAdminToken = login("samuel.tunde@meridia-central.gov");
+
+        mockMvc.perform(post("/api/v1/admin/users")
+                        .header("Authorization", "Bearer " + sysAdminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"fullName":"No Default","email":"no.default@meridia-central.gov","jobTitle":"Analyst","roleKey":"examiner"}
+                                """))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"no.default@meridia-central.gov","password":"demo1234","rememberDevice":false}
+                                """))
+                .andExpect(status().is4xxClientError());
+    }
 }

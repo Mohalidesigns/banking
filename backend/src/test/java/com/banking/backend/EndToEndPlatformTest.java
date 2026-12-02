@@ -12,6 +12,8 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.mockito.ArgumentCaptor;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
@@ -19,6 +21,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -37,7 +41,7 @@ class EndToEndPlatformTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @Autowired
+    @MockitoSpyBean
     private EmailNotificationService emailNotificationService;
 
     @Autowired
@@ -141,7 +145,15 @@ class EndToEndPlatformTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"fullName\":\"E2E Submitter\",\"email\":\"e2e.submitter@meridianbank.demo\",\"roleKey\":\"institution-submitter\",\"jobTitle\":\"Reporting Officer\"}"))
                 .andExpect(status().isCreated());
-        loginPortal("MCB-001", "e2e.submitter@meridianbank.demo", "demo1234");
+        ArgumentCaptor<String> issuedPassword = ArgumentCaptor.forClass(String.class);
+        verify(emailNotificationService).sendWelcomeEmail(
+                argThat(u -> "e2e.submitter@meridianbank.demo".equals(u.getEmail())), issuedPassword.capture());
+        assertThat(issuedPassword.getValue()).isNotEqualTo("demo1234").hasSize(16);
+        mockMvc.perform(post("/api/v1/auth/portal-login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"institutionCode\":\"MCB-001\",\"email\":\"e2e.submitter@meridianbank.demo\",\"password\":\"demo1234\"}"))
+                .andExpect(status().is4xxClientError());
+        loginPortal("MCB-001", "e2e.submitter@meridianbank.demo", issuedPassword.getValue());
 
         // 3. Evidence multipart upload & download + Restricted gating
         byte[] evidenceBytes = "AML transaction monitoring sample export v1".getBytes(StandardCharsets.UTF_8);

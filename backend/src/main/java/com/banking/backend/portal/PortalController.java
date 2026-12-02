@@ -11,6 +11,7 @@ import com.banking.backend.common.exception.ConflictException;
 import com.banking.backend.common.exception.ForbiddenActionException;
 import com.banking.backend.common.exception.ResourceNotFoundException;
 import com.banking.backend.common.mail.EmailNotificationService;
+import com.banking.backend.common.security.TemporaryPasswords;
 import com.banking.backend.common.storage.FileStorageService;
 import com.banking.backend.enforcement.DirectiveRepository;
 import com.banking.backend.examination.CorrectiveActionRepository;
@@ -424,7 +425,7 @@ public class PortalController {
         user.setInitials(initials);
         user.setRoleKey(targetRole.getKey());
         user.setJobTitle(req.jobTitle().trim());
-        String rawPassword = "demo1234";
+        String rawPassword = TemporaryPasswords.generate();
         user.setPasswordHash(passwordEncoder.encode(rawPassword));
         user.setPortalInstitutionId(inst.getId());
         user.setPortalInstitutionCode(inst.getCode());
