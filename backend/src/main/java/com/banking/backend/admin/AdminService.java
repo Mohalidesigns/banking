@@ -9,10 +9,15 @@ import com.banking.backend.admin.dto.AdminDtos.TeamDto;
 import com.banking.backend.auth.AppUserEntity;
 import com.banking.backend.auth.AppUserRepository;
 import com.banking.backend.auth.AuthenticatedActor;
+import com.banking.backend.auth.JurisdictionRepository;
 import com.banking.backend.auth.RoleKey;
+import com.banking.backend.auth.TotpService;
 import com.banking.backend.common.api.PaginatedResponse;
+import com.banking.backend.common.exception.BadRequestException;
 import com.banking.backend.common.exception.ConflictException;
+import com.banking.backend.common.exception.ForbiddenActionException;
 import com.banking.backend.common.exception.ResourceNotFoundException;
+import com.banking.backend.common.mail.EmailNotificationService;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -26,23 +31,32 @@ import java.util.UUID;
 public class AdminService {
 
     private final AppUserRepository userRepository;
+    private final JurisdictionRepository jurisdictionRepository;
     private final SupervisoryTeamRepository teamRepository;
     private final AuditEventRepository auditRepository;
     private final AuditService auditService;
     private final PasswordEncoder passwordEncoder;
+    private final EmailNotificationService emailNotificationService;
+    private final TotpService totpService;
 
     public AdminService(
             AppUserRepository userRepository,
+            JurisdictionRepository jurisdictionRepository,
             SupervisoryTeamRepository teamRepository,
             AuditEventRepository auditRepository,
             AuditService auditService,
-            PasswordEncoder passwordEncoder
+            PasswordEncoder passwordEncoder,
+            EmailNotificationService emailNotificationService,
+            TotpService totpService
     ) {
         this.userRepository = userRepository;
+        this.jurisdictionRepository = jurisdictionRepository;
         this.teamRepository = teamRepository;
         this.auditRepository = auditRepository;
         this.auditService = auditService;
         this.passwordEncoder = passwordEncoder;
+        this.emailNotificationService = emailNotificationService;
+        this.totpService = totpService;
     }
 
     public List<AdminUserDto> listUsers(AuthenticatedActor actor) {
@@ -53,10 +67,27 @@ public class AdminService {
     @Transactional
     public AdminUserDto provisionUser(AuthenticatedActor actor, CreateUserRequest req) {
         AdminPermissionPolicy.requireManageUsers(actor);
+        RoleKey role = RoleKey.findByKey(req.roleKey())
+                .orElseThrow(() -> new BadRequestException("Unknown role key: " + req.roleKey()));
+
+        if (role.isAdminTier() && actor.role() != RoleKey.SYSTEM_ADMINISTRATOR) {
+            auditService.recordDenied(
+                    actor,
+                    "USER_PROVISION_DENIED",
+                    "User",
+                    req.email().trim().toLowerCase(),
+                    "Role " + actor.role().getKey() + " attempted to grant admin-tier role " + role.getKey()
+            );
+            throw new ForbiddenActionException(
+                    "grant-admin-role",
+                    actor.role().getKey(),
+                    "Only System Administrator can grant admin-tier role " + role.getKey()
+            );
+        }
+
         if (userRepository.findByEmailIgnoreCase(req.email().trim()).isPresent()) {
             throw new ConflictException("Email already registered: " + req.email());
         }
-        RoleKey role = RoleKey.fromKey(req.roleKey());
 
         AppUserEntity entity = new AppUserEntity();
         entity.setId(UUID.randomUUID());
@@ -66,15 +97,20 @@ public class AdminService {
         entity.setInitials(computeInitials(req.fullName()));
         entity.setJobTitle(req.jobTitle().trim());
         entity.setRoleKey(role.getKey());
-        entity.setPasswordHash(passwordEncoder.encode(
-                req.initialPassword() != null && !req.initialPassword().isBlank()
-                        ? req.initialPassword()
-                        : "demo1234"
-        ));
+        String rawPassword = req.initialPassword() != null && !req.initialPassword().isBlank()
+                ? req.initialPassword()
+                : "demo1234";
+        entity.setPasswordHash(passwordEncoder.encode(rawPassword));
         entity.setActive(true);
         entity.setMfaEnabled(true);
+        entity.setMfaVerified(false);
+        entity.setMfaSecret(totpService.generateSecret());
+        if (!role.isInstitutionRole()) {
+            entity.getJurisdictions().addAll(jurisdictionRepository.findAllByActiveTrueOrderByCodeAsc());
+        }
 
         AppUserEntity saved = userRepository.save(entity);
+        emailNotificationService.sendWelcomeEmail(saved, rawPassword);
         auditService.record(actor, "USER_PROVISIONED", "User", saved.getId().toString(),
                 "Provisioned " + saved.getEmail() + " with role " + role.getKey());
         return toUserDto(saved);
@@ -85,6 +121,34 @@ public class AdminService {
         AdminPermissionPolicy.requireManageUsers(actor);
         AppUserEntity user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: " + userId));
+        RoleKey targetRole = RoleKey.fromKey(user.getRoleKey());
+
+        if (targetRole.isAdminTier() && actor.role() != RoleKey.SYSTEM_ADMINISTRATOR) {
+            auditService.recordDenied(
+                    actor,
+                    "USER_STATUS_CHANGE_DENIED",
+                    "User",
+                    user.getId().toString(),
+                    "Role " + actor.role().getKey() + " attempted to modify admin-tier user " + user.getEmail()
+            );
+            throw new ForbiddenActionException(
+                    "modify-admin-user",
+                    actor.role().getKey(),
+                    "Only System Administrator can suspend or reactivate admin-tier users"
+            );
+        }
+
+        if (!active && user.getId().equals(actor.userId())) {
+            throw new ConflictException("Administrators cannot suspend their own account");
+        }
+
+        if (!active && targetRole == RoleKey.SYSTEM_ADMINISTRATOR && user.isActive()) {
+            long activeSysAdmins = userRepository.countByRoleKeyAndActiveTrue(RoleKey.SYSTEM_ADMINISTRATOR.getKey());
+            if (activeSysAdmins <= 1) {
+                throw new ConflictException("Cannot suspend the last active System Administrator");
+            }
+        }
+
         user.setActive(active);
         AppUserEntity saved = userRepository.save(user);
         auditService.record(actor, active ? "USER_REACTIVATED" : "USER_SUSPENDED",

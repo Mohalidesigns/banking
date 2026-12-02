@@ -44,6 +44,12 @@ public class AppUserEntity extends AuditableEntity {
     @Column(name = "mfa_enabled", nullable = false)
     private boolean mfaEnabled = true;
 
+    @Column(name = "mfa_secret", length = 64)
+    private String mfaSecret;
+
+    @Column(name = "mfa_verified", nullable = false)
+    private boolean mfaVerified = false;
+
     @Column(name = "portal_institution_id")
     private UUID portalInstitutionId;
 
@@ -79,8 +85,15 @@ public class AppUserEntity extends AuditableEntity {
     public void setActive(boolean active) { this.active = active; }
     public boolean isMfaEnabled() { return mfaEnabled; }
     public void setMfaEnabled(boolean mfaEnabled) { this.mfaEnabled = mfaEnabled; }
+    public String getMfaSecret() { return mfaSecret; }
+    public void setMfaSecret(String mfaSecret) { this.mfaSecret = mfaSecret; }
+    public boolean isMfaVerified() { return mfaVerified; }
+    public void setMfaVerified(boolean mfaVerified) { this.mfaVerified = mfaVerified; }
     public UUID getPortalInstitutionId() { return portalInstitutionId; }
+    public void setPortalInstitutionId(UUID portalInstitutionId) { this.portalInstitutionId = portalInstitutionId; }
     public String getPortalInstitutionCode() { return portalInstitutionCode; }
+    public void setPortalInstitutionCode(String portalInstitutionCode) { this.portalInstitutionCode = portalInstitutionCode; }
     public String getPortalInstitutionName() { return portalInstitutionName; }
+    public void setPortalInstitutionName(String portalInstitutionName) { this.portalInstitutionName = portalInstitutionName; }
     public Set<JurisdictionEntity> getJurisdictions() { return jurisdictions; }
 }

@@ -1,5 +1,8 @@
 package com.banking.backend.auth;
 
+import com.banking.backend.auth.dto.AuthDtos.MfaCodeRequest;
+import com.banking.backend.auth.dto.AuthDtos.MfaSetupResponse;
+import com.banking.backend.auth.dto.AuthDtos.MfaStatusResponse;
 import com.banking.backend.auth.dto.AuthDtos.PasswordResetRequest;
 import com.banking.backend.auth.dto.AuthDtos.PasswordResetResponse;
 import com.banking.backend.auth.dto.AuthDtos.PortalLoginRequest;
@@ -41,5 +44,26 @@ public class AuthController {
     @PostMapping("/password-reset/request")
     public PasswordResetResponse requestReset(@Valid @RequestBody PasswordResetRequest req) {
         return authService.requestPasswordReset(req.email());
+    }
+
+    @PostMapping("/mfa/setup")
+    public MfaSetupResponse setupMfa(@AuthenticationPrincipal AuthenticatedActor actor) {
+        return authService.setupMfa(actor.userId());
+    }
+
+    @PostMapping("/mfa/verify-setup")
+    public MfaStatusResponse verifyMfaSetup(
+            @AuthenticationPrincipal AuthenticatedActor actor,
+            @Valid @RequestBody MfaCodeRequest req
+    ) {
+        return authService.verifyMfaSetup(actor.userId(), req.code());
+    }
+
+    @PostMapping("/mfa/disable")
+    public MfaStatusResponse disableMfa(
+            @AuthenticationPrincipal AuthenticatedActor actor,
+            @Valid @RequestBody MfaCodeRequest req
+    ) {
+        return authService.disableMfa(actor.userId(), req.code());
     }
 }

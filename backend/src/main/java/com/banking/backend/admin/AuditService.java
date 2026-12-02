@@ -2,6 +2,8 @@ package com.banking.backend.admin;
 
 import com.banking.backend.auth.AuthenticatedActor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
@@ -15,6 +17,22 @@ public class AuditService {
     }
 
     public void record(AuthenticatedActor actor, String action, String targetType, String targetId, String detail) {
+        saveEvent(actor, action, targetType, targetId, "SUCCESS", detail);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void recordDenied(AuthenticatedActor actor, String action, String targetType, String targetId, String detail) {
+        saveEvent(actor, action, targetType, targetId, "DENIED", detail);
+    }
+
+    private void saveEvent(
+            AuthenticatedActor actor,
+            String action,
+            String targetType,
+            String targetId,
+            String outcome,
+            String detail
+    ) {
         AuditEventEntity event = new AuditEventEntity();
         event.setCorrelationId("CORR-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
         event.setActorId(actor.userId().toString());
@@ -23,7 +41,7 @@ public class AuditService {
         event.setAction(action);
         event.setTargetType(targetType);
         event.setTargetId(targetId);
-        event.setOutcome("SUCCESS");
+        event.setOutcome(outcome);
         event.setDetail(detail);
         repository.save(event);
     }

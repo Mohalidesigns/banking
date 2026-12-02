@@ -1,6 +1,7 @@
 package com.banking.backend.auth;
 
 import java.util.Arrays;
+import java.util.Optional;
 
 /**
  * All 17 Spec §19 roles (14 regulator tiers + 3 institution portal roles).
@@ -46,10 +47,22 @@ public enum RoleKey {
         return institutionRole;
     }
 
-    public static RoleKey fromKey(String key) {
+    public boolean isAdminTier() {
+        return this == SYSTEM_ADMINISTRATOR || this == DIRECTOR_OF_SUPERVISION;
+    }
+
+    public static Optional<RoleKey> findByKey(String key) {
+        if (key == null || key.isBlank()) {
+            return Optional.empty();
+        }
+        String trimmed = key.trim();
         return Arrays.stream(values())
-                .filter(r -> r.key.equalsIgnoreCase(key))
-                .findFirst()
+                .filter(r -> r.key.equalsIgnoreCase(trimmed))
+                .findFirst();
+    }
+
+    public static RoleKey fromKey(String key) {
+        return findByKey(key)
                 .orElseThrow(() -> new IllegalArgumentException("Unknown role key: " + key));
     }
 }

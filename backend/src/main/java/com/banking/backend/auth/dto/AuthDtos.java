@@ -13,17 +13,36 @@ public final class AuthDtos {
     public record RegulatorLoginRequest(
             @NotBlank @Email String email,
             @NotBlank String password,
-            boolean rememberDevice
+            boolean rememberDevice,
+            String totpCode
     ) {}
 
     public record PortalLoginRequest(
             @NotBlank String institutionCode,
             @NotBlank @Email String email,
-            @NotBlank String password
+            @NotBlank String password,
+            String totpCode
     ) {}
 
     public record PasswordResetRequest(
             @NotBlank @Email String email
+    ) {}
+
+    public record MfaCodeRequest(
+            @NotBlank String code
+    ) {}
+
+    public record MfaSetupResponse(
+            String secret,
+            String otpauthUri,
+            String issuer,
+            String accountName
+    ) {}
+
+    public record MfaStatusResponse(
+            boolean mfaEnabled,
+            boolean mfaVerified,
+            String message
     ) {}
 
     public record PortalContextDto(
@@ -41,7 +60,9 @@ public final class AuthDtos {
             String jobTitle,
             String role,
             List<UUID> jurisdictionIds,
-            PortalContextDto portal
+            PortalContextDto portal,
+            boolean mfaEnabled,
+            boolean mfaVerified
     ) {}
 
     public record JurisdictionDto(
