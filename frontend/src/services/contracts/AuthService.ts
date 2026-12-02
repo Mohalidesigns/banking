@@ -51,7 +51,7 @@ export interface AuthService {
 /** Error carrying a stable code so the UI can react without string matching. */
 export class AuthError extends Error {
   constructor(
-    public readonly code: 'invalid-email' | 'unknown-institution' | 'invalid-reset',
+    public readonly code: 'invalid-email' | 'unknown-institution' | 'invalid-reset' | 'demo-disabled',
     message: string,
   ) {
     super(message)

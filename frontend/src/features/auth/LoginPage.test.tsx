@@ -66,4 +66,14 @@ describe('LoginPage sign-in flow', () => {
       screen.getByText(/demo role — not secure authentication/i),
     ).toBeInTheDocument()
   })
+
+  it('hides click-to-fill demo identities when demoAuthEnabled is false', () => {
+    const router = createMemoryRouter(
+      [{ path: '/login', element: <LoginPage demoAuthEnabled={false} /> }],
+      { initialEntries: ['/login'] },
+    )
+    render(<RouterProvider router={router} />)
+    expect(screen.queryByText(/demo identities — any password works/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/demo role — not secure authentication/i)).not.toBeInTheDocument()
+  })
 })

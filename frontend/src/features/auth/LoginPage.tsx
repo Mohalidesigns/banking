@@ -6,17 +6,21 @@ import { toast } from '@/components/feedback/toastStore'
 import { Button } from '@/components/ui/Button'
 import { Checkbox, TextInput } from '@/components/forms/FormControls'
 import { UserAvatar } from '@/components/ui/UserAvatar'
+import { DEMO_AUTH_ENABLED } from '@/services/api/apiClient'
 import { authService } from '@/services/mock/MockAuthService'
 import { AuthError } from '@/services/contracts/AuthService'
 import { useSessionStore } from '@/store/sessionStore'
 import { DEMO_ROLE_LABELS, type DemoUser } from '@/types/auth'
 
 /**
- * Regulator sign-in (Spec §5.1A). Prototype only: any demo credentials are
- * accepted by the MockAuthService; no real authentication is implied and no
- * credentials are persisted (Spec §17.4).
+ * Regulator sign-in (Spec §5.1A). The click-to-fill demo identity panel is gated
+ * to mock and development builds (`DEMO_AUTH_ENABLED`).
  */
-export function LoginPage() {
+export function LoginPage({
+  demoAuthEnabled = DEMO_AUTH_ENABLED,
+}: {
+  demoAuthEnabled?: boolean
+} = {}) {
   const navigate = useNavigate()
   const location = useLocation()
   const startSession = useSessionStore((s) => s.startSession)
@@ -32,6 +36,7 @@ export function LoginPage() {
   const [demoUsers, setDemoUsers] = useState<DemoUser[]>([])
 
   useEffect(() => {
+    if (!demoAuthEnabled) return
     let active = true
     void authService.listDemoUsers().then((users) => {
       if (active) setDemoUsers(users.filter((u) => !u.portal))
@@ -39,7 +44,7 @@ export function LoginPage() {
     return () => {
       active = false
     }
-  }, [])
+  }, [demoAuthEnabled])
 
   const from = (location.state as { from?: string } | null)?.from ?? '/app/dashboard'
 
@@ -60,13 +65,18 @@ export function LoginPage() {
     try {
       const result = await authService.signIn({ email, password, rememberDevice: remember })
       startSession(result)
-      toast.success('Demo sign-in complete', `Signed in as ${result.user.fullName}. Saved in prototype session.`)
+      toast.success(
+        demoAuthEnabled ? 'Demo sign-in complete' : 'Signed in',
+        demoAuthEnabled
+          ? `Signed in as ${result.user.fullName}. Saved in prototype session.`
+          : `Signed in as ${result.user.fullName}.`,
+      )
       navigate(from, { replace: true })
     } catch (error) {
       setFormError(
         error instanceof AuthError
           ? error.message
-          : 'Demo sign-in failed unexpectedly. No real service was called.',
+          : 'Sign-in failed unexpectedly.',
       )
     } finally {
       setSubmitting(false)
@@ -80,7 +90,8 @@ export function LoginPage() {
       </p>
       <h1 className="mt-1 text-xl font-bold text-primary">Sign in to Atheris Reg</h1>
       <p className="mt-1 text-xs text-ink-secondary">
-        Banking Supervision &amp; Regulatory Intelligence — prototype environment
+        Banking Supervision &amp; Regulatory Intelligence
+        {demoAuthEnabled ? ' — prototype environment' : ''}
       </p>
 
       {formError && (
@@ -98,7 +109,7 @@ export function LoginPage() {
           label="Email address"
           type="email"
           autoComplete="username"
-          placeholder="supervisor@authority.demo"
+          placeholder={demoAuthEnabled ? 'supervisor@authority.demo' : 'supervisor@regulator.gov'}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           error={errors.email}
@@ -109,7 +120,7 @@ export function LoginPage() {
             label="Password"
             type={showPassword ? 'text' : 'password'}
             autoComplete="current-password"
-            placeholder="Any demo password"
+            placeholder={demoAuthEnabled ? 'Any demo password' : 'Enter your password'}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             error={errors.password}
@@ -131,7 +142,7 @@ export function LoginPage() {
         </div>
         <div className="flex items-center justify-between">
           <Checkbox
-            label="Remember this device (visual demo only)"
+            label={demoAuthEnabled ? 'Remember this device (visual demo only)' : 'Remember this device'}
             checked={remember}
             onChange={(e) => setRemember(e.target.checked)}
           />
@@ -151,57 +162,61 @@ export function LoginPage() {
           className="w-full py-2.5"
           iconLeft={<KeyRound className="h-3.5 w-3.5" aria-hidden="true" />}
           onClick={() =>
-            toast.info('SSO (demo)', 'Single sign-on is not connected in this prototype. Use a demo identity below.')
+            toast.info('SSO', 'Single sign-on is not enabled for this environment.')
           }
         >
           Sign in with authority SSO
         </Button>
       </form>
 
-      <div className="mt-6 rounded-lg border border-accent/30 bg-accent/5 p-3">
-        <button
-          type="button"
-          onClick={() => setDemoOpen((v) => !v)}
-          aria-expanded={demoOpen}
-          className="flex w-full cursor-pointer items-center justify-between text-xs font-semibold text-accent-dark"
-        >
-          <span className="flex items-center gap-1.5">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            Demo identities — any password works
-          </span>
-          <span aria-hidden="true">{demoOpen ? '−' : '+'}</span>
-        </button>
-        {demoOpen && (
-          <ul className="mt-2 flex flex-col gap-1">
-            {demoUsers.map((user) => (
-              <li key={user.id}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEmail(user.email)
-                    setPassword('demo1234')
-                    setErrors({})
-                  }}
-                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-accent/10"
-                >
-                  <UserAvatar initials={user.initials} name={user.fullName} size={24} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-xs font-medium text-ink">{user.fullName}</span>
-                    <span className="block truncate text-[10px] text-ink-secondary">
-                      {DEMO_ROLE_LABELS[user.role]} · {user.email}
-                    </span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      {demoAuthEnabled && (
+        <>
+          <div className="mt-6 rounded-lg border border-accent/30 bg-accent/5 p-3">
+            <button
+              type="button"
+              onClick={() => setDemoOpen((v) => !v)}
+              aria-expanded={demoOpen}
+              className="flex w-full cursor-pointer items-center justify-between text-xs font-semibold text-accent-dark"
+            >
+              <span className="flex items-center gap-1.5">
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                Demo identities — any password works
+              </span>
+              <span aria-hidden="true">{demoOpen ? '−' : '+'}</span>
+            </button>
+            {demoOpen && (
+              <ul className="mt-2 flex flex-col gap-1">
+                {demoUsers.map((user) => (
+                  <li key={user.id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEmail(user.email)
+                        setPassword('demo1234')
+                        setErrors({})
+                      }}
+                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-accent/10"
+                    >
+                      <UserAvatar initials={user.initials} name={user.fullName} size={24} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-xs font-medium text-ink">{user.fullName}</span>
+                        <span className="block truncate text-[10px] text-ink-secondary">
+                          {DEMO_ROLE_LABELS[user.role]} · {user.email}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
 
-      <p className="mt-5 text-center text-[10px] leading-relaxed text-ink-tertiary">
-        DEMO ROLE — NOT SECURE AUTHENTICATION. This prototype performs no real sign-in, stores no
-        credentials and grants no real access. All data shown after sign-in is fictional.
-      </p>
+          <p className="mt-5 text-center text-[10px] leading-relaxed text-ink-tertiary">
+            DEMO ROLE — NOT SECURE AUTHENTICATION. This prototype performs no real sign-in, stores no
+            credentials and grants no real access. All data shown after sign-in is fictional.
+          </p>
+        </>
+      )}
       <p className="mt-3 text-center text-xs text-ink-secondary">
         Supervised institution?{' '}
         <Link to="/portal/login" className="font-medium text-primary-surface hover:text-primary hover:underline">

@@ -7,7 +7,12 @@ import {
   type RegulatorSignInInput,
   type SessionResult,
 } from '@/services/contracts/AuthService'
-import { apiFetch, ApiRequestError, setAccessToken } from '@/services/api/apiClient'
+import {
+  apiFetch,
+  ApiRequestError,
+  DEMO_AUTH_ENABLED,
+  setAccessToken,
+} from '@/services/api/apiClient'
 import { authRepository } from '@/mocks/repositories/authRepository'
 import type { DemoRole, DemoUser, Jurisdiction } from '@/types/auth'
 
@@ -17,7 +22,26 @@ interface BackendSessionResponse {
   jurisdictions: Jurisdiction[]
 }
 
+export interface MfaSetupPayload {
+  secret: string
+  otpauthUri: string
+  issuer: string
+  accountName: string
+}
+
+export interface MfaStatusPayload {
+  mfaEnabled: boolean
+  mfaVerified: boolean
+  message: string
+}
+
 export class ApiAuthService implements AuthService {
+  private readonly demoAuthEnabled: boolean
+
+  constructor(demoAuthEnabled: boolean = DEMO_AUTH_ENABLED) {
+    this.demoAuthEnabled = demoAuthEnabled
+  }
+
   async signIn(input: RegulatorSignInInput): Promise<SessionResult> {
     try {
       const res = await apiFetch<BackendSessionResponse>('/api/v1/auth/login', {
@@ -73,11 +97,45 @@ export class ApiAuthService implements AuthService {
   }
 
   async listDemoUsers(): Promise<DemoUser[]> {
+    if (!this.demoAuthEnabled) {
+      return []
+    }
     return authRepository.listUsers()
   }
 
   async switchDemoRole(role: DemoRole): Promise<SessionResult> {
+    if (!this.demoAuthEnabled) {
+      throw new AuthError(
+        'demo-disabled',
+        'Demo role switching is disabled outside mock and development builds.',
+      )
+    }
     const user = authRepository.findFirstByRole(role) ?? authRepository.defaultRegulatorUser()
+    if (user.portal) {
+      return this.portalSignIn({
+        institutionCode: user.portal.institutionCode,
+        email: user.email,
+        password: 'demo1234',
+      })
+    }
     return this.signIn({ email: user.email, password: 'demo1234', rememberDevice: false })
+  }
+
+  async setupMfa(): Promise<MfaSetupPayload> {
+    return apiFetch<MfaSetupPayload>('/api/v1/auth/mfa/setup', { method: 'POST' })
+  }
+
+  async verifyMfaSetup(code: string): Promise<MfaStatusPayload> {
+    return apiFetch<MfaStatusPayload>('/api/v1/auth/mfa/verify-setup', {
+      method: 'POST',
+      body: JSON.stringify({ code }),
+    })
+  }
+
+  async disableMfa(code: string): Promise<MfaStatusPayload> {
+    return apiFetch<MfaStatusPayload>('/api/v1/auth/mfa/disable', {
+      method: 'POST',
+      body: JSON.stringify({ code }),
+    })
   }
 }

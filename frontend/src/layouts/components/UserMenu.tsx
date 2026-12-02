@@ -11,6 +11,7 @@ import {
 import { toast } from '@/components/feedback/toastStore'
 import { DropdownMenu, DropdownMenuItem } from '@/components/ui/DropdownMenu'
 import { UserAvatar } from '@/components/ui/UserAvatar'
+import { DEMO_AUTH_ENABLED } from '@/services/api/apiClient'
 import { authService } from '@/services/mock/MockAuthService'
 import { useSessionStore } from '@/store/sessionStore'
 import { DEMO_ROLE_LABELS, DEMO_ROLE_ORDER, type DemoUser } from '@/types/auth'
@@ -55,11 +56,14 @@ function RoleSwitchItem({
 }
 
 /**
- * User avatar + dropdown (Spec §3.3). Includes the prototype-only
- * "Switch Demo Role" control, which always carries the
- * "DEMO ROLE — NOT SECURE AUTHENTICATION" indicator (Spec §1.1/§23).
+ * User avatar + dropdown (Spec §3.3). The "Switch Demo Role" control is strictly
+ * gated to mock and development builds (`DEMO_AUTH_ENABLED`).
  */
-export function UserMenu() {
+export function UserMenu({
+  demoAuthEnabled = DEMO_AUTH_ENABLED,
+}: {
+  demoAuthEnabled?: boolean
+} = {}) {
   const navigate = useNavigate()
   const currentUser = useSessionStore((s) => s.currentUser)
   const startSession = useSessionStore((s) => s.startSession)
@@ -67,6 +71,7 @@ export function UserMenu() {
   const [demoUsers, setDemoUsers] = useState<DemoUser[]>([])
 
   useEffect(() => {
+    if (!demoAuthEnabled) return
     let active = true
     void authService.listDemoUsers().then((users) => {
       if (active) {
@@ -80,14 +85,15 @@ export function UserMenu() {
     return () => {
       active = false
     }
-  }, [])
+  }, [demoAuthEnabled])
 
   if (!currentUser) return null
 
-  const regulatorUsers = demoUsers.filter((u) => !u.portal)
-  const institutionUsers = demoUsers.filter((u) => u.portal)
+  const regulatorUsers = demoAuthEnabled ? demoUsers.filter((u) => !u.portal) : []
+  const institutionUsers = demoAuthEnabled ? demoUsers.filter((u) => u.portal) : []
 
   const switchTo = (user: DemoUser, close: () => void) => {
+    if (!demoAuthEnabled) return
     void authService.switchDemoRole(user.role).then((result) => {
       startSession(result)
       close()
@@ -118,9 +124,11 @@ export function UserMenu() {
             <span className="text-xs font-semibold text-ink">{currentUser.fullName}</span>
             <span className="text-[10px] text-ink-secondary">
               {DEMO_ROLE_LABELS[currentUser.role]}
-              <span className="ml-1.5 rounded bg-accent/15 px-1 py-px font-semibold tracking-wide text-accent-dark uppercase">
-                Demo
-              </span>
+              {demoAuthEnabled && (
+                <span className="ml-1.5 rounded bg-accent/15 px-1 py-px font-semibold tracking-wide text-accent-dark uppercase">
+                  Demo
+                </span>
+              )}
             </span>
           </span>
           <ChevronDown className="hidden h-3.5 w-3.5 text-ink-tertiary xl:block" aria-hidden="true" />
@@ -132,9 +140,11 @@ export function UserMenu() {
           <div className="border-b border-line px-4 py-3">
             <p className="text-sm font-semibold text-ink">{currentUser.fullName}</p>
             <p className="truncate text-xs text-ink-secondary">{currentUser.email}</p>
-            <p className="mt-2 rounded bg-accent/10 px-2 py-1 text-[9px] leading-snug font-semibold tracking-wide text-accent-dark uppercase">
-              Demo role — not secure authentication
-            </p>
+            {demoAuthEnabled && (
+              <p className="mt-2 rounded bg-accent/10 px-2 py-1 text-[9px] leading-snug font-semibold tracking-wide text-accent-dark uppercase">
+                Demo role — not secure authentication
+              </p>
+            )}
           </div>
           <DropdownMenuItem
             icon={<UserRound />}
@@ -163,29 +173,31 @@ export function UserMenu() {
           >
             Security & Sessions
           </DropdownMenuItem>
-          <div className="max-h-80 overflow-y-auto border-t border-line py-1">
-            <p className="overline px-4 py-1.5">Regulator demo roles (prototype only)</p>
-            {regulatorUsers.map((user) => (
-              <RoleSwitchItem
-                key={user.id}
-                user={user}
-                active={user.id === currentUser.id}
-                onSwitch={() => switchTo(user, close)}
-              />
-            ))}
-            <p className="overline mt-1 px-4 py-1.5">
-              Institution roles — open the portal layout
-            </p>
-            {institutionUsers.map((user) => (
-              <RoleSwitchItem
-                key={user.id}
-                user={user}
-                active={user.id === currentUser.id}
-                onSwitch={() => switchTo(user, close)}
-                portal
-              />
-            ))}
-          </div>
+          {demoAuthEnabled && (
+            <div className="max-h-80 overflow-y-auto border-t border-line py-1">
+              <p className="overline px-4 py-1.5">Regulator demo roles (prototype only)</p>
+              {regulatorUsers.map((user) => (
+                <RoleSwitchItem
+                  key={user.id}
+                  user={user}
+                  active={user.id === currentUser.id}
+                  onSwitch={() => switchTo(user, close)}
+                />
+              ))}
+              <p className="overline mt-1 px-4 py-1.5">
+                Institution roles — open the portal layout
+              </p>
+              {institutionUsers.map((user) => (
+                <RoleSwitchItem
+                  key={user.id}
+                  user={user}
+                  active={user.id === currentUser.id}
+                  onSwitch={() => switchTo(user, close)}
+                  portal
+                />
+              ))}
+            </div>
+          )}
           <div className="border-t border-line pt-1">
             <DropdownMenuItem
               danger
@@ -195,7 +207,7 @@ export function UserMenu() {
                 void authService.signOut().then(() => {
                   endSession()
                   navigate('/login')
-                  toast.info('Signed out', 'Demo session ended. No real credentials were used.')
+                  toast.info('Signed out', 'Session ended.')
                 })
               }}
             >

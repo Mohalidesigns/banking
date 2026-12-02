@@ -1,12 +1,29 @@
 /**
  * Shared HTTP client for Spring Boot backend integration.
- * Enabled when `VITE_USE_API === 'true'`; otherwise the app runs on Mock*Services.
+ * Enabled only when `VITE_USE_API === 'true'` outside test runs; otherwise the app runs on Mock*Services.
  */
 
 const TOKEN_STORAGE_KEY = 'atheris-reg-access-token'
 
-export const USE_LIVE_API = import.meta.env.VITE_USE_API === 'true'
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/+$/, '') || 'http://localhost:8080'
+export interface ClientEnvShape {
+  MODE?: string
+  DEV?: boolean
+  VITE_USE_API?: string
+}
+
+export function resolveUseLiveApi(env: ClientEnvShape): boolean {
+  return env.MODE !== 'test' && env.VITE_USE_API === 'true'
+}
+
+export function resolveDemoAuthEnabled(env: ClientEnvShape): boolean {
+  return !resolveUseLiveApi(env) || Boolean(env.DEV)
+}
+
+export const USE_LIVE_API = resolveUseLiveApi(import.meta.env)
+export const DEMO_AUTH_ENABLED = resolveDemoAuthEnabled(import.meta.env)
+export const API_BASE_URL =
+  (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/+$/, '') ||
+  'http://localhost:8080'
 
 export function getAccessToken(): string | null {
   try {
@@ -76,4 +93,16 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   }
   if (res.status === 204) return undefined as T
   return (await res.json()) as T
+}
+
+export function createApiService<T extends object>(fallback: T, overrides: Partial<T>): T {
+  return new Proxy(fallback, {
+    get(target, prop, receiver) {
+      if (Object.prototype.hasOwnProperty.call(overrides, prop)) {
+        return overrides[prop as keyof T]
+      }
+      const val = Reflect.get(target, prop, receiver)
+      return typeof val === 'function' ? val.bind(target) : val
+    },
+  })
 }
