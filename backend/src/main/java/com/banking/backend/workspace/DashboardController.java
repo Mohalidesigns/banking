@@ -18,16 +18,16 @@ public class DashboardController {
 
     private final InstitutionRepository institutionRepository;
     private final WorkQueueRepository workQueueRepository;
-    private final NotificationRepository notificationRepository;
+    private final NotificationService notificationService;
 
     public DashboardController(
             InstitutionRepository institutionRepository,
             WorkQueueRepository workQueueRepository,
-            NotificationRepository notificationRepository
+            NotificationService notificationService
     ) {
         this.institutionRepository = institutionRepository;
         this.workQueueRepository = workQueueRepository;
-        this.notificationRepository = notificationRepository;
+        this.notificationService = notificationService;
     }
 
     @GetMapping("/summary")
@@ -57,7 +57,7 @@ public class DashboardController {
                 "watchlistCount", watchlist,
                 "openFindings", openFindings,
                 "pendingWorkItems", workQueueRepository.countByStatusNot("Completed"),
-                "unreadNotifications", notificationRepository.countByReadFalse(),
+                "unreadNotifications", notificationService.countUnread(actor),
                 "riskDistribution", riskDistribution,
                 "portfolioByCategory", byCategory
         );

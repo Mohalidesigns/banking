@@ -1,7 +1,7 @@
 package com.banking.backend.workspace;
 
 import com.banking.backend.auth.AuthenticatedActor;
-import com.banking.backend.common.exception.ResourceNotFoundException;
+import com.banking.backend.workspace.dto.WorkspaceDtos.NotificationDto;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,33 +16,27 @@ import java.util.UUID;
 @RequestMapping("/api/v1/notifications")
 public class NotificationController {
 
-    private final NotificationRepository repository;
+    private final NotificationService notificationService;
 
-    public NotificationController(NotificationRepository repository) {
-        this.repository = repository;
+    public NotificationController(NotificationService notificationService) {
+        this.notificationService = notificationService;
     }
 
     @GetMapping
-    public List<NotificationEntity> list(@AuthenticationPrincipal AuthenticatedActor actor) {
-        return repository.findByRecipientUserIdIsNullOrRecipientUserIdOrderByCreatedAtDesc(actor.userId());
+    public List<NotificationDto> list(@AuthenticationPrincipal AuthenticatedActor actor) {
+        return notificationService.list(actor);
     }
 
     @PostMapping("/{id}/read")
-    public NotificationEntity markRead(
+    public NotificationDto markRead(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        NotificationEntity n = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Notification not found: " + id));
-        n.setRead(true);
-        return repository.save(n);
+        return notificationService.markRead(actor, id);
     }
 
     @PostMapping("/read-all")
     public void markAllRead(@AuthenticationPrincipal AuthenticatedActor actor) {
-        List<NotificationEntity> items = repository
-                .findByRecipientUserIdIsNullOrRecipientUserIdOrderByCreatedAtDesc(actor.userId());
-        items.forEach(n -> n.setRead(true));
-        repository.saveAll(items);
+        notificationService.markAllRead(actor);
     }
 }
