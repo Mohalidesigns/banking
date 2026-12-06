@@ -1,6 +1,9 @@
 import {
   AuthError,
   type AuthService,
+  type ChangePasswordInput,
+  type MfaEnrolment,
+  type RequiredAuthAction,
   type PasswordResetInput,
   type PasswordResetRequestResult,
   type PortalSignInInput,
@@ -27,6 +30,30 @@ interface BackendSessionResponse {
   passwordChangeRequired?: boolean
   user: DemoUser
   jurisdictions: Jurisdiction[]
+}
+
+/** Maps the backend's restricted-session flags to the step the UI must route to. */
+export function requiredActionOf(res: BackendSessionResponse): RequiredAuthAction | undefined {
+  if (res.passwordChangeRequired) return 'change-password'
+  if (res.mfaEnrollmentRequired) return 'enrol-mfa'
+  return undefined
+}
+
+function toSessionResult(res: BackendSessionResponse): SessionResult {
+  storeSessionTokens(res)
+  const requiredAction = requiredActionOf(res)
+  return { user: res.user, jurisdictions: res.jurisdictions, ...(requiredAction ? { requiredAction } : {}) }
+}
+
+/** The backend answers MFA-enabled sign-ins that lack a code with a 400 whose message starts MFA_REQUIRED. */
+function signInError(err: ApiRequestError, fallback: 'invalid-email' | 'unknown-institution'): AuthError {
+  if (err.message.startsWith('MFA_REQUIRED')) {
+    return new AuthError('mfa-required', 'Enter the 6-digit code from your authenticator app.')
+  }
+  if (err.status === 429) {
+    return new AuthError(fallback, 'Too many failed attempts. Wait a few minutes and try again.')
+  }
+  return new AuthError(fallback, err.message)
 }
 
 export interface MfaSetupPayload {
@@ -57,13 +84,13 @@ export class ApiAuthService implements AuthService {
           email: input.email,
           password: input.password,
           rememberDevice: Boolean(input.rememberDevice),
+          ...(input.totpCode ? { totpCode: input.totpCode.trim() } : {}),
         }),
       })
-      storeSessionTokens(res)
-      return { user: res.user, jurisdictions: res.jurisdictions }
+      return toSessionResult(res)
     } catch (err) {
       if (err instanceof ApiRequestError) {
-        throw new AuthError('invalid-email', err.message)
+        throw signInError(err, 'invalid-email')
       }
       throw err
     }
@@ -73,13 +100,12 @@ export class ApiAuthService implements AuthService {
     try {
       const res = await apiFetch<BackendSessionResponse>('/api/v1/auth/portal-login', {
         method: 'POST',
-        body: JSON.stringify(input),
+        body: JSON.stringify({ ...input, totpCode: input.totpCode?.trim() || undefined }),
       })
-      storeSessionTokens(res)
-      return { user: res.user, jurisdictions: res.jurisdictions }
+      return toSessionResult(res)
     } catch (err) {
       if (err instanceof ApiRequestError) {
-        throw new AuthError('unknown-institution', err.message)
+        throw signInError(err, 'unknown-institution')
       }
       throw err
     }
@@ -155,5 +181,32 @@ export class ApiAuthService implements AuthService {
       method: 'POST',
       body: JSON.stringify({ code }),
     })
+  }
+
+  async changePassword(input: ChangePasswordInput): Promise<SessionResult> {
+    try {
+      const res = await apiFetch<BackendSessionResponse>('/api/v1/auth/change-password', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      })
+      return toSessionResult(res)
+    } catch (err) {
+      if (err instanceof ApiRequestError) throw new AuthError('invalid-request', err.message)
+      throw err
+    }
+  }
+
+  async startMfaEnrolment(): Promise<MfaEnrolment> {
+    const res = await this.setupMfa()
+    return { secret: res.secret, otpauthUri: res.otpauthUri }
+  }
+
+  async confirmMfaEnrolment(code: string): Promise<void> {
+    try {
+      await this.verifyMfaSetup(code.trim())
+    } catch (err) {
+      if (err instanceof ApiRequestError) throw new AuthError('invalid-request', err.message)
+      throw err
+    }
   }
 }

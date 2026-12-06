@@ -3,6 +3,8 @@ import { ApiAuthService } from '@/services/api/ApiAuthService'
 import { authRepository } from '@/mocks/repositories/authRepository'
 import type {
   AuthService,
+  ChangePasswordInput,
+  MfaEnrolment,
   PasswordResetInput,
   PasswordResetRequestResult,
   PortalSignInInput,
@@ -100,6 +102,28 @@ export class MockAuthService implements AuthService {
     await latency()
     const user = authRepository.findFirstByRole(role) ?? authRepository.defaultRegulatorUser()
     return sessionFor(user)
+  }
+
+  /** Prototype only: no stored password exists, so this just re-issues the demo session. */
+  async changePassword(input: ChangePasswordInput): Promise<SessionResult> {
+    await latency()
+    if (input.newPassword.length < 12) {
+      throw new AuthError('invalid-request', 'Password must be at least 12 characters.')
+    }
+    return sessionFor(authRepository.defaultRegulatorUser())
+  }
+
+  async startMfaEnrolment(): Promise<MfaEnrolment> {
+    await latency()
+    const secret = 'DEMODEMODEMODEMO'
+    return { secret, otpauthUri: `otpauth://totp/Atheris%20Reg:demo?secret=${secret}&issuer=Atheris%20Reg` }
+  }
+
+  async confirmMfaEnrolment(code: string): Promise<void> {
+    await latency()
+    if (!/^\d{6}$/.test(code.trim())) {
+      throw new AuthError('invalid-request', 'Enter the 6-digit code from your authenticator app.')
+    }
   }
 }
 

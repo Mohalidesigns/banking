@@ -4,6 +4,7 @@ import { ToastHost } from '@/components/feedback/ToastHost'
 import { GlobalSearchOverlay } from '@/components/navigation/GlobalSearchOverlay'
 import { Sidebar } from '@/layouts/components/Sidebar'
 import { Topbar } from '@/layouts/components/Topbar'
+import { pathForRequiredAction } from '@/features/auth/requiredAction'
 import { useSessionStore } from '@/store/sessionStore'
 import { useUIStore } from '@/store/uiStore'
 
@@ -15,6 +16,7 @@ import { useUIStore } from '@/store/uiStore'
 export function RegulatorLayout() {
   const location = useLocation()
   const currentUser = useSessionStore((s) => s.currentUser)
+  const requiredAction = useSessionStore((s) => s.requiredAction)
   const openSearch = useUIStore((s) => s.openSearch)
 
   // ⌘K / Ctrl+K opens the global search overlay (Spec §3.4).
@@ -34,6 +36,9 @@ export function RegulatorLayout() {
   }
   if (currentUser.portal) {
     return <Navigate to="/portal/dashboard" replace />
+  }
+  if (requiredAction) {
+    return <Navigate to={pathForRequiredAction(requiredAction)} replace />
   }
 
   return (

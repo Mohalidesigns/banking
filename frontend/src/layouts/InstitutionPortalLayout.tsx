@@ -9,6 +9,7 @@ import { PORTAL_NAV } from '@/config/navigation'
 import { visiblePortalNav } from '@/config/roles'
 import { usePortalNavCounts } from '@/features/portal/usePortalNavCounts'
 import { authService } from '@/services/mock/MockAuthService'
+import { pathForRequiredAction } from '@/features/auth/requiredAction'
 import { useSessionStore } from '@/store/sessionStore'
 import { cx } from '@/utils/cx'
 
@@ -21,6 +22,7 @@ export function InstitutionPortalLayout() {
   const location = useLocation()
   const navigate = useNavigate()
   const currentUser = useSessionStore((s) => s.currentUser)
+  const requiredAction = useSessionStore((s) => s.requiredAction)
   const endSession = useSessionStore((s) => s.endSession)
   const [drawerOpen, setDrawerOpen] = useState(false)
 
@@ -42,6 +44,9 @@ export function InstitutionPortalLayout() {
   }
   if (!currentUser.portal) {
     return <Navigate to="/app/dashboard" replace />
+  }
+  if (requiredAction) {
+    return <Navigate to={pathForRequiredAction(requiredAction)} replace />
   }
 
   const institution = currentUser.portal

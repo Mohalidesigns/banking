@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button'
 import { TextInput } from '@/components/forms/FormControls'
 import { authService } from '@/services/mock/MockAuthService'
 import { AuthError } from '@/services/contracts/AuthService'
+import { routeAfterSignIn } from '@/features/auth/requiredAction'
 import { useSessionStore } from '@/store/sessionStore'
 
 /**
@@ -23,6 +24,8 @@ export function PortalLoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [needsCode, setNeedsCode] = useState(false)
+  const [totpCode, setTotpCode] = useState('')
   const [errors, setErrors] = useState<Record<string, string | undefined>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -43,14 +46,23 @@ export function PortalLoginPage() {
     if (!validate()) return
     setSubmitting(true)
     try {
-      const result = await authService.portalSignIn({ institutionCode, email, password })
+      const result = await authService.portalSignIn({
+        institutionCode,
+        email,
+        password,
+        ...(needsCode ? { totpCode } : {}),
+      })
       startSession(result)
       toast.success(
         'Portal demo sign-in complete',
         `Signed in to ${result.user.portal?.institutionName} (fictional). Saved in prototype session.`,
       )
-      navigate('/portal/dashboard', { replace: true })
+      navigate(routeAfterSignIn(result, '/portal/dashboard'), { replace: true })
     } catch (error) {
+      if (error instanceof AuthError && error.code === 'mfa-required') {
+        setNeedsCode(true)
+        if (!needsCode) return
+      }
       setFormError(
         error instanceof AuthError
           ? error.message
@@ -137,6 +149,20 @@ export function PortalLoginPage() {
                 )}
               </button>
             </div>
+            {needsCode && (
+              <TextInput
+                label="Authenticator code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                value={totpCode}
+                onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ''))}
+                help="Enter the 6-digit code from your authenticator app."
+                required
+                autoFocus
+                className="font-mono tracking-widest"
+              />
+            )}
             <Button type="submit" variant="primary" loading={submitting} className="w-full py-2.5">
               {submitting ? 'Signing in…' : 'Sign in to portal'}
             </Button>

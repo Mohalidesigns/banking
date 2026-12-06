@@ -4,6 +4,9 @@ import { ForgotPasswordPage } from '@/features/auth/ForgotPasswordPage'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { PortalLoginPage } from '@/features/auth/PortalLoginPage'
 import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage'
+import { ChangePasswordPage } from '@/features/auth/ChangePasswordPage'
+import { MfaSetupPage } from '@/features/auth/MfaSetupPage'
+import { CHANGE_PASSWORD_PATH, MFA_SETUP_PATH } from '@/features/auth/requiredAction'
 import { NotFoundPage } from '@/features/errors/NotFoundPage'
 import { AuthLayout } from '@/layouts/AuthLayout'
 import { InstitutionPortalLayout } from '@/layouts/InstitutionPortalLayout'
@@ -37,6 +40,8 @@ export const router = createBrowserRouter([
       { path: '/login', element: <LoginPage /> },
       { path: '/forgot-password', element: <ForgotPasswordPage /> },
       { path: '/reset-password', element: <ResetPasswordPage /> },
+      { path: CHANGE_PASSWORD_PATH, element: <ChangePasswordPage /> },
+      { path: MFA_SETUP_PATH, element: <MfaSetupPage /> },
     ],
   },
   { path: '/portal/login', element: <PortalLoginPage /> },

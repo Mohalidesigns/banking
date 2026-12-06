@@ -10,6 +10,7 @@ import { DEMO_AUTH_ENABLED } from '@/services/api/apiClient'
 import { authService } from '@/services/mock/MockAuthService'
 import { AuthError } from '@/services/contracts/AuthService'
 import { useSessionStore } from '@/store/sessionStore'
+import { routeAfterSignIn } from '@/features/auth/requiredAction'
 import { DEMO_ROLE_LABELS, type DemoUser } from '@/types/auth'
 
 /**
@@ -29,6 +30,8 @@ export function LoginPage({
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [remember, setRemember] = useState(false)
+  const [needsCode, setNeedsCode] = useState(false)
+  const [totpCode, setTotpCode] = useState('')
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -63,7 +66,12 @@ export function LoginPage({
     if (!validate()) return
     setSubmitting(true)
     try {
-      const result = await authService.signIn({ email, password, rememberDevice: remember })
+      const result = await authService.signIn({
+        email,
+        password,
+        rememberDevice: remember,
+        ...(needsCode ? { totpCode } : {}),
+      })
       startSession(result)
       toast.success(
         demoAuthEnabled ? 'Demo sign-in complete' : 'Signed in',
@@ -71,8 +79,12 @@ export function LoginPage({
           ? `Signed in as ${result.user.fullName}. Saved in prototype session.`
           : `Signed in as ${result.user.fullName}.`,
       )
-      navigate(from, { replace: true })
+      navigate(routeAfterSignIn(result, from), { replace: true })
     } catch (error) {
+      if (error instanceof AuthError && error.code === 'mfa-required') {
+        setNeedsCode(true)
+        if (!needsCode) return
+      }
       setFormError(
         error instanceof AuthError
           ? error.message
@@ -140,6 +152,20 @@ export function LoginPage({
             )}
           </button>
         </div>
+        {needsCode && (
+          <TextInput
+            label="Authenticator code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            value={totpCode}
+            onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ''))}
+            help="Enter the 6-digit code from your authenticator app."
+            required
+            autoFocus
+            className="font-mono tracking-widest"
+          />
+        )}
         <div className="flex items-center justify-between">
           <Checkbox
             label={demoAuthEnabled ? 'Remember this device (visual demo only)' : 'Remember this device'}

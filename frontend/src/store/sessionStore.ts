@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import type { DemoUser, Jurisdiction } from '@/types/auth'
-import type { SessionResult } from '@/services/contracts/AuthService'
+import type { RequiredAuthAction, SessionResult } from '@/services/contracts/AuthService'
 import { SESSION_EXPIRED_EVENT } from '@/services/api/apiClient'
 
 /**
@@ -11,6 +11,8 @@ import { SESSION_EXPIRED_EVENT } from '@/services/api/apiClient'
  */
 interface SessionState {
   currentUser: DemoUser | null
+  /** Set while the backend restricts the session to a password change or MFA enrolment. */
+  requiredAction: RequiredAuthAction | null
   jurisdictions: Jurisdiction[]
   jurisdiction: Jurisdiction | null
   sidebarCollapsed: boolean
@@ -31,15 +33,17 @@ export const useSessionStore = create<SessionState>()(
   persist(
     (set, get) => ({
       currentUser: null,
+      requiredAction: null,
       jurisdictions: [],
       jurisdiction: null,
       sidebarCollapsed: false,
       expandedGroups: {},
       mobileNavOpen: false,
 
-      startSession: ({ user, jurisdictions }) =>
+      startSession: ({ user, jurisdictions, requiredAction }) =>
         set((state) => ({
           currentUser: user,
+          requiredAction: requiredAction ?? null,
           jurisdictions,
           jurisdiction:
             jurisdictions.find((j) => j.id === state.jurisdiction?.id) ??
@@ -50,6 +54,7 @@ export const useSessionStore = create<SessionState>()(
       endSession: () =>
         set({
           currentUser: null,
+          requiredAction: null,
           jurisdictions: [],
           jurisdiction: null,
           mobileNavOpen: false,
@@ -76,6 +81,7 @@ export const useSessionStore = create<SessionState>()(
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
         currentUser: state.currentUser,
+        requiredAction: state.requiredAction,
         jurisdictions: state.jurisdictions,
         jurisdiction: state.jurisdiction,
         sidebarCollapsed: state.sidebarCollapsed,

@@ -102,3 +102,40 @@ describe('apiFetch refresh-token handling', () => {
     expect(getRefreshToken()).toBeNull()
   })
 })
+
+describe('ApiAuthService restricted sessions', () => {
+  const fetchMock = vi.fn<typeof fetch>()
+
+  beforeEach(() => {
+    localStorage.clear()
+    fetchMock.mockReset()
+    vi.stubGlobal('fetch', fetchMock)
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('maps the backend flags to requiredAction and stores no refresh token', async () => {
+    fetchMock.mockResolvedValueOnce(
+      json(200, { accessToken: 'restricted', refreshToken: null, passwordChangeRequired: true, user: { id: 'u' }, jurisdictions: [] }),
+    )
+    const result = await new ApiAuthService(false).signIn({ email: 'a@b.gov', password: 'pw' })
+    expect(result.requiredAction).toBe('change-password')
+    expect(getAccessToken()).toBe('restricted')
+    expect(getRefreshToken()).toBeNull()
+  })
+
+  it('turns MFA_REQUIRED into an mfa-required error and sends the code on retry', async () => {
+    fetchMock.mockResolvedValueOnce(
+      json(400, { status: 400, error: 'Bad Request', code: 'BAD_REQUEST', message: 'MFA_REQUIRED: 6-digit authenticator app code is required', path: '' }),
+    )
+    const service = new ApiAuthService(false)
+    await expect(service.signIn({ email: 'a@b.gov', password: 'pw' })).rejects.toMatchObject({ code: 'mfa-required' })
+
+    fetchMock.mockResolvedValueOnce(json(200, { accessToken: 'a', refreshToken: 'r', user: { id: 'u' }, jurisdictions: [] }))
+    const result = await service.signIn({ email: 'a@b.gov', password: 'pw', totpCode: ' 123456 ' })
+    expect(JSON.parse(String(fetchMock.mock.calls[1][1]?.body))).toMatchObject({ totpCode: '123456' })
+    expect(result.requiredAction).toBeUndefined()
+  })
+})
