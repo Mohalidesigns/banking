@@ -95,15 +95,20 @@ The original prototype build contract is in `.qwen/agents/uiux-engineer.md`, and
 - [ ] Add an institution-scope guard helper that every portal-reachable endpoint uses.
 
 ### Service layer & transactions
-- [ ] Move business logic out of controllers into `*Service` classes for every module except `institution`, which already has one. Mark mutations `@Transactional` so the entity and its audit row commit together (e.g. `surveillance/EarlyWarningController.java:80-85`).
+- [x] Move business logic out of controllers into `*Service` classes for every module except `institution`, which already has one. Mark mutations `@Transactional` so the entity and its audit row commit together (e.g. `surveillance/EarlyWarningController.java:80-85`).
+  - _`d414cd4`: thin controllers + `*Service` for supervision, examination, surveillance, prudential, regulatory, specialist, enforcement, intelligence, portal, workspace; mutations `@Transactional`, reads read-only; early-warning convert-to-exam reuses `ExaminationService.schedule`. Deferred: download services still return `ResponseEntity<Resource>` (web type in the service layer)._
 - [x] Give each workflow entity an explicit allowed-transition map. Invalid moves throw `ConflictException` (409). Replace free-text status inputs with enums.
   - _Status guards via `Workflow.requireStatus` (409) and `requireOneOf` (400) on every workflow endpoint. Formal enum types/state-machine classes still open._
-- [ ] Add `@Version` optimistic locking to all workflow entities.
+- [x] Add `@Version` optimistic locking to all workflow entities.
+  - _`53f0fd1`: `lock_version` on 17 workflow tables (V20; not `version`, which `return_submissions` already uses); stale writes → 409 `CONCURRENT_MODIFICATION`._
 
 ### API shape
-- [ ] Return DTO records instead of entities. Never serialise `storagePath` (evidence, documents, returns).
-- [ ] Paginate every list endpoint with `PaginatedResponse` and push filtering into repository queries. Today they use `findAll()` and filter in memory: `RiskAssessmentController:87`, `EvidenceController:61`, `SearchController`, `DashboardController`, `RegulatoryController:95`, intelligence benchmarking/systemic.
-- [ ] Generate reference numbers from DB sequences instead of `count()+1`, and stop hardcoding "2026". Affected: `ExaminationController:81`, `FindingController:101`, `AdminService:71` and the other creates.
+- [x] Return DTO records instead of entities. Never serialise `storagePath` (evidence, documents, returns).
+  - _`b0c0515`: per-module DTO records with unchanged JSON names (pinned by `DtoContractTest`); `storagePath` never exposed._
+- [x] Paginate every list endpoint with `PaginatedResponse` and push filtering into repository queries. Today they use `findAll()` and filter in memory: `RiskAssessmentController:87`, `EvidenceController:61`, `SearchController`, `DashboardController`, `RegulatoryController:95`, intelligence benchmarking/systemic.
+  - _`b0c0515`: optional `page`/`size` → `PaginatedResponse`; no params keeps the JSON array the frontend uses. Listed `findAll()` filters replaced by repository queries/counts. Deferred: paging slices the DB-filtered list in memory; push LIMIT/OFFSET into the queries later._
+- [x] Generate reference numbers from DB sequences instead of `count()+1`, and stop hardcoding "2026". Affected: `ExaminationController:81`, `FindingController:101`, `AdminService:71` and the other creates.
+  - _`53f0fd1`: V20 sequences (start 1000) + `ReferenceGenerator` (`PREFIX-<year>-<seq>`, staff ids `REG-<seq>`)._
 - [x] `GlobalExceptionHandler`:
   - _Plus JSON 401 entry point (`UNAUTHENTICATED`)._
   - handle `IllegalArgumentException`, `DateTimeParseException`, `MissingServletRequestParameterException`, `HttpMessageNotReadableException`, `DataIntegrityViolationException`, `MaxUploadSizeExceededException`, `AccessDeniedException` and a generic fallback, with no internals in messages;
@@ -124,26 +129,34 @@ The original prototype build contract is in `.qwen/agents/uiux-engineer.md`, and
   - _Done as a lower-case CHECK on `email` (H2 has no expression indexes), which makes the existing UNIQUE case-insensitive._
 - [ ] Plan to stop copying `institution_name` into every table: use joins or a view.
 - [ ] Encrypt `mfa_secret` at rest.
-- [ ] Testcontainers Postgres profile so the suite also runs against real PostgreSQL.
+- [x] Testcontainers Postgres profile so the suite also runs against real PostgreSQL.
+  - _`7b3cd27`: `PostgresMigrationSmokeTest` (tag `postgres`, skipped without Docker) + CI job. Full suite also verified once against a local PostgreSQL 17: V1–V21 + seed apply cleanly._
 
 ---
 
 ## 5. Track 2 — Authentication & identity (`backend-security-engineer` + `frontend-api-integrator`)
 
 **Backend**
-- [ ] Use short-lived access tokens (~15 min) plus rotating refresh tokens, with a logout/revoke endpoint.
-- [ ] Add `iss`/`aud`/`jti` claims and a `tokenVersion` check so suspended users or role changes take effect immediately (`JwtAuthFilter.java:35-38`).
-- [ ] Refuse `/mfa/setup` once MFA is verified, or require the current code (`AuthService.java:93-100`).
-- [ ] Enforce MFA enrolment for regulator roles on first login (honour the `mfa.requiredForRegulators` setting in `V3:37`).
-- [ ] Add TOTP replay protection (`lastTotpStep`).
-- [ ] Rate-limit and lock out login, portal login and TOTP attempts (Bucket4j or a counter).
-- [ ] Return one generic login error and run a dummy bcrypt check when the user doesn't exist, to stop user enumeration (`AuthService.java:47-53`).
+- [x] Use short-lived access tokens (~15 min) plus rotating refresh tokens, with a logout/revoke endpoint.
+  - _`685efa7`: 15-min access, 14-day rotating refresh (hash stored; reuse revokes the family), `/auth/refresh`, `/auth/logout` (`allSessions`). Deferred: single-session logout leaves the current access token valid until it expires (≤15 min)._
+- [x] Add `iss`/`aud`/`jti` claims and a `tokenVersion` check so suspended users or role changes take effect immediately (`JwtAuthFilter.java:35-38`).
+  - _`685efa7`: `JwtAuthFilter` checks active + `token_version` per request; bumped on suspension, password change/reset and logout-all._
+- [x] Refuse `/mfa/setup` once MFA is verified, or require the current code (`AuthService.java:93-100`).
+  - _Re-enrolment needs the current code and goes into a pending secret until verified._
+- [x] Enforce MFA enrolment for regulator roles on first login (honour the `mfa.requiredForRegulators` setting in `V3:37`).
+  - _Enrol-only restricted token when `app.security.mfa-enforcement.enabled` (on by default, off in the dev profile and the test suite) and the setting are true._
+- [x] Add TOTP replay protection (`lastTotpStep`).
+- [x] Rate-limit and lock out login, portal login and TOTP attempts (Bucket4j or a counter).
+  - _Per-account lockout (5 failures / 15 min) + per-IP failure throttle (429). Deferred: `LoginThrottle` is in-memory per node; needs a shared store before scaling out._
+- [x] Return one generic login error and run a dummy bcrypt check when the user doesn't exist, to stop user enumeration (`AuthService.java:47-53`).
 - [ ] Password policy:
+  - _`must_change_password` (password-change-only token) for generated temp passwords, `/auth/change-password` (12 chars, 3 classes), single-use 30-min reset tokens (`/password-reset/request` + `/confirm`). Still open: invite emails send a set-password link instead of the temporary password._
   - random temporary passwords and a `mustChangePassword` flag, replacing the `demo1234` default in `AdminService:77` and `PortalController:425`;
   - change-password endpoint;
   - token-based reset (request + confirm);
   - invite emails send a set-password link, never a password.
 - [ ] Audit login success and failure, MFA events, permission denials and role changes. Make the `outcome` field real and the audit table append-only.
+  - _Login success/failure, lockout, MFA, refresh reuse, logout, password events and every 403 (`PERMISSION_DENIED`) are audited with a real `outcome`. Still open: role changes (no role-change endpoint yet) and append-only enforcement._
 - [ ] Security headers (HSTS, frame-deny); set `allowCredentials(false)` in CORS unless cookies are adopted.
   - _Frame-deny added in M1; HSTS and CORS credentials still open._
 
@@ -274,11 +287,14 @@ On the frontend each module also needs a working real `Api*Service` mapping (no 
 
 ## 8. Track 4 — Quality & testing (`qa-test-engineer`)
 
-- [ ] The backend five-case matrix (§6) for every module. Priority: portal cross-institution access, read-only role on writes, invalid transitions.
-  - _Started in M1: `examination/SupervisoryAccessMatrixTest` covers examinations, findings, CAPs, evidence, returns and directives, plus read-only/sysadmin/report-reviewer write refusal. Other modules still open._
+- [x] The backend five-case matrix (§6) for every module. Priority: portal cross-institution access, read-only role on writes, invalid transitions.
+  - _`examination/SupervisoryAccessMatrixTest` (examinations, findings, CAPs, evidence, returns, directives) plus `4137e34`: `*AccessMatrixTest` for supervision (incl. plan submit), prudential, regulatory, specialist, enforcement, intelligence and workspace. Workspace work items have no state machine, so their 409 case is the optimistic-lock test._
 - [ ] Auth tests: failed and locked logins, MFA setup/disable/replay, suspended-user token, Director → sysadmin escalation, invalid `roleKey`, oversized or malicious upload, `/admin/**` as an institution user, CORS.
-- [ ] Unit-test `TotpService` against the RFC 6238 vectors.
-- [ ] Postgres Testcontainers run in CI.
+  - _`685efa7`: `AuthHardeningTest` covers failed/locked login, MFA setup/replay/re-enrolment, suspended-user token, `/admin/**` as an institution user, refresh reuse, forced password change and reset; `MfaEnforcementTest`. Still open: MFA disable, invalid `roleKey`, malicious uploads, CORS (escalation is in `AdminControllerTest`)._
+- [x] Unit-test `TotpService` against the RFC 6238 vectors.
+  - _`TotpServiceTest` (SHA-1 vectors)._
+- [x] Postgres Testcontainers run in CI.
+  - _`7b3cd27`: "Backend on PostgreSQL (Testcontainers)" job._
 - [ ] Frontend RTL tests for modules with none: evidence, findings, plans, remediation, surveillance, library, work.
 - [ ] Playwright e2e (`frontend/e2e/`) for journeys A–E against the docker-compose stack using dev-seed users only.
 
@@ -310,7 +326,7 @@ On the frontend each module also needs a working real `Api*Service` mapping (no 
 | **M3 — Remaining modules live** (2–3 wks) | 6.1, 6.5–6.10, 6.13 backend gaps + real mappings | No shadow services left; Journeys B–E pass in Playwright |
 | **M4 — Hardening** (1 wk) | File splitting, shared components, a11y/axe, lint debt, OpenAPI, Docker, docs | Lint under 20 warnings; axe clean on core pages; `docker compose up` gives a working stack |
 
-**M1 progress (6 Dec 2026):** role policy, workflow status guards, maker-checker, evidence scoping, error handling, V18/V19 schema work and the examination/portal access-matrix tests are done (backend 40/40 tests). Still open for M1: service-layer extraction + `@Transactional`, DTOs/pagination, DB sequences for references, `@Version`, Track 2 auth backend (refresh tokens, MFA enforcement, lockout, password reset), the five-case matrix for the remaining modules, and Postgres Testcontainers.
+**M1 progress (6 Dec 2026):** backend M1 is done. Commits: `0389dec` role policy, workflow guards, maker-checker, evidence scoping; `2c4330a` V19 indexes/FKs/lower-case email; `15b3b88` examination/portal access matrix; `d414cd4` service layer + `@Transactional`; `b0c0515` DTOs, optional pagination, repository-side filtering; `53f0fd1` V20 reference sequences + `@Version`; `685efa7` Track 2 auth backend (V21: refresh rotation, token version, MFA enforcement/replay, lockout/throttle, password change/reset, auth audit); `4137e34` five-case matrices for the remaining modules; `7b3cd27` PostgreSQL Testcontainers test + CI job. Backend suite: 76 tests (75 pass, 1 skipped locally without Docker). Deferred: DB-level LIMIT/OFFSET paging, shared-store login throttle, access-token denylist on single-session logout, `ResponseEntity` in download services, set-password invite links. **Frontend follow-up needed:** use `refreshToken`/`/auth/refresh` (access tokens now last 15 min) and handle the `passwordChangeRequired` / `mfaEnrollmentRequired` restricted sessions.
 
 ## 11. Definition of done (every item)
 
