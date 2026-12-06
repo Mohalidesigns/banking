@@ -1,5 +1,7 @@
 package com.banking.backend.specialist;
 
+import com.banking.backend.common.reference.ReferenceGenerator;
+import com.banking.backend.common.reference.ReferenceGenerator.Ref;
 import com.banking.backend.common.security.Workflow;
 import com.banking.backend.common.security.SupervisoryAction;
 import com.banking.backend.admin.AuditService;
@@ -18,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class SpecialistService {
 
+    private final ReferenceGenerator references;
     private final SpecialistAssessmentRepository repository;
     private final InstitutionRepository institutionRepository;
 
@@ -26,8 +29,10 @@ public class SpecialistService {
     public SpecialistService(
             SpecialistAssessmentRepository repository,
             InstitutionRepository institutionRepository,
-            AuditService auditService
+            AuditService auditService,
+            ReferenceGenerator references
     ) {
+        this.references = references;
         this.repository = repository;
         this.institutionRepository = institutionRepository;
         this.auditService = auditService;
@@ -75,7 +80,7 @@ public class SpecialistService {
                 .orElseThrow(() -> new ResourceNotFoundException("Institution not found: " + req.institutionId()));
 
         SpecialistAssessmentEntity e = new SpecialistAssessmentEntity();
-        e.setReference("SPC-2026-" + String.format("%03d", repository.count() + 10));
+        e.setReference(references.next(Ref.SPECIALIST));
         e.setDomain(req.domain().trim().toUpperCase());
         e.setInstitutionId(inst.getId());
         e.setInstitutionName(inst.getTradingName());

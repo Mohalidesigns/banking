@@ -1,5 +1,7 @@
 package com.banking.backend.examination;
 
+import com.banking.backend.common.reference.ReferenceGenerator;
+import com.banking.backend.common.reference.ReferenceGenerator.Ref;
 import java.nio.charset.StandardCharsets;
 import org.springframework.http.ContentDisposition;
 import com.banking.backend.auth.RoleKey;
@@ -27,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class EvidenceService {
 
+    private final ReferenceGenerator references;
     private final EvidenceItemRepository repository;
     private final FileStorageService fileStorageService;
 
@@ -45,8 +48,10 @@ public class EvidenceService {
             ExaminationRepository examinationRepository,
             SupervisoryFindingRepository findingRepository,
             CorrectiveActionRepository capRepository,
-            InstitutionRepository institutionRepository
+            InstitutionRepository institutionRepository,
+            ReferenceGenerator references
     ) {
+        this.references = references;
         this.repository = repository;
         this.fileStorageService = fileStorageService;
         this.auditService = auditService;
@@ -141,7 +146,7 @@ public class EvidenceService {
         Object[] auth = authoriseUpload(actor, req.institutionId(), req.examinationId(), req.findingId(),
                 req.capId(), req.confidentiality());
         EvidenceItemEntity e = new EvidenceItemEntity();
-        e.setReference("EVD-2026-" + String.format("%03d", repository.count() + 1));
+        e.setReference(references.next(Ref.EVIDENCE));
         e.setInstitutionId((UUID) auth[0]);
         e.setExaminationId(req.examinationId());
         e.setFindingId(req.findingId());
@@ -172,7 +177,7 @@ public class EvidenceService {
     ) {
         Object[] auth = authoriseUpload(actor, institutionId, examinationId, findingId, capId, confidentiality);
         EvidenceItemEntity e = new EvidenceItemEntity();
-        e.setReference("EVD-2026-" + String.format("%03d", repository.count() + 1));
+        e.setReference(references.next(Ref.EVIDENCE));
         e.setInstitutionId((UUID) auth[0]);
         e.setExaminationId(examinationId);
         e.setFindingId(findingId);

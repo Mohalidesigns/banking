@@ -1,5 +1,6 @@
 package com.banking.backend.admin;
 
+import com.banking.backend.common.reference.ReferenceGenerator;
 import com.banking.backend.admin.dto.AdminDtos.AdminUserDto;
 import com.banking.backend.admin.dto.AdminDtos.AuditEventDto;
 import com.banking.backend.admin.dto.AdminDtos.CreateTeamRequest;
@@ -31,6 +32,7 @@ import java.util.UUID;
 @Service
 public class AdminService {
 
+    private final ReferenceGenerator references;
     static final int MIN_INITIAL_PASSWORD_LENGTH = 12;
 
     private final AppUserRepository userRepository;
@@ -50,8 +52,10 @@ public class AdminService {
             AuditService auditService,
             PasswordEncoder passwordEncoder,
             EmailNotificationService emailNotificationService,
-            TotpService totpService
+            TotpService totpService,
+            ReferenceGenerator references
     ) {
+        this.references = references;
         this.userRepository = userRepository;
         this.jurisdictionRepository = jurisdictionRepository;
         this.teamRepository = teamRepository;
@@ -94,7 +98,7 @@ public class AdminService {
 
         AppUserEntity entity = new AppUserEntity();
         entity.setId(UUID.randomUUID());
-        entity.setStaffId("REG-" + (100 + userRepository.count() + 1));
+        entity.setStaffId(references.nextStaffId());
         entity.setFullName(req.fullName().trim());
         entity.setEmail(req.email().trim().toLowerCase());
         entity.setInitials(computeInitials(req.fullName()));

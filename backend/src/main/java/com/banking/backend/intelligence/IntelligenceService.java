@@ -1,5 +1,7 @@
 package com.banking.backend.intelligence;
 
+import com.banking.backend.common.reference.ReferenceGenerator;
+import com.banking.backend.common.reference.ReferenceGenerator.Ref;
 import com.banking.backend.common.security.Workflow;
 import com.banking.backend.common.security.SupervisoryAction;
 import com.banking.backend.admin.AuditService;
@@ -22,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class IntelligenceService {
 
+    private final ReferenceGenerator references;
     private final ExaminationProgrammeRepository programmeRepository;
     private final SupervisoryReportRepository reportRepository;
 
@@ -37,8 +40,10 @@ public class IntelligenceService {
             InstitutionRepository institutionRepository,
             WatchlistEntryRepository watchlistRepository,
             EarlyWarningAlertRepository alertRepository,
-            AuditService auditService
+            AuditService auditService,
+            ReferenceGenerator references
     ) {
+        this.references = references;
         this.programmeRepository = programmeRepository;
         this.reportRepository = reportRepository;
         this.institutionRepository = institutionRepository;
@@ -122,7 +127,7 @@ public class IntelligenceService {
     ) {
         SupervisoryAction.MANAGE_REPORTS.require(actor);
         SupervisoryReportEntity r = new SupervisoryReportEntity();
-        r.setReference("RPT-2026-" + String.format("%03d", reportRepository.count() + 10));
+        r.setReference(references.next(Ref.REPORT));
         r.setTitle(req.title().trim());
         r.setReportType(req.reportType().trim());
         r.setPeriodLabel(req.periodLabel().trim());

@@ -1,5 +1,7 @@
 package com.banking.backend.portal;
 
+import com.banking.backend.common.reference.ReferenceGenerator;
+import com.banking.backend.common.reference.ReferenceGenerator.Ref;
 import com.banking.backend.portal.dto.PortalDtos.InstitutionDocumentDto;
 import java.nio.charset.StandardCharsets;
 import org.springframework.http.ContentDisposition;
@@ -40,6 +42,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class PortalService {
 
+    private final ReferenceGenerator references;
     private static final Set<String> PORTAL_VISIBLE_STATUSES = Set.of(
             "Issued", "Acknowledged", "Responded", "Complied", "Closed"
     );
@@ -77,8 +80,10 @@ public class PortalService {
             EmailNotificationService emailNotificationService,
             FileStorageService fileStorageService,
             TotpService totpService,
-            AuditService auditService
+            AuditService auditService,
+            ReferenceGenerator references
     ) {
+        this.references = references;
         this.institutionRepository = institutionRepository;
         this.documentRepository = documentRepository;
         this.messageRepository = messageRepository;
@@ -222,7 +227,7 @@ public class PortalService {
                     "Institution viewers cannot upload documents");
         }
         InstitutionDocumentEntity doc = new InstitutionDocumentEntity();
-        doc.setReference("DOC-2026-" + String.format("%03d", documentRepository.count() + 10));
+        doc.setReference(references.next(Ref.DOCUMENT));
         doc.setInstitutionId(instId);
         doc.setTitle(req.title().trim());
         doc.setCategory(req.category().trim());
@@ -249,7 +254,7 @@ public class PortalService {
                     "Institution viewers cannot upload documents");
         }
         InstitutionDocumentEntity doc = new InstitutionDocumentEntity();
-        doc.setReference("DOC-2026-" + String.format("%03d", documentRepository.count() + 10));
+        doc.setReference(references.next(Ref.DOCUMENT));
         doc.setInstitutionId(instId);
         doc.setTitle(title.trim());
         doc.setCategory(category.trim());

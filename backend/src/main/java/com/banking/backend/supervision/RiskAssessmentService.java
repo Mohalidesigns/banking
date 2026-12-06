@@ -1,5 +1,7 @@
 package com.banking.backend.supervision;
 
+import com.banking.backend.common.reference.ReferenceGenerator;
+import com.banking.backend.common.reference.ReferenceGenerator.Ref;
 import com.banking.backend.common.security.Workflow;
 import com.banking.backend.common.security.SupervisoryAction;
 import com.banking.backend.admin.AuditService;
@@ -22,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class RiskAssessmentService {
 
+    private final ReferenceGenerator references;
     private final RiskAssessmentRepository repository;
     private final RiskMethodologyRepository methodologyRepository;
 
@@ -32,8 +35,10 @@ public class RiskAssessmentService {
             RiskAssessmentRepository repository,
             RiskMethodologyRepository methodologyRepository,
             InstitutionRepository institutionRepository,
-            AuditService auditService
+            AuditService auditService,
+            ReferenceGenerator references
     ) {
+        this.references = references;
         this.repository = repository;
         this.methodologyRepository = methodologyRepository;
         this.institutionRepository = institutionRepository;
@@ -123,7 +128,7 @@ public class RiskAssessmentService {
         };
 
         RiskAssessmentEntity e = new RiskAssessmentEntity();
-        e.setReference("RA-" + req.year() + "-" + String.format("%03d", repository.count() + 1));
+        e.setReference(references.next(Ref.RISK_ASSESSMENT, req.year()));
         e.setInstitutionId(inst.getId());
         e.setInstitutionName(inst.getTradingName());
         e.setAssessmentYear(req.year());

@@ -1,5 +1,7 @@
 package com.banking.backend.examination;
 
+import com.banking.backend.common.reference.ReferenceGenerator;
+import com.banking.backend.common.reference.ReferenceGenerator.Ref;
 import com.banking.backend.common.security.Workflow;
 import com.banking.backend.common.security.SupervisoryAction;
 import com.banking.backend.admin.AuditService;
@@ -19,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ExaminationService {
 
+    private final ReferenceGenerator references;
     private final ExaminationRepository repository;
     private final InstitutionRepository institutionRepository;
 
@@ -27,8 +30,10 @@ public class ExaminationService {
     public ExaminationService(
             ExaminationRepository repository,
             InstitutionRepository institutionRepository,
-            AuditService auditService
+            AuditService auditService,
+            ReferenceGenerator references
     ) {
+        this.references = references;
         this.repository = repository;
         this.institutionRepository = institutionRepository;
         this.auditService = auditService;
@@ -85,7 +90,7 @@ public class ExaminationService {
                                       String scopeSummary) {
         SupervisoryAction.CREATE_EXAMINATION.require(actor);
         ExaminationEntity e = new ExaminationEntity();
-        e.setReference("EXM-2026-" + String.format("%03d", repository.count() + 100));
+        e.setReference(references.next(Ref.EXAMINATION));
         e.setTitle(title);
         e.setInstitutionId(institutionId);
         e.setInstitutionName(institutionName);

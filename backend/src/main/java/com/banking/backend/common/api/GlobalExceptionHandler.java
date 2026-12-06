@@ -1,5 +1,6 @@
 package com.banking.backend.common.api;
 
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
 import org.springframework.web.ErrorResponseException;
@@ -88,6 +89,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiError> handleUnreadable(HttpMessageNotReadableException ex, HttpServletRequest request) {
         return error(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "Malformed or unreadable request body", request);
+    }
+
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<ApiError> handleOptimisticLock(ObjectOptimisticLockingFailureException ex, HttpServletRequest request) {
+        return error(HttpStatus.CONFLICT, "CONCURRENT_MODIFICATION",
+                "This record was changed by someone else; reload and try again", request);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

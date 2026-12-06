@@ -1,5 +1,6 @@
 package com.banking.backend.examination;
 
+import jakarta.persistence.Version;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -12,6 +13,11 @@ import java.util.UUID;
 @Entity
 @Table(name = "evidence_items")
 public class EvidenceItemEntity {
+
+    /** Optimistic lock; concurrent edits surface as 409 via GlobalExceptionHandler. */
+    @Version
+    @Column(name = "lock_version", nullable = false)
+    private long lockVersion;
 
     @Id
     private UUID id;

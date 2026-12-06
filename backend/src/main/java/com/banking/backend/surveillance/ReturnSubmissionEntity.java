@@ -1,5 +1,6 @@
 package com.banking.backend.surveillance;
 
+import jakarta.persistence.Version;
 import com.banking.backend.common.domain.AuditableEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -12,6 +13,11 @@ import java.util.UUID;
 @Entity
 @Table(name = "return_submissions")
 public class ReturnSubmissionEntity extends AuditableEntity {
+
+    /** Optimistic lock; concurrent edits surface as 409 via GlobalExceptionHandler. */
+    @Version
+    @Column(name = "lock_version", nullable = false)
+    private long lockVersion;
 
     @Column(nullable = false, unique = true, length = 40)
     private String reference;

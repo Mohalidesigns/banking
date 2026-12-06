@@ -1,5 +1,7 @@
 package com.banking.backend.regulatory;
 
+import com.banking.backend.common.reference.ReferenceGenerator;
+import com.banking.backend.common.reference.ReferenceGenerator.Ref;
 import com.banking.backend.common.security.Workflow;
 import com.banking.backend.common.security.SupervisoryAction;
 import com.banking.backend.admin.AuditService;
@@ -24,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class RegulatoryService {
 
+    private final ReferenceGenerator references;
     private static final Set<String> PORTAL_VISIBLE_CORRESPONDENCE_STATUSES = Set.of(
             "Issued", "Acknowledged", "Responded", "Closed"
     );
@@ -41,8 +44,10 @@ public class RegulatoryService {
             RegulatoryObligationRepository obligationRepository,
             CorrespondenceRepository correspondenceRepository,
             InstitutionRepository institutionRepository,
-            AuditService auditService
+            AuditService auditService,
+            ReferenceGenerator references
     ) {
+        this.references = references;
         this.frameworkRepository = frameworkRepository;
         this.obligationRepository = obligationRepository;
         this.correspondenceRepository = correspondenceRepository;
@@ -144,7 +149,7 @@ public class RegulatoryService {
                 .orElseThrow(() -> new ResourceNotFoundException("Institution not found: " + req.institutionId()));
 
         CorrespondenceEntity c = new CorrespondenceEntity();
-        c.setReference("COR-2026-" + String.format("%03d", correspondenceRepository.count() + 20));
+        c.setReference(references.next(Ref.CORRESPONDENCE));
         c.setInstitutionId(inst.getId());
         c.setInstitutionName(inst.getTradingName());
         c.setDirection("Outbound");

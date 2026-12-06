@@ -1,5 +1,7 @@
 package com.banking.backend.supervision;
 
+import com.banking.backend.common.reference.ReferenceGenerator;
+import com.banking.backend.common.reference.ReferenceGenerator.Ref;
 import com.banking.backend.auth.JurisdictionRepository;
 import com.banking.backend.common.security.Workflow;
 import com.banking.backend.common.security.SupervisoryAction;
@@ -17,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class SupervisoryPlanService {
 
+    private final ReferenceGenerator references;
     private final SupervisoryPlanRepository repository;
     private final JurisdictionRepository jurisdictionRepository;
 
@@ -24,7 +27,10 @@ public class SupervisoryPlanService {
 
     public SupervisoryPlanService(SupervisoryPlanRepository repository,
                                      JurisdictionRepository jurisdictionRepository,
-                                     AuditService auditService) {
+                                     AuditService auditService,
+            ReferenceGenerator references
+    ) {
+        this.references = references;
         this.repository = repository;
         this.jurisdictionRepository = jurisdictionRepository;
         this.auditService = auditService;
@@ -66,7 +72,7 @@ public class SupervisoryPlanService {
             throw new ResourceNotFoundException("Jurisdiction not found: " + req.jurisdictionId());
         }
         SupervisoryPlanEntity e = new SupervisoryPlanEntity();
-        e.setReference("PLAN-" + req.year() + "-" + String.format("%03d", repository.count() + 1));
+        e.setReference(references.next(Ref.PLAN, req.year()));
         e.setName(req.name().trim());
         e.setPlanYear(req.year());
         e.setCycle(req.cycle().trim());

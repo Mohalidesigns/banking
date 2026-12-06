@@ -1,5 +1,7 @@
 package com.banking.backend.examination;
 
+import com.banking.backend.common.reference.ReferenceGenerator;
+import com.banking.backend.common.reference.ReferenceGenerator.Ref;
 import com.banking.backend.common.exception.BadRequestException;
 import com.banking.backend.common.security.Workflow;
 import com.banking.backend.common.security.SupervisoryAction;
@@ -22,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class FindingService {
 
+    private final ReferenceGenerator references;
     private static final Set<RoleKey> APPROVAL_TIERS = Set.of(
             RoleKey.DIRECTOR_OF_SUPERVISION,
             RoleKey.DEPUTY_DIRECTOR,
@@ -39,8 +42,10 @@ public class FindingService {
             SupervisoryFindingRepository repository,
             ExaminationRepository examinationRepository,
             InstitutionRepository institutionRepository,
-            AuditService auditService
+            AuditService auditService,
+            ReferenceGenerator references
     ) {
+        this.references = references;
         this.repository = repository;
         this.examinationRepository = examinationRepository;
         this.institutionRepository = institutionRepository;
@@ -94,7 +99,7 @@ public class FindingService {
         }
 
         SupervisoryFindingEntity f = new SupervisoryFindingEntity();
-        f.setReference("FND-2026-" + (200 + repository.count() + 1));
+        f.setReference(references.next(Ref.FINDING));
         f.setExaminationId(req.examinationId());
         f.setExaminationRef(examRef);
         f.setInstitutionId(inst.getId());

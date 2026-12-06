@@ -1,5 +1,7 @@
 package com.banking.backend.enforcement;
 
+import com.banking.backend.common.reference.ReferenceGenerator;
+import com.banking.backend.common.reference.ReferenceGenerator.Ref;
 import com.banking.backend.common.security.Workflow;
 import com.banking.backend.common.security.SupervisoryAction;
 import com.banking.backend.admin.AuditService;
@@ -24,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class EnforcementService {
 
+    private final ReferenceGenerator references;
     static final String[] CASE_STATUSES = {"Open", "Under Review", "Investigation", "Escalated", "Under Approval",
             "Action Taken", "Monitoring", "Closed"};
 
@@ -46,8 +49,10 @@ public class EnforcementService {
             SanctionPenaltyRepository sanctionRepository,
             WatchlistEntryRepository watchlistRepository,
             InstitutionRepository institutionRepository,
-            AuditService auditService
+            AuditService auditService,
+            ReferenceGenerator references
     ) {
+        this.references = references;
         this.caseRepository = caseRepository;
         this.directiveRepository = directiveRepository;
         this.sanctionRepository = sanctionRepository;
@@ -114,7 +119,7 @@ public class EnforcementService {
                 .orElseThrow(() -> new ResourceNotFoundException("Institution not found: " + req.institutionId()));
 
         EnforcementCaseEntity entity = new EnforcementCaseEntity();
-        entity.setReference("ENF-2026-" + String.format("%03d", caseRepository.count() + 10));
+        entity.setReference(references.next(Ref.ENFORCEMENT_CASE));
         entity.setInstitutionId(inst.getId());
         entity.setInstitutionName(inst.getTradingName());
         entity.setTitle(req.title().trim());
@@ -184,7 +189,7 @@ public class EnforcementService {
                 .orElseThrow(() -> new ResourceNotFoundException("Institution not found: " + req.institutionId()));
 
         DirectiveEntity d = new DirectiveEntity();
-        d.setReference("DIR-2026-" + String.format("%03d", directiveRepository.count() + 10));
+        d.setReference(references.next(Ref.DIRECTIVE));
         d.setInstitutionId(inst.getId());
         d.setInstitutionName(inst.getTradingName());
         d.setTitle(req.title().trim());
@@ -296,7 +301,7 @@ public class EnforcementService {
                 .orElseThrow(() -> new ResourceNotFoundException("Institution not found: " + req.institutionId()));
 
         SanctionPenaltyEntity s = new SanctionPenaltyEntity();
-        s.setReference("SAN-2026-" + String.format("%03d", sanctionRepository.count() + 10));
+        s.setReference(references.next(Ref.SANCTION));
         s.setInstitutionId(inst.getId());
         s.setInstitutionName(inst.getTradingName());
         s.setCategory(req.category().trim());

@@ -1,5 +1,7 @@
 package com.banking.backend.prudential;
 
+import com.banking.backend.common.reference.ReferenceGenerator;
+import com.banking.backend.common.reference.ReferenceGenerator.Ref;
 import com.banking.backend.common.security.Workflow;
 import com.banking.backend.common.security.SupervisoryAction;
 import com.banking.backend.admin.AuditService;
@@ -20,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class PrudentialService {
 
+    private final ReferenceGenerator references;
     private final PrudentialIndicatorRepository indicatorRepository;
     private final StressTestRunRepository stressTestRepository;
 
@@ -30,8 +33,10 @@ public class PrudentialService {
             PrudentialIndicatorRepository indicatorRepository,
             StressTestRunRepository stressTestRepository,
             InstitutionRepository institutionRepository,
-            AuditService auditService
+            AuditService auditService,
+            ReferenceGenerator references
     ) {
+        this.references = references;
         this.indicatorRepository = indicatorRepository;
         this.stressTestRepository = stressTestRepository;
         this.institutionRepository = institutionRepository;
@@ -100,7 +105,7 @@ public class PrudentialService {
                 .orElseThrow(() -> new ResourceNotFoundException("Institution not found: " + req.institutionId()));
 
         StressTestRunEntity run = new StressTestRunEntity();
-        run.setReference("RUN-2026-" + String.format("%03d", stressTestRepository.count() + 10));
+        run.setReference(references.next(Ref.STRESS_TEST));
         run.setScenarioName(req.scenarioName().trim());
         run.setInstitutionId(inst.getId());
         run.setInstitutionName(inst.getTradingName());
