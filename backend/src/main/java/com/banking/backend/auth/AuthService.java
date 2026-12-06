@@ -329,9 +329,14 @@ public class AuthService {
                 throw new BadRequestException("MFA is already verified; provide the current authenticator code to re-enrol");
             }
         }
-        String pending = totpService.generateSecret();
-        user.setMfaPendingSecret(pending);
-        userRepository.save(user);
+        // Reuse an unconfirmed secret: a page reload (or a duplicate request) must not invalidate
+        // the key the user may already have added to their authenticator app.
+        String pending = user.getMfaPendingSecret();
+        if (pending == null || pending.isBlank()) {
+            pending = totpService.generateSecret();
+            user.setMfaPendingSecret(pending);
+            userRepository.save(user);
+        }
         auditService.recordAuth(user.getId(), user.getFullName(), user.getRoleKey(), "MFA_SETUP_STARTED", "SUCCESS", null);
         String uri = totpService.buildOtpAuthUri(MFA_ISSUER, user.getEmail(), pending);
         return new MfaSetupResponse(pending, uri, MFA_ISSUER, user.getEmail());

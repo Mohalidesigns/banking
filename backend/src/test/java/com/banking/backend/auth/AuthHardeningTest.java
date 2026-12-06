@@ -145,6 +145,9 @@ class AuthHardeningTest {
         JsonNode s = body(login(u.getEmail(), PASSWORD, null).andExpect(status().isOk()));
         String secret = body(mockMvc.perform(post("/api/v1/auth/mfa/setup").header("Authorization", bearer(s)))
                 .andExpect(status().isOk())).get("secret").asText();
+        // A repeated setup call (page reload, double effect) returns the same unconfirmed key.
+        assertThat(body(mockMvc.perform(post("/api/v1/auth/mfa/setup").header("Authorization", bearer(s)))
+                .andExpect(status().isOk())).get("secret").asText()).isEqualTo(secret);
         long step = totp.currentStep();
         String enrolCode = totp.generateCode(secret, step);
         mockMvc.perform(post("/api/v1/auth/mfa/verify-setup").header("Authorization", bearer(s))

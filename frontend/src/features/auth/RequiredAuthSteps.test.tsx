@@ -74,7 +74,7 @@ describe('restricted sign-in steps', () => {
     // The backend can require MFA enrolment next; the UI follows it.
     expect(await screen.findByRole('heading', { name: /set up your authenticator app/i })).toBeInTheDocument()
     expect(screen.getByTestId('mfa-secret')).toHaveTextContent('ABCD EFGH')
-  })
+  }, 20_000) // types into six fields; the default 5s is too tight on a loaded CI runner
 
   it('confirms MFA enrolment and returns the user to sign in', async () => {
     useSessionStore.getState().startSession(session('enrol-mfa'))

@@ -10,6 +10,19 @@ import { AuthError, type MfaEnrolment } from '@/services/contracts/AuthService'
 import { clearSessionTokens } from '@/services/api/apiClient'
 import { useSessionStore } from '@/store/sessionStore'
 
+/**
+ * One enrolment request at a time: React StrictMode (and quick remounts) run the effect twice, and
+ * two concurrent setup calls could leave the screen showing a different key from the one stored.
+ */
+let enrolmentRequest: Promise<MfaEnrolment> | null = null
+
+function startEnrolmentOnce(): Promise<MfaEnrolment> {
+  enrolmentRequest ??= authService.startMfaEnrolment().finally(() => {
+    enrolmentRequest = null
+  })
+  return enrolmentRequest
+}
+
 /** Groups a Base32 secret in fours so it is easier to type into an authenticator app. */
 function grouped(secret: string): string {
   return secret.replace(/(.{4})/g, '$1 ').trim()
@@ -33,8 +46,7 @@ export function MfaSetupPage() {
   useEffect(() => {
     if (!currentUser) return
     let active = true
-    authService
-      .startMfaEnrolment()
+    startEnrolmentOnce()
       .then((e) => {
         if (active) setEnrolment(e)
       })
