@@ -45,8 +45,29 @@ jobs:
           cache: maven
           cache-dependency-path: backend/pom.xml
 
-      - name: Run backend test suite
-        run: ./mvnw -B test
+      - name: Run backend test suite (H2, PostgreSQL mode)
+        run: ./mvnw -B test -DexcludedGroups=postgres
+
+  backend-postgres:
+    name: Backend on PostgreSQL (Testcontainers)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      # Docker is available on ubuntu-latest, so Testcontainers starts postgres:16-alpine and runs
+      # every Flyway migration + the dev seed with ddl-auto=validate, then an API smoke test.
+      - name: Run migrations and smoke test on real PostgreSQL
+        run: ./mvnw -B test -Dgroups=postgres -Dsurefire.failIfNoSpecifiedTests=false
 
   frontend:
     name: Frontend (React + Vite)
