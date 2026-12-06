@@ -1,5 +1,8 @@
 package com.banking.backend.supervision;
 
+import com.banking.backend.supervision.dto.SupervisionDtos.RiskAssessmentDto;
+import com.banking.backend.supervision.dto.SupervisionDtos.RiskMethodologyDto;
+import com.banking.backend.common.api.Paging;
 import com.banking.backend.auth.AuthenticatedActor;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -29,59 +32,65 @@ public class RiskAssessmentController {
     }
 
     @GetMapping("/methodologies")
-    public List<RiskMethodologyEntity> methodologies(@AuthenticationPrincipal AuthenticatedActor actor) {
-        return service.methodologies(actor);
+    public Object methodologies(
+            @AuthenticationPrincipal AuthenticatedActor actor,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size
+    ) {
+        return Paging.respond(service.methodologies(actor), page, size, RiskMethodologyDto::from);
     }
 
     @GetMapping
-    public List<RiskAssessmentEntity> list(
+    public Object list(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @RequestParam(required = false) UUID institutionId,
-            @RequestParam(required = false) String status
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size
     ) {
-        return service.list(actor, institutionId, status);
+        return Paging.respond(service.list(actor, institutionId, status), page, size, RiskAssessmentDto::from);
     }
 
     @GetMapping("/{id}")
-    public RiskAssessmentEntity getById(
+    public RiskAssessmentDto getById(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        return service.getById(actor, id);
+        return RiskAssessmentDto.from(service.getById(actor, id));
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public RiskAssessmentEntity create(
+    public RiskAssessmentDto create(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @Valid @RequestBody CreateAssessmentRequest req
     ) {
-        return service.create(actor, req);
+        return RiskAssessmentDto.from(service.create(actor, req));
     }
 
     @PostMapping("/{id}/submit")
-    public RiskAssessmentEntity submit(
+    public RiskAssessmentDto submit(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        return service.submit(actor, id);
+        return RiskAssessmentDto.from(service.submit(actor, id));
     }
 
     @PostMapping("/{id}/approve")
-    public RiskAssessmentEntity approve(
+    public RiskAssessmentDto approve(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id,
             @RequestBody(required = false) DecisionRequest req
     ) {
-        return service.approve(actor, id, req);
+        return RiskAssessmentDto.from(service.approve(actor, id, req));
     }
 
     @PostMapping("/{id}/return")
-    public RiskAssessmentEntity returnAssessment(
+    public RiskAssessmentDto returnAssessment(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id,
             @RequestBody(required = false) DecisionRequest req
     ) {
-        return service.returnAssessment(actor, id, req);
+        return RiskAssessmentDto.from(service.returnAssessment(actor, id, req));
     }
 }

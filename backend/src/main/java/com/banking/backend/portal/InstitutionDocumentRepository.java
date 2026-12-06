@@ -7,4 +7,6 @@ import java.util.UUID;
 
 public interface InstitutionDocumentRepository extends JpaRepository<InstitutionDocumentEntity, UUID> {
     List<InstitutionDocumentEntity> findAllByInstitutionIdOrderByCreatedAtDesc(UUID institutionId);
+    List<InstitutionDocumentEntity> findAllByInstitutionIdAndHandlingClassNotIgnoreCaseOrderByCreatedAtDesc(UUID institutionId, String handlingClass);
+    long countByInstitutionIdAndHandlingClassIgnoreCase(UUID institutionId, String handlingClass);
 }

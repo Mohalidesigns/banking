@@ -1,5 +1,10 @@
 package com.banking.backend.regulatory;
 
+import com.banking.backend.regulatory.dto.RegulatoryDtos.CorrespondenceDto;
+import com.banking.backend.regulatory.dto.RegulatoryDtos.RegulatoryFrameworkDto;
+import com.banking.backend.regulatory.dto.RegulatoryDtos.RegulatoryObligationDto;
+import com.banking.backend.common.api.Paging;
+import org.springframework.web.bind.annotation.RequestParam;
 import com.banking.backend.auth.AuthenticatedActor;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -30,69 +35,81 @@ public class RegulatoryController {
     }
 
     @GetMapping("/frameworks")
-    public List<RegulatoryFrameworkEntity> listFrameworks(@AuthenticationPrincipal AuthenticatedActor actor) {
-        return service.listFrameworks(actor);
+    public Object listFrameworks(
+            @AuthenticationPrincipal AuthenticatedActor actor,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size
+    ) {
+        return Paging.respond(service.listFrameworks(actor), page, size, RegulatoryFrameworkDto::from);
     }
 
     @PostMapping("/frameworks")
     @ResponseStatus(HttpStatus.CREATED)
-    public RegulatoryFrameworkEntity createFramework(
+    public RegulatoryFrameworkDto createFramework(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @Valid @RequestBody CreateFrameworkRequest req
     ) {
-        return service.createFramework(actor, req);
+        return RegulatoryFrameworkDto.from(service.createFramework(actor, req));
     }
 
     @GetMapping("/obligations")
-    public List<RegulatoryObligationEntity> listObligations(@AuthenticationPrincipal AuthenticatedActor actor) {
-        return service.listObligations(actor);
+    public Object listObligations(
+            @AuthenticationPrincipal AuthenticatedActor actor,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size
+    ) {
+        return Paging.respond(service.listObligations(actor), page, size, RegulatoryObligationDto::from);
     }
 
     @PostMapping("/obligations/{id}/status")
-    public RegulatoryObligationEntity updateObligationStatus(
+    public RegulatoryObligationDto updateObligationStatus(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id,
             @Valid @RequestBody UpdateObligationStatusRequest req
     ) {
-        return service.updateObligationStatus(actor, id, req);
+        return RegulatoryObligationDto.from(service.updateObligationStatus(actor, id, req));
     }
 
     @GetMapping("/correspondence")
-    public List<CorrespondenceEntity> listCorrespondence(@AuthenticationPrincipal AuthenticatedActor actor) {
-        return service.listCorrespondence(actor);
+    public Object listCorrespondence(
+            @AuthenticationPrincipal AuthenticatedActor actor,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size
+    ) {
+        return Paging.respond(service.listCorrespondence(actor), page, size, CorrespondenceDto::from);
     }
 
     @PostMapping("/correspondence")
     @ResponseStatus(HttpStatus.CREATED)
-    public CorrespondenceEntity createCorrespondence(
+    public CorrespondenceDto createCorrespondence(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @Valid @RequestBody CreateCorrespondenceRequest req
     ) {
-        return service.createCorrespondence(actor, req);
+        return CorrespondenceDto.from(service.createCorrespondence(actor, req));
     }
 
     @PostMapping("/correspondence/{id}/issue")
-    public CorrespondenceEntity issueCorrespondence(
+    public CorrespondenceDto issueCorrespondence(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        return service.issueCorrespondence(actor, id);
+        return CorrespondenceDto.from(service.issueCorrespondence(actor, id));
     }
 
     @PostMapping("/correspondence/{id}/acknowledge")
-    public CorrespondenceEntity acknowledgeCorrespondence(
+    public CorrespondenceDto acknowledgeCorrespondence(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        return service.acknowledgeCorrespondence(actor, id);
+        return CorrespondenceDto.from(service.acknowledgeCorrespondence(actor, id));
     }
 
     @PostMapping("/correspondence/{id}/respond")
-    public CorrespondenceEntity respondCorrespondence(
+    public CorrespondenceDto respondCorrespondence(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id,
             @Valid @RequestBody RespondCorrespondenceRequest req
     ) {
-        return service.respondCorrespondence(actor, id, req);
+        return CorrespondenceDto.from(service.respondCorrespondence(actor, id, req));
     }
 }

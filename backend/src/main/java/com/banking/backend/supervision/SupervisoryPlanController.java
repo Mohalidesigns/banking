@@ -1,5 +1,8 @@
 package com.banking.backend.supervision;
 
+import com.banking.backend.supervision.dto.SupervisionDtos.SupervisoryPlanDto;
+import com.banking.backend.common.api.Paging;
+import org.springframework.web.bind.annotation.RequestParam;
 import com.banking.backend.auth.AuthenticatedActor;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -27,40 +30,44 @@ public class SupervisoryPlanController {
     }
 
     @GetMapping
-    public List<SupervisoryPlanEntity> list(@AuthenticationPrincipal AuthenticatedActor actor) {
-        return service.list(actor);
+    public Object list(
+            @AuthenticationPrincipal AuthenticatedActor actor,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size
+    ) {
+        return Paging.respond(service.list(actor), page, size, SupervisoryPlanDto::from);
     }
 
     @GetMapping("/{id}")
-    public SupervisoryPlanEntity getById(
+    public SupervisoryPlanDto getById(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        return service.getById(actor, id);
+        return SupervisoryPlanDto.from(service.getById(actor, id));
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public SupervisoryPlanEntity create(
+    public SupervisoryPlanDto create(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @Valid @RequestBody CreatePlanRequest req
     ) {
-        return service.create(actor, req);
+        return SupervisoryPlanDto.from(service.create(actor, req));
     }
 
     @PostMapping("/{id}/submit")
-    public SupervisoryPlanEntity submit(
+    public SupervisoryPlanDto submit(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        return service.submit(actor, id);
+        return SupervisoryPlanDto.from(service.submit(actor, id));
     }
 
     @PostMapping("/{id}/approve")
-    public SupervisoryPlanEntity approve(
+    public SupervisoryPlanDto approve(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        return service.approve(actor, id);
+        return SupervisoryPlanDto.from(service.approve(actor, id));
     }
 }

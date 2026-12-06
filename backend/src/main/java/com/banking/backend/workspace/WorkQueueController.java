@@ -1,5 +1,8 @@
 package com.banking.backend.workspace;
 
+import com.banking.backend.workspace.dto.WorkspaceEntityDtos.WorkQueueDto;
+import com.banking.backend.common.api.Paging;
+import org.springframework.web.bind.annotation.RequestParam;
 import com.banking.backend.auth.AuthenticatedActor;
 import jakarta.validation.Valid;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -25,16 +28,20 @@ public class WorkQueueController {
     }
 
     @GetMapping
-    public List<WorkQueueEntity> list(@AuthenticationPrincipal AuthenticatedActor actor) {
-        return service.list(actor);
+    public Object list(
+            @AuthenticationPrincipal AuthenticatedActor actor,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size
+    ) {
+        return Paging.respond(service.list(actor), page, size, WorkQueueDto::from);
     }
 
     @PostMapping("/{id}/status")
-    public WorkQueueEntity updateStatus(
+    public WorkQueueDto updateStatus(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id,
             @Valid @RequestBody StatusUpdateRequest req
     ) {
-        return service.updateStatus(actor, id, req);
+        return WorkQueueDto.from(service.updateStatus(actor, id, req));
     }
 }

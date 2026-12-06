@@ -1,5 +1,8 @@
 package com.banking.backend.portal;
 
+import com.banking.backend.portal.dto.PortalDtos.InstitutionDocumentDto;
+import com.banking.backend.portal.dto.PortalDtos.PortalMessageDto;
+import com.banking.backend.common.api.Paging;
 import com.banking.backend.auth.AuthenticatedActor;
 import jakarta.validation.Valid;
 import org.springframework.core.io.Resource;
@@ -52,22 +55,22 @@ public class PortalController {
 
     @PostMapping("/documents")
     @ResponseStatus(HttpStatus.CREATED)
-    public InstitutionDocumentEntity uploadDocument(
+    public InstitutionDocumentDto uploadDocument(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @Valid @RequestBody UploadDocumentRequest req
     ) {
-        return service.uploadDocument(actor, req);
+        return InstitutionDocumentDto.from(service.uploadDocument(actor, req));
     }
 
     @PostMapping(value = "/documents/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public InstitutionDocumentEntity uploadDocumentFile(
+    public InstitutionDocumentDto uploadDocumentFile(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @RequestParam("file") MultipartFile file,
             @RequestParam("title") String title,
             @RequestParam("category") String category
     ) {
-        return service.uploadDocumentFile(actor, file, title, category);
+        return InstitutionDocumentDto.from(service.uploadDocumentFile(actor, file, title, category));
     }
 
     @GetMapping("/documents/{id}/download")
@@ -79,30 +82,34 @@ public class PortalController {
     }
 
     @GetMapping("/messages")
-    public List<PortalMessageEntity> listMessages(@AuthenticationPrincipal AuthenticatedActor actor) {
-        return service.listMessages(actor);
+    public Object listMessages(
+            @AuthenticationPrincipal AuthenticatedActor actor,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size
+    ) {
+        return Paging.respond(service.listMessages(actor), page, size, PortalMessageDto::from);
     }
 
     @PostMapping("/messages")
     @ResponseStatus(HttpStatus.CREATED)
-    public PortalMessageEntity sendMessage(
+    public PortalMessageDto sendMessage(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @Valid @RequestBody SendMessageRequest req
     ) {
-        return service.sendMessage(actor, req);
+        return PortalMessageDto.from(service.sendMessage(actor, req));
     }
 
     @PostMapping("/messages/{id}/read")
-    public PortalMessageEntity markMessageRead(
+    public PortalMessageDto markMessageRead(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        return service.markMessageRead(actor, id);
+        return PortalMessageDto.from(service.markMessageRead(actor, id));
     }
 
     @PostMapping("/messages/read-all")
-    public List<PortalMessageEntity> markAllRead(@AuthenticationPrincipal AuthenticatedActor actor) {
-        return service.markAllRead(actor);
+    public List<PortalMessageDto> markAllRead(@AuthenticationPrincipal AuthenticatedActor actor) {
+        return service.markAllRead(actor).stream().map(PortalMessageDto::from).toList();
     }
 
     /**

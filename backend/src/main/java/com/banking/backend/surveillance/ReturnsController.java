@@ -1,5 +1,7 @@
 package com.banking.backend.surveillance;
 
+import com.banking.backend.surveillance.dto.SurveillanceDtos.ReturnSubmissionDto;
+import com.banking.backend.common.api.Paging;
 import com.banking.backend.auth.AuthenticatedActor;
 import jakarta.validation.Valid;
 import org.springframework.core.io.Resource;
@@ -31,26 +33,30 @@ public class ReturnsController {
     }
 
     @GetMapping
-    public List<ReturnSubmissionEntity> list(@AuthenticationPrincipal AuthenticatedActor actor) {
-        return service.list(actor);
+    public Object list(
+            @AuthenticationPrincipal AuthenticatedActor actor,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size
+    ) {
+        return Paging.respond(service.list(actor), page, size, ReturnSubmissionDto::from);
     }
 
     @PostMapping("/{id}/submit")
-    public ReturnSubmissionEntity submit(
+    public ReturnSubmissionDto submit(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id,
             @Valid @RequestBody SubmitReturnRequest req
     ) {
-        return service.submit(actor, id, req);
+        return ReturnSubmissionDto.from(service.submit(actor, id, req));
     }
 
     @PostMapping(value = "/{id}/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ReturnSubmissionEntity uploadReturnFile(
+    public ReturnSubmissionDto uploadReturnFile(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id,
             @RequestParam("file") MultipartFile file
     ) {
-        return service.uploadReturnFile(actor, id, file);
+        return ReturnSubmissionDto.from(service.uploadReturnFile(actor, id, file));
     }
 
     @GetMapping("/{id}/download")
@@ -62,11 +68,11 @@ public class ReturnsController {
     }
 
     @PostMapping("/{id}/review")
-    public ReturnSubmissionEntity review(
+    public ReturnSubmissionDto review(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id,
             @Valid @RequestBody ReviewReturnRequest req
     ) {
-        return service.review(actor, id, req);
+        return ReturnSubmissionDto.from(service.review(actor, id, req));
     }
 }

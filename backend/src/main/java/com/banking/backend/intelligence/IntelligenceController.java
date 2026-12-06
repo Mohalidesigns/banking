@@ -1,5 +1,9 @@
 package com.banking.backend.intelligence;
 
+import com.banking.backend.intelligence.dto.IntelligenceDtos.ExaminationProgrammeDto;
+import com.banking.backend.intelligence.dto.IntelligenceDtos.SupervisoryReportDto;
+import com.banking.backend.common.api.Paging;
+import org.springframework.web.bind.annotation.RequestParam;
 import com.banking.backend.auth.AuthenticatedActor;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -29,13 +33,21 @@ public class IntelligenceController {
     }
 
     @GetMapping("/programmes")
-    public List<ExaminationProgrammeEntity> listProgrammes(@AuthenticationPrincipal AuthenticatedActor actor) {
-        return service.listProgrammes(actor);
+    public Object listProgrammes(
+            @AuthenticationPrincipal AuthenticatedActor actor,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size
+    ) {
+        return Paging.respond(service.listProgrammes(actor), page, size, ExaminationProgrammeDto::from);
     }
 
     @GetMapping("/peer-benchmarking")
-    public List<PeerBenchmarkRow> peerBenchmarking(@AuthenticationPrincipal AuthenticatedActor actor) {
-        return service.peerBenchmarking(actor);
+    public Object peerBenchmarking(
+            @AuthenticationPrincipal AuthenticatedActor actor,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size
+    ) {
+        return Paging.respond(service.peerBenchmarking(actor), page, size, row -> row);
     }
 
     @GetMapping("/systemic-risk")
@@ -44,24 +56,28 @@ public class IntelligenceController {
     }
 
     @GetMapping("/reports")
-    public List<SupervisoryReportEntity> listReports(@AuthenticationPrincipal AuthenticatedActor actor) {
-        return service.listReports(actor);
+    public Object listReports(
+            @AuthenticationPrincipal AuthenticatedActor actor,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size
+    ) {
+        return Paging.respond(service.listReports(actor), page, size, SupervisoryReportDto::from);
     }
 
     @PostMapping("/reports")
     @ResponseStatus(HttpStatus.CREATED)
-    public SupervisoryReportEntity createReport(
+    public SupervisoryReportDto createReport(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @Valid @RequestBody CreateReportRequest req
     ) {
-        return service.createReport(actor, req);
+        return SupervisoryReportDto.from(service.createReport(actor, req));
     }
 
     @PostMapping("/reports/{id}/publish")
-    public SupervisoryReportEntity publishReport(
+    public SupervisoryReportDto publishReport(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        return service.publishReport(actor, id);
+        return SupervisoryReportDto.from(service.publishReport(actor, id));
     }
 }

@@ -1,5 +1,6 @@
 package com.banking.backend.portal;
 
+import com.banking.backend.portal.dto.PortalDtos.InstitutionDocumentDto;
 import java.nio.charset.StandardCharsets;
 import org.springframework.http.ContentDisposition;
 import com.banking.backend.admin.AuditService;
@@ -105,7 +106,7 @@ public class PortalService {
     ) {}
 
     public record PortalDocumentsResponse(
-            List<InstitutionDocumentEntity> documents,
+            List<InstitutionDocumentDto> documents,
             long withheldRestrictedCount
     ) {}
 
@@ -170,16 +171,10 @@ public class PortalService {
         InstitutionEntity inst = institutionRepository.findById(instId)
                 .orElseThrow(() -> new ResourceNotFoundException("Institution not found: " + instId));
 
-        long pendingReturns = returnRepository.findAllByInstitutionIdOrderByDueDateAsc(instId).stream()
-                .filter(r -> !"Submitted".equalsIgnoreCase(r.getStatus()))
-                .count();
-        long openCaps = capRepository.findAllByInstitutionIdOrderByDueDateAsc(instId).stream()
-                .filter(c -> !"Closed".equalsIgnoreCase(c.getStatus()))
-                .count();
-        long issuedDirectives = directiveRepository.findAllByInstitutionIdAndStatusInOrderByReferenceDesc(
-                instId, PORTAL_VISIBLE_STATUSES).size();
-        long activeCorrespondence = correspondenceRepository.findAllByInstitutionIdAndStatusInOrderByReferenceDesc(
-                instId, PORTAL_VISIBLE_STATUSES).size();
+        long pendingReturns = returnRepository.countByInstitutionIdAndStatusNotIgnoreCase(instId, "Submitted");
+        long openCaps = capRepository.countByInstitutionIdAndStatusNotIgnoreCase(instId, "Closed");
+        long issuedDirectives = directiveRepository.countByInstitutionIdAndStatusIn(instId, PORTAL_VISIBLE_STATUSES);
+        long activeCorrespondence = correspondenceRepository.countByInstitutionIdAndStatusIn(instId, PORTAL_VISIBLE_STATUSES);
         long unreadMessages = messageRepository.countByInstitutionIdAndReadFalse(instId);
 
         return new PortalDashboardDto(
@@ -205,17 +200,15 @@ public class PortalService {
         if (targetId == null) {
             throw new BadRequestException("institutionId is required for regulator document queries");
         }
-        List<InstitutionDocumentEntity> all = documentRepository.findAllByInstitutionIdOrderByCreatedAtDesc(targetId);
         if (actor.isInstitutionRole()) {
-            long restricted = all.stream()
-                    .filter(d -> "Restricted".equalsIgnoreCase(d.getHandlingClass()))
-                    .count();
-            List<InstitutionDocumentEntity> visible = all.stream()
-                    .filter(d -> !"Restricted".equalsIgnoreCase(d.getHandlingClass()))
-                    .toList();
-            return new PortalDocumentsResponse(visible, restricted);
+            long restricted = documentRepository.countByInstitutionIdAndHandlingClassIgnoreCase(targetId, "Restricted");
+            List<InstitutionDocumentEntity> visible = documentRepository
+                    .findAllByInstitutionIdAndHandlingClassNotIgnoreCaseOrderByCreatedAtDesc(targetId, "Restricted");
+            return new PortalDocumentsResponse(visible.stream().map(InstitutionDocumentDto::from).toList(), restricted);
         }
-        return new PortalDocumentsResponse(all, 0);
+        return new PortalDocumentsResponse(
+                documentRepository.findAllByInstitutionIdOrderByCreatedAtDesc(targetId).stream()
+                        .map(InstitutionDocumentDto::from).toList(), 0);
     }
 
     @Transactional

@@ -7,4 +7,5 @@ import java.util.UUID;
 
 public interface EarlyWarningAlertRepository extends JpaRepository<EarlyWarningAlertEntity, UUID> {
     List<EarlyWarningAlertEntity> findAllByOrderByReferenceDesc();
+    long countByStatusNotIgnoreCase(String status);
 }

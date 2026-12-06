@@ -31,29 +31,31 @@ public class DashboardService {
     @Transactional(readOnly = true)
     public Map<String, Object> summary(AuthenticatedActor actor) {
         actor.requireRegulator("view-dashboard");
-        List<InstitutionEntity> all = institutionRepository.findAll();
-
-        long highOrCritical = all.stream()
-                .filter(i -> "High".equals(i.getRiskRating()) || "Critical".equals(i.getRiskRating()))
-                .count();
-        long watchlist = all.stream().filter(InstitutionEntity::isOnWatchlist).count();
-        int openFindings = all.stream().mapToInt(InstitutionEntity::getOpenFindingsCount).sum();
+        long total = institutionRepository.count();
+        long highOrCritical = institutionRepository.countByRiskRatingIn(List.of("High", "Critical"));
+        long watchlist = institutionRepository.countByOnWatchlistTrue();
+        long openFindings = institutionRepository.sumOpenFindings();
 
         Map<String, Long> riskDistribution = new LinkedHashMap<>();
         for (String r : List.of("Critical", "High", "Medium", "Low")) {
-            riskDistribution.put(r, all.stream().filter(i -> r.equals(i.getRiskRating())).count());
+            riskDistribution.put(r, 0L);
+        }
+        for (Object[] row : institutionRepository.countByRiskRating()) {
+            if (row[0] != null && riskDistribution.containsKey((String) row[0])) {
+                riskDistribution.put((String) row[0], (Long) row[1]);
+            }
         }
 
         Map<String, Long> byCategory = new LinkedHashMap<>();
-        for (InstitutionEntity i : all) {
-            byCategory.merge(i.getCategory(), 1L, Long::sum);
+        for (Object[] row : institutionRepository.countByCategory()) {
+            byCategory.put((String) row[0], (Long) row[1]);
         }
 
         return Map.of(
-                "totalInstitutions", all.size(),
+                "totalInstitutions", total,
                 "highOrCriticalRisk", highOrCritical,
                 "watchlistCount", watchlist,
-                "openFindings", openFindings,
+                "openFindings", (int) openFindings,
                 "pendingWorkItems", workQueueRepository.countByStatusNot("Completed"),
                 "unreadNotifications", notificationService.countUnread(actor),
                 "riskDistribution", riskDistribution,

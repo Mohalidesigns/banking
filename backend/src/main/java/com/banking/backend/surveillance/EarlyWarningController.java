@@ -1,5 +1,8 @@
 package com.banking.backend.surveillance;
 
+import com.banking.backend.surveillance.dto.SurveillanceDtos.EarlyWarningAlertDto;
+import com.banking.backend.common.api.Paging;
+import org.springframework.web.bind.annotation.RequestParam;
 import com.banking.backend.auth.AuthenticatedActor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,23 +25,27 @@ public class EarlyWarningController {
     }
 
     @GetMapping
-    public List<EarlyWarningAlertEntity> list(@AuthenticationPrincipal AuthenticatedActor actor) {
-        return service.list(actor);
+    public Object list(
+            @AuthenticationPrincipal AuthenticatedActor actor,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size
+    ) {
+        return Paging.respond(service.list(actor), page, size, EarlyWarningAlertDto::from);
     }
 
     @PostMapping("/{id}/acknowledge")
-    public EarlyWarningAlertEntity acknowledge(
+    public EarlyWarningAlertDto acknowledge(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        return service.acknowledge(actor, id);
+        return EarlyWarningAlertDto.from(service.acknowledge(actor, id));
     }
 
     @PostMapping("/{id}/convert-to-exam")
-    public EarlyWarningAlertEntity convertToExam(
+    public EarlyWarningAlertDto convertToExam(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        return service.convertToExam(actor, id);
+        return EarlyWarningAlertDto.from(service.convertToExam(actor, id));
     }
 }

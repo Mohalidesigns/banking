@@ -8,4 +8,5 @@ import java.util.UUID;
 public interface CorrectiveActionRepository extends JpaRepository<CorrectiveActionEntity, UUID> {
     List<CorrectiveActionEntity> findAllByOrderByDueDateAsc();
     List<CorrectiveActionEntity> findAllByInstitutionIdOrderByDueDateAsc(UUID institutionId);
+    long countByInstitutionIdAndStatusNotIgnoreCase(UUID institutionId, String status);
 }

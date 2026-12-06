@@ -167,7 +167,9 @@ class EndToEndPlatformTest {
                         .param("confidentiality", "Confidential")
                         .header("Authorization", "Bearer " + directorToken))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.storagePath").isNotEmpty())
+                // storagePath is server-internal and no longer exposed (M1 DTOs); persistence is proven by the download below
+                .andExpect(jsonPath("$.reference").isNotEmpty())
+                .andExpect(jsonPath("$.storagePath").doesNotExist())
                 .andReturn();
 
         String evidenceId = objectMapper.readTree(evUpload.getResponse().getContentAsString()).get("id").asText();

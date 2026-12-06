@@ -68,10 +68,17 @@ public class RiskAssessmentService {
             String status
     ) {
         actor.requireRegulator("view-risk-assessments");
-        return repository.findAllByOrderByReferenceDesc().stream()
-                .filter(r -> institutionId == null || r.getInstitutionId().equals(institutionId))
-                .filter(r -> status == null || status.isBlank() || r.getStatus().equalsIgnoreCase(status.trim()))
-                .toList();
+        String st = status == null || status.isBlank() ? null : status.trim();
+        if (institutionId != null && st != null) {
+            return repository.findAllByInstitutionIdAndStatusIgnoreCaseOrderByReferenceDesc(institutionId, st);
+        }
+        if (institutionId != null) {
+            return repository.findAllByInstitutionIdOrderByReferenceDesc(institutionId);
+        }
+        if (st != null) {
+            return repository.findAllByStatusIgnoreCaseOrderByReferenceDesc(st);
+        }
+        return repository.findAllByOrderByReferenceDesc();
     }
 
     @Transactional(readOnly = true)

@@ -1,5 +1,8 @@
 package com.banking.backend.examination;
 
+import com.banking.backend.examination.dto.ExaminationDtos.CorrectiveActionDto;
+import com.banking.backend.common.api.Paging;
+import org.springframework.web.bind.annotation.RequestParam;
 import com.banking.backend.auth.AuthenticatedActor;
 import jakarta.validation.Valid;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -25,17 +28,21 @@ public class RemediationController {
     }
 
     @GetMapping
-    public List<CorrectiveActionEntity> list(@AuthenticationPrincipal AuthenticatedActor actor) {
-        return service.list(actor);
+    public Object list(
+            @AuthenticationPrincipal AuthenticatedActor actor,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size
+    ) {
+        return Paging.respond(service.list(actor), page, size, CorrectiveActionDto::from);
     }
 
     @PostMapping("/{id}/evidence")
-    public CorrectiveActionEntity submitEvidence(
+    public CorrectiveActionDto submitEvidence(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id,
             @Valid @RequestBody EvidenceUpdateRequest req
     ) {
-        return service.submitEvidence(actor, id, req);
+        return CorrectiveActionDto.from(service.submitEvidence(actor, id, req));
     }
 
     /**
@@ -43,10 +50,10 @@ public class RemediationController {
      * Institution roles can NEVER close their own remediation actions.
      */
     @PostMapping("/{id}/close")
-    public CorrectiveActionEntity closeCap(
+    public CorrectiveActionDto closeCap(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        return service.closeCap(actor, id);
+        return CorrectiveActionDto.from(service.closeCap(actor, id));
     }
 }

@@ -8,4 +8,5 @@ import java.util.UUID;
 public interface ReturnSubmissionRepository extends JpaRepository<ReturnSubmissionEntity, UUID> {
     List<ReturnSubmissionEntity> findAllByOrderByDueDateAsc();
     List<ReturnSubmissionEntity> findAllByInstitutionIdOrderByDueDateAsc(UUID institutionId);
+    long countByInstitutionIdAndStatusNotIgnoreCase(UUID institutionId, String status);
 }

@@ -81,7 +81,7 @@ public class IntelligenceService {
     @Transactional(readOnly = true)
     public List<PeerBenchmarkRow> peerBenchmarking(AuthenticatedActor actor) {
         actor.requireRegulator("view-peer-benchmarking");
-        return institutionRepository.findAll().stream()
+        return institutionRepository.findAllByOrderByCodeAsc().stream()
                 .map(i -> new PeerBenchmarkRow(
                         i.getId(),
                         i.getCode(),
@@ -97,22 +97,16 @@ public class IntelligenceService {
     @Transactional(readOnly = true)
     public SystemicRiskSummary systemicRisk(AuthenticatedActor actor) {
         actor.requireRegulator("view-systemic-risk");
-        List<InstitutionEntity> institutions = institutionRepository.findAll();
-        long criticalOrHigh = institutions.stream()
-                .filter(i -> "Critical".equalsIgnoreCase(i.getRiskRating())
-                        || "High".equalsIgnoreCase(i.getRiskRating()))
-                .count();
+        long criticalOrHigh = institutionRepository.countByRiskRatingIn(List.of("Critical", "High"));
         long activeWatchlist = watchlistRepository.countByActiveTrue();
-        long openAlerts = alertRepository.findAllByOrderByReferenceDesc().stream()
-                .filter(a -> !"Acknowledged".equalsIgnoreCase(a.getStatus()))
-                .count();
-        Map<String, Long> dist = Map.of(
-                "Critical", institutions.stream().filter(i -> "Critical".equalsIgnoreCase(i.getRiskRating())).count(),
-                "High", institutions.stream().filter(i -> "High".equalsIgnoreCase(i.getRiskRating())).count(),
-                "Medium", institutions.stream().filter(i -> "Medium".equalsIgnoreCase(i.getRiskRating())).count(),
-                "Low", institutions.stream().filter(i -> "Low".equalsIgnoreCase(i.getRiskRating())).count()
-        );
-        return new SystemicRiskSummary(institutions.size(), criticalOrHigh, activeWatchlist, openAlerts, dist);
+        long openAlerts = alertRepository.countByStatusNotIgnoreCase("Acknowledged");
+        Map<String, Long> dist = new java.util.HashMap<>(Map.of("Critical", 0L, "High", 0L, "Medium", 0L, "Low", 0L));
+        for (Object[] row : institutionRepository.countByRiskRating()) {
+            if (row[0] != null && dist.containsKey((String) row[0])) {
+                dist.put((String) row[0], (Long) row[1]);
+            }
+        }
+        return new SystemicRiskSummary(institutionRepository.count(), criticalOrHigh, activeWatchlist, openAlerts, dist);
     }
 
     @Transactional(readOnly = true)

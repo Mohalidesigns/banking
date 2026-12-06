@@ -1,5 +1,8 @@
 package com.banking.backend.examination;
 
+import com.banking.backend.examination.dto.ExaminationDtos.SupervisoryFindingDto;
+import com.banking.backend.common.api.Paging;
+import org.springframework.web.bind.annotation.RequestParam;
 import com.banking.backend.auth.AuthenticatedActor;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -27,32 +30,36 @@ public class FindingController {
     }
 
     @GetMapping
-    public List<SupervisoryFindingEntity> list(@AuthenticationPrincipal AuthenticatedActor actor) {
-        return service.list(actor);
+    public Object list(
+            @AuthenticationPrincipal AuthenticatedActor actor,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size
+    ) {
+        return Paging.respond(service.list(actor), page, size, SupervisoryFindingDto::from);
     }
 
     @GetMapping("/{id}")
-    public SupervisoryFindingEntity getById(
+    public SupervisoryFindingDto getById(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        return service.getById(actor, id);
+        return SupervisoryFindingDto.from(service.getById(actor, id));
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public SupervisoryFindingEntity raiseFinding(
+    public SupervisoryFindingDto raiseFinding(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @Valid @RequestBody RaiseFindingRequest req
     ) {
-        return service.raiseFinding(actor, req);
+        return SupervisoryFindingDto.from(service.raiseFinding(actor, req));
     }
 
     @PostMapping("/{id}/approve")
-    public SupervisoryFindingEntity approveFinding(
+    public SupervisoryFindingDto approveFinding(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        return service.approveFinding(actor, id);
+        return SupervisoryFindingDto.from(service.approveFinding(actor, id));
     }
 }

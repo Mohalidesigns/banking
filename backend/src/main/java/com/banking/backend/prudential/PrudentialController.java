@@ -1,5 +1,9 @@
 package com.banking.backend.prudential;
 
+import com.banking.backend.prudential.dto.PrudentialDtos.PrudentialIndicatorDto;
+import com.banking.backend.prudential.dto.PrudentialDtos.StressTestRunDto;
+import com.banking.backend.common.api.Paging;
+import org.springframework.web.bind.annotation.RequestParam;
 import com.banking.backend.auth.AuthenticatedActor;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -29,39 +33,47 @@ public class PrudentialController {
     }
 
     @GetMapping("/indicators")
-    public List<PrudentialIndicatorEntity> listIndicators(@AuthenticationPrincipal AuthenticatedActor actor) {
-        return service.listIndicators(actor);
+    public Object listIndicators(
+            @AuthenticationPrincipal AuthenticatedActor actor,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size
+    ) {
+        return Paging.respond(service.listIndicators(actor), page, size, PrudentialIndicatorDto::from);
     }
 
     @PostMapping("/indicators/{id}/thresholds")
-    public PrudentialIndicatorEntity updateThresholds(
+    public PrudentialIndicatorDto updateThresholds(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id,
             @Valid @RequestBody UpdateThresholdsRequest req
     ) {
-        return service.updateThresholds(actor, id, req);
+        return PrudentialIndicatorDto.from(service.updateThresholds(actor, id, req));
     }
 
     @GetMapping("/stress-tests")
-    public List<StressTestRunEntity> listStressTests(@AuthenticationPrincipal AuthenticatedActor actor) {
-        return service.listStressTests(actor);
+    public Object listStressTests(
+            @AuthenticationPrincipal AuthenticatedActor actor,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size
+    ) {
+        return Paging.respond(service.listStressTests(actor), page, size, StressTestRunDto::from);
     }
 
     @PostMapping("/stress-tests")
     @ResponseStatus(HttpStatus.CREATED)
-    public StressTestRunEntity createStressTest(
+    public StressTestRunDto createStressTest(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @Valid @RequestBody CreateStressTestRequest req
     ) {
-        return service.createStressTest(actor, req);
+        return StressTestRunDto.from(service.createStressTest(actor, req));
     }
 
     @PostMapping("/stress-tests/{id}/review")
-    public StressTestRunEntity reviewStressTest(
+    public StressTestRunDto reviewStressTest(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id,
             @Valid @RequestBody ReviewStressTestRequest req
     ) {
-        return service.reviewStressTest(actor, id, req);
+        return StressTestRunDto.from(service.reviewStressTest(actor, id, req));
     }
 }

@@ -1,5 +1,11 @@
 package com.banking.backend.enforcement;
 
+import com.banking.backend.enforcement.dto.EnforcementDtos.DirectiveDto;
+import com.banking.backend.enforcement.dto.EnforcementDtos.EnforcementCaseDto;
+import com.banking.backend.enforcement.dto.EnforcementDtos.SanctionPenaltyDto;
+import com.banking.backend.enforcement.dto.EnforcementDtos.WatchlistEntryDto;
+import com.banking.backend.common.api.Paging;
+import org.springframework.web.bind.annotation.RequestParam;
 import com.banking.backend.auth.AuthenticatedActor;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -35,147 +41,163 @@ public class EnforcementController {
     // --- Cases ---
 
     @GetMapping("/cases")
-    public List<EnforcementCaseEntity> listCases(@AuthenticationPrincipal AuthenticatedActor actor) {
-        return service.listCases(actor);
+    public Object listCases(
+            @AuthenticationPrincipal AuthenticatedActor actor,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size
+    ) {
+        return Paging.respond(service.listCases(actor), page, size, EnforcementCaseDto::from);
     }
 
     @PostMapping("/cases")
     @ResponseStatus(HttpStatus.CREATED)
-    public EnforcementCaseEntity createCase(
+    public EnforcementCaseDto createCase(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @Valid @RequestBody CreateCaseRequest req
     ) {
-        return service.createCase(actor, req);
+        return EnforcementCaseDto.from(service.createCase(actor, req));
     }
 
     @PostMapping("/cases/{id}/status")
-    public EnforcementCaseEntity updateCaseStatus(
+    public EnforcementCaseDto updateCaseStatus(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id,
             @Valid @RequestBody UpdateStatusRequest req
     ) {
-        return service.updateCaseStatus(actor, id, req);
+        return EnforcementCaseDto.from(service.updateCaseStatus(actor, id, req));
     }
 
     // --- Directives ---
 
     @GetMapping("/directives")
-    public List<DirectiveEntity> listDirectives(@AuthenticationPrincipal AuthenticatedActor actor) {
-        return service.listDirectives(actor);
+    public Object listDirectives(
+            @AuthenticationPrincipal AuthenticatedActor actor,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size
+    ) {
+        return Paging.respond(service.listDirectives(actor), page, size, DirectiveDto::from);
     }
 
     @GetMapping("/directives/{id}")
-    public DirectiveEntity getDirective(
+    public DirectiveDto getDirective(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        return service.getDirective(actor, id);
+        return DirectiveDto.from(service.getDirective(actor, id));
     }
 
     @PostMapping("/directives")
     @ResponseStatus(HttpStatus.CREATED)
-    public DirectiveEntity createDirective(
+    public DirectiveDto createDirective(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @Valid @RequestBody CreateDirectiveRequest req
     ) {
-        return service.createDirective(actor, req);
+        return DirectiveDto.from(service.createDirective(actor, req));
     }
 
     @PostMapping("/directives/{id}/submit")
-    public DirectiveEntity submitDirective(
+    public DirectiveDto submitDirective(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        return service.submitDirective(actor, id);
+        return DirectiveDto.from(service.submitDirective(actor, id));
     }
 
     @PostMapping("/directives/{id}/approve-issue")
-    public DirectiveEntity approveAndIssueDirective(
+    public DirectiveDto approveAndIssueDirective(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        return service.approveAndIssueDirective(actor, id);
+        return DirectiveDto.from(service.approveAndIssueDirective(actor, id));
     }
 
     @PostMapping("/directives/{id}/acknowledge")
-    public DirectiveEntity acknowledgeDirective(
+    public DirectiveDto acknowledgeDirective(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        return service.acknowledgeDirective(actor, id);
+        return DirectiveDto.from(service.acknowledgeDirective(actor, id));
     }
 
     @PostMapping("/directives/{id}/respond")
-    public DirectiveEntity respondToDirective(
+    public DirectiveDto respondToDirective(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id,
             @Valid @RequestBody DirectiveResponseRequest req
     ) {
-        return service.respondToDirective(actor, id, req);
+        return DirectiveDto.from(service.respondToDirective(actor, id, req));
     }
 
     // --- Sanctions ---
 
     @GetMapping("/sanctions")
-    public List<SanctionPenaltyEntity> listSanctions(@AuthenticationPrincipal AuthenticatedActor actor) {
-        return service.listSanctions(actor);
+    public Object listSanctions(
+            @AuthenticationPrincipal AuthenticatedActor actor,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size
+    ) {
+        return Paging.respond(service.listSanctions(actor), page, size, SanctionPenaltyDto::from);
     }
 
     @PostMapping("/sanctions")
     @ResponseStatus(HttpStatus.CREATED)
-    public SanctionPenaltyEntity createSanction(
+    public SanctionPenaltyDto createSanction(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @Valid @RequestBody CreateSanctionRequest req
     ) {
-        return service.createSanction(actor, req);
+        return SanctionPenaltyDto.from(service.createSanction(actor, req));
     }
 
     @PostMapping("/sanctions/{id}/impose")
-    public SanctionPenaltyEntity imposeSanction(
+    public SanctionPenaltyDto imposeSanction(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        return service.imposeSanction(actor, id);
+        return SanctionPenaltyDto.from(service.imposeSanction(actor, id));
     }
 
     @PostMapping("/sanctions/{id}/appeal")
-    public SanctionPenaltyEntity appealSanction(
+    public SanctionPenaltyDto appealSanction(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id,
             @Valid @RequestBody AppealSanctionRequest req
     ) {
-        return service.appealSanction(actor, id, req);
+        return SanctionPenaltyDto.from(service.appealSanction(actor, id, req));
     }
 
     @PostMapping("/sanctions/{id}/lift")
-    public SanctionPenaltyEntity liftSanction(
+    public SanctionPenaltyDto liftSanction(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        return service.liftSanction(actor, id);
+        return SanctionPenaltyDto.from(service.liftSanction(actor, id));
     }
 
     // --- Watchlist ---
 
     @GetMapping("/watchlist")
-    public List<WatchlistEntryEntity> listWatchlist(@AuthenticationPrincipal AuthenticatedActor actor) {
-        return service.listWatchlist(actor);
+    public Object listWatchlist(
+            @AuthenticationPrincipal AuthenticatedActor actor,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size
+    ) {
+        return Paging.respond(service.listWatchlist(actor), page, size, WatchlistEntryDto::from);
     }
 
     @PostMapping("/watchlist")
     @ResponseStatus(HttpStatus.CREATED)
-    public WatchlistEntryEntity addToWatchlist(
+    public WatchlistEntryDto addToWatchlist(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @Valid @RequestBody AddWatchlistRequest req
     ) {
-        return service.addToWatchlist(actor, req);
+        return WatchlistEntryDto.from(service.addToWatchlist(actor, req));
     }
 
     @PostMapping("/watchlist/{id}/remove")
-    public WatchlistEntryEntity removeFromWatchlist(
+    public WatchlistEntryDto removeFromWatchlist(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        return service.removeFromWatchlist(actor, id);
+        return WatchlistEntryDto.from(service.removeFromWatchlist(actor, id));
     }
 }

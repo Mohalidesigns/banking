@@ -1,5 +1,8 @@
 package com.banking.backend.examination;
 
+import com.banking.backend.examination.dto.ExaminationDtos.ExaminationDto;
+import com.banking.backend.common.api.Paging;
+import org.springframework.web.bind.annotation.RequestParam;
 import com.banking.backend.auth.AuthenticatedActor;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -28,33 +31,37 @@ public class ExaminationController {
     }
 
     @GetMapping
-    public List<ExaminationEntity> list(@AuthenticationPrincipal AuthenticatedActor actor) {
-        return service.list(actor);
+    public Object list(
+            @AuthenticationPrincipal AuthenticatedActor actor,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size
+    ) {
+        return Paging.respond(service.list(actor), page, size, ExaminationDto::from);
     }
 
     @GetMapping("/{id}")
-    public ExaminationEntity getById(
+    public ExaminationDto getById(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        return service.getById(actor, id);
+        return ExaminationDto.from(service.getById(actor, id));
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ExaminationEntity create(
+    public ExaminationDto create(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @Valid @RequestBody CreateExamRequest req
     ) {
-        return service.create(actor, req);
+        return ExaminationDto.from(service.create(actor, req));
     }
 
     @PostMapping("/{id}/stage")
-    public ExaminationEntity updateStage(
+    public ExaminationDto updateStage(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id,
             @Valid @RequestBody StageUpdateRequest req
     ) {
-        return service.updateStage(actor, id, req);
+        return ExaminationDto.from(service.updateStage(actor, id, req));
     }
 }

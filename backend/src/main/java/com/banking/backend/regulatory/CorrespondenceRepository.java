@@ -9,4 +9,5 @@ import java.util.UUID;
 public interface CorrespondenceRepository extends JpaRepository<CorrespondenceEntity, UUID> {
     List<CorrespondenceEntity> findAllByOrderByReferenceDesc();
     List<CorrespondenceEntity> findAllByInstitutionIdAndStatusInOrderByReferenceDesc(UUID institutionId, Collection<String> statuses);
+    long countByInstitutionIdAndStatusIn(UUID institutionId, Collection<String> statuses);
 }

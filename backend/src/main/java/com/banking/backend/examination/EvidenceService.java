@@ -128,10 +128,7 @@ public class EvidenceService {
     @Transactional(readOnly = true)
     public List<EvidenceItemEntity> list(AuthenticatedActor actor) {
         if (actor.isInstitutionRole()) {
-            return repository.findAllByOrderByUploadedAtDesc().stream()
-                    .filter(e -> e.getInstitutionId().equals(actor.portalInstitutionId()))
-                    .filter(e -> !"Restricted".equalsIgnoreCase(e.getConfidentiality()))
-                    .toList();
+            return repository.findPortalVisible(actor.portalInstitutionId());
         }
         return repository.findAllByOrderByUploadedAtDesc();
     }

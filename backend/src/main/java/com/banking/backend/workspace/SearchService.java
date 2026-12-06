@@ -1,5 +1,6 @@
 package com.banking.backend.workspace;
 
+import org.springframework.data.domain.PageRequest;
 import com.banking.backend.auth.AuthenticatedActor;
 import com.banking.backend.institution.InstitutionRepository;
 
@@ -28,12 +29,9 @@ public class SearchService {
         actor.requireRegulator("search");
         String term = q.trim().toLowerCase();
         if (term.length() < 2) return List.of();
+        String pattern = "%" + term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
 
-        List<SearchHit> instHits = institutionRepository.findAll().stream()
-                .filter(i -> i.getTradingName().toLowerCase().contains(term)
-                        || i.getLegalName().toLowerCase().contains(term)
-                        || i.getCode().toLowerCase().contains(term))
-                .limit(10)
+        List<SearchHit> instHits = institutionRepository.searchByText(pattern, PageRequest.of(0, 10)).stream()
                 .map(i -> new SearchHit(
                         "Institutions",
                         i.getId().toString(),
@@ -43,10 +41,7 @@ public class SearchService {
                 ))
                 .toList();
 
-        List<SearchHit> workHits = workQueueRepository.findAll().stream()
-                .filter(w -> w.getTitle().toLowerCase().contains(term)
-                        || (w.getReferenceCode() != null && w.getReferenceCode().toLowerCase().contains(term)))
-                .limit(5)
+        List<SearchHit> workHits = workQueueRepository.searchByText(pattern, PageRequest.of(0, 5)).stream()
                 .map(w -> new SearchHit(
                         "Work Queue",
                         w.getId().toString(),

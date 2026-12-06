@@ -1,5 +1,7 @@
 package com.banking.backend.examination;
 
+import com.banking.backend.examination.dto.ExaminationDtos.EvidenceItemDto;
+import com.banking.backend.common.api.Paging;
 import com.banking.backend.auth.AuthenticatedActor;
 import jakarta.validation.Valid;
 import org.springframework.core.io.Resource;
@@ -32,22 +34,26 @@ public class EvidenceController {
     }
 
     @GetMapping
-    public List<EvidenceItemEntity> list(@AuthenticationPrincipal AuthenticatedActor actor) {
-        return service.list(actor);
+    public Object list(
+            @AuthenticationPrincipal AuthenticatedActor actor,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size
+    ) {
+        return Paging.respond(service.list(actor), page, size, EvidenceItemDto::from);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public EvidenceItemEntity upload(
+    public EvidenceItemDto upload(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @Valid @RequestBody UploadEvidenceRequest req
     ) {
-        return service.upload(actor, req);
+        return EvidenceItemDto.from(service.upload(actor, req));
     }
 
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public EvidenceItemEntity uploadFile(
+    public EvidenceItemDto uploadFile(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @RequestParam("file") MultipartFile file,
             @RequestParam(value = "institutionId", required = false) UUID institutionId,
@@ -58,7 +64,7 @@ public class EvidenceController {
             @RequestParam("category") String category,
             @RequestParam(value = "confidentiality", required = false) String confidentiality
     ) {
-        return service.uploadFile(actor, file, institutionId, examinationId, findingId, capId, title, category, confidentiality);
+        return EvidenceItemDto.from(service.uploadFile(actor, file, institutionId, examinationId, findingId, capId, title, category, confidentiality));
     }
 
     @GetMapping("/{id}/download")
