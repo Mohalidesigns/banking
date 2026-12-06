@@ -420,6 +420,7 @@ public class PortalService {
         user.setJobTitle(req.jobTitle().trim());
         String rawPassword = TemporaryPasswords.generate();
         user.setPasswordHash(passwordEncoder.encode(rawPassword));
+        user.setMustChangePassword(true);
         user.setPortalInstitutionId(inst.getId());
         user.setPortalInstitutionCode(inst.getCode());
         user.setPortalInstitutionName(inst.getTradingName());

@@ -50,6 +50,24 @@ public class AppUserEntity extends AuditableEntity {
     @Column(name = "mfa_verified", nullable = false)
     private boolean mfaVerified = false;
 
+    @Column(name = "token_version", nullable = false)
+    private int tokenVersion;
+
+    @Column(name = "last_totp_step")
+    private Long lastTotpStep;
+
+    @Column(name = "mfa_pending_secret", length = 64)
+    private String mfaPendingSecret;
+
+    @Column(name = "must_change_password", nullable = false)
+    private boolean mustChangePassword;
+
+    @Column(name = "failed_login_attempts", nullable = false)
+    private int failedLoginAttempts;
+
+    @Column(name = "locked_until")
+    private java.time.Instant lockedUntil;
+
     @Column(name = "portal_institution_id")
     private UUID portalInstitutionId;
 
@@ -96,4 +114,18 @@ public class AppUserEntity extends AuditableEntity {
     public String getPortalInstitutionName() { return portalInstitutionName; }
     public void setPortalInstitutionName(String portalInstitutionName) { this.portalInstitutionName = portalInstitutionName; }
     public Set<JurisdictionEntity> getJurisdictions() { return jurisdictions; }
+
+    public int getTokenVersion() { return tokenVersion; }
+    /** Invalidates every access token issued so far (suspension, role/password change, logout-all). */
+    public void bumpTokenVersion() { this.tokenVersion++; }
+    public Long getLastTotpStep() { return lastTotpStep; }
+    public void setLastTotpStep(Long lastTotpStep) { this.lastTotpStep = lastTotpStep; }
+    public String getMfaPendingSecret() { return mfaPendingSecret; }
+    public void setMfaPendingSecret(String mfaPendingSecret) { this.mfaPendingSecret = mfaPendingSecret; }
+    public boolean isMustChangePassword() { return mustChangePassword; }
+    public void setMustChangePassword(boolean mustChangePassword) { this.mustChangePassword = mustChangePassword; }
+    public int getFailedLoginAttempts() { return failedLoginAttempts; }
+    public void setFailedLoginAttempts(int failedLoginAttempts) { this.failedLoginAttempts = failedLoginAttempts; }
+    public java.time.Instant getLockedUntil() { return lockedUntil; }
+    public void setLockedUntil(java.time.Instant lockedUntil) { this.lockedUntil = lockedUntil; }
 }

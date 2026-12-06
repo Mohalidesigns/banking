@@ -1,5 +1,6 @@
 package com.banking.backend.auth;
 
+import java.util.OptionalLong;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.Mac;
@@ -42,23 +43,35 @@ public class TotpService {
     }
 
     public boolean verifyCode(String base32Secret, String code) {
+        return matchStep(base32Secret, code).isPresent();
+    }
+
+    /**
+     * Returns the time step the code matches (within the allowed skew), so callers can reject a
+     * code whose step is not newer than the last accepted one (replay protection).
+     */
+    public OptionalLong matchStep(String base32Secret, String code) {
         if (base32Secret == null || base32Secret.isBlank() || code == null) {
-            return false;
+            return OptionalLong.empty();
         }
         String normalized = code.trim().replaceAll("\\s+", "");
         if (!normalized.matches("\\d{" + DIGITS + "}")) {
-            return false;
+            return OptionalLong.empty();
         }
-        long currentStep = Instant.now().getEpochSecond() / TIME_STEP_SECONDS;
+        long currentStep = currentStep();
         for (int offset = -ALLOWED_SKEW_STEPS; offset <= ALLOWED_SKEW_STEPS; offset++) {
             String expected = generateCode(base32Secret, currentStep + offset);
             if (MessageDigest.isEqual(
                     expected.getBytes(StandardCharsets.UTF_8),
                     normalized.getBytes(StandardCharsets.UTF_8))) {
-                return true;
+                return OptionalLong.of(currentStep + offset);
             }
         }
-        return false;
+        return OptionalLong.empty();
+    }
+
+    public long currentStep() {
+        return Instant.now().getEpochSecond() / TIME_STEP_SECONDS;
     }
 
     public String generateCurrentCode(String base32Secret) {

@@ -1,5 +1,6 @@
 package com.banking.backend.admin;
 
+import com.banking.backend.auth.RefreshTokenRepository;
 import com.banking.backend.common.reference.ReferenceGenerator;
 import com.banking.backend.admin.dto.AdminDtos.AdminUserDto;
 import com.banking.backend.admin.dto.AdminDtos.AuditEventDto;
@@ -33,6 +34,7 @@ import java.util.UUID;
 public class AdminService {
 
     private final ReferenceGenerator references;
+    private final RefreshTokenRepository refreshTokenRepository;
     static final int MIN_INITIAL_PASSWORD_LENGTH = 12;
 
     private final AppUserRepository userRepository;
@@ -53,8 +55,10 @@ public class AdminService {
             PasswordEncoder passwordEncoder,
             EmailNotificationService emailNotificationService,
             TotpService totpService,
-            ReferenceGenerator references
+            ReferenceGenerator references,
+            RefreshTokenRepository refreshTokenRepository
     ) {
+        this.refreshTokenRepository = refreshTokenRepository;
         this.references = references;
         this.userRepository = userRepository;
         this.jurisdictionRepository = jurisdictionRepository;
@@ -113,6 +117,7 @@ public class AdminService {
             rawPassword = req.initialPassword();
         } else {
             rawPassword = TemporaryPasswords.generate();
+            entity.setMustChangePassword(true);
         }
         entity.setPasswordHash(passwordEncoder.encode(rawPassword));
         entity.setActive(true);
@@ -164,6 +169,11 @@ public class AdminService {
         }
 
         user.setActive(active);
+        if (!active) {
+            // Existing access tokens stop working on the next request; refresh tokens are revoked.
+            user.bumpTokenVersion();
+            refreshTokenRepository.revokeAllForUser(user.getId(), java.time.Instant.now());
+        }
         AppUserEntity saved = userRepository.save(user);
         auditService.record(actor, active ? "USER_REACTIVATED" : "USER_SUSPENDED",
                 "User", saved.getId().toString(),

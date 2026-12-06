@@ -127,7 +127,10 @@ class EndToEndPlatformTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.mfaVerified").value(true));
 
-        // Subsequent login without TOTP code is rejected; login with valid TOTP code succeeds
+        // Subsequent login without TOTP code is rejected; login with valid TOTP code succeeds.
+        // The enrolment code's time step is now spent (replay protection), so sign in with the next step's code
+        // (still inside the +/-1 step skew window).
+        String nextTotp = totpService.generateCode(secret, totpService.currentStep() + 1);
         mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"e2e.examiner@meridia-central.gov\",\"password\":\"" + generatedPass + "\",\"rememberDevice\":false}"))
@@ -135,7 +138,7 @@ class EndToEndPlatformTest {
 
         mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"e2e.examiner@meridia-central.gov\",\"password\":\"" + generatedPass + "\",\"rememberDevice\":false,\"totpCode\":\"" + validTotp + "\"}"))
+                        .content("{\"email\":\"e2e.examiner@meridia-central.gov\",\"password\":\"" + generatedPass + "\",\"rememberDevice\":false,\"totpCode\":\"" + nextTotp + "\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.user.mfaVerified").value(true));
 

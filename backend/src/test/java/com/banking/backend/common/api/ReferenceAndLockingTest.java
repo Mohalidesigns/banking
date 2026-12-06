@@ -25,6 +25,9 @@ class ReferenceAndLockingTest {
     @Autowired
     private ExaminationRepository examinations;
 
+    @Autowired
+    private GlobalExceptionHandler exceptionHandler;
+
     @Test
     void referencesComeFromSequencesAndUseTheCurrentYear() {
         String a = references.next(Ref.EXAMINATION);
@@ -48,7 +51,7 @@ class ReferenceAndLockingTest {
         assertThatThrownBy(() -> examinations.saveAndFlush(stale))
                 .isInstanceOf(ObjectOptimisticLockingFailureException.class);
 
-        var response = new GlobalExceptionHandler().handleOptimisticLock(
+        var response = exceptionHandler.handleOptimisticLock(
                 new ObjectOptimisticLockingFailureException(ExaminationEntity.class, first.getId()),
                 new MockHttpServletRequest("POST", "/api/v1/examinations/x/stage"));
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);

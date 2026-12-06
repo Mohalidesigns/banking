@@ -1,5 +1,11 @@
 package com.banking.backend.common.api;
 
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.Authentication;
+import com.banking.backend.common.exception.UnauthenticatedException;
+import com.banking.backend.common.exception.TooManyRequestsException;
+import com.banking.backend.auth.AuthenticatedActor;
+import com.banking.backend.admin.AuditService;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
@@ -37,8 +43,25 @@ public class GlobalExceptionHandler {
                 .body(ApiError.of(404, "Not Found", "NOT_FOUND", ex.getMessage(), request.getRequestURI()));
     }
 
+    private final AuditService auditService;
+
+    public GlobalExceptionHandler(AuditService auditService) {
+        this.auditService = auditService;
+    }
+
+    @ExceptionHandler(TooManyRequestsException.class)
+    public ResponseEntity<ApiError> handleTooMany(TooManyRequestsException ex, HttpServletRequest request) {
+        return error(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_REQUESTS", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(UnauthenticatedException.class)
+    public ResponseEntity<ApiError> handleUnauthenticated(UnauthenticatedException ex, HttpServletRequest request) {
+        return error(HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED", ex.getMessage(), request);
+    }
+
     @ExceptionHandler(ForbiddenActionException.class)
     public ResponseEntity<ApiError> handleForbidden(ForbiddenActionException ex, HttpServletRequest request) {
+        auditDenial(ex, request);
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(ApiError.of(403, "Forbidden", "FORBIDDEN_ACTION", ex.getMessage(), request.getRequestURI()));
     }
@@ -125,5 +148,18 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleUnexpected(Exception ex, HttpServletRequest request) {
         log.error("Unhandled error on {}", request.getRequestURI(), ex);
         return error(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "An unexpected error occurred", request);
+    }
+
+    /** Every 403 from the role policy / scoping checks leaves a DENIED audit row (own transaction). */
+    private void auditDenial(ForbiddenActionException ex, HttpServletRequest request) {
+        try {
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            if (auth != null && auth.getPrincipal() instanceof AuthenticatedActor actor) {
+                auditService.recordDenied(actor, "PERMISSION_DENIED", "Endpoint",
+                        request.getMethod() + " " + request.getRequestURI(), ex.getAction() + ": " + ex.getMessage());
+            }
+        } catch (RuntimeException auditFailure) {
+            log.warn("Could not audit permission denial: {}", auditFailure.getMessage());
+        }
     }
 }

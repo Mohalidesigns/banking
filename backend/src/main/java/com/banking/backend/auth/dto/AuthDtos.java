@@ -76,8 +76,22 @@ public final class AuthDtos {
     public record SessionResponse(
             String accessToken,
             UserDto user,
-            List<JurisdictionDto> jurisdictions
+            List<JurisdictionDto> jurisdictions,
+            String refreshToken,
+            long expiresIn,
+            boolean mfaEnrollmentRequired,
+            boolean passwordChangeRequired
     ) {}
+
+    public record RefreshRequest(@NotBlank String refreshToken) {}
+
+    public record LogoutRequest(String refreshToken, boolean allSessions) {}
+
+    public record MfaSetupRequest(String code) {}
+
+    public record ChangePasswordRequest(@NotBlank String currentPassword, @NotBlank String newPassword) {}
+
+    public record PasswordResetConfirmRequest(@NotBlank String token, @NotBlank String newPassword) {}
 
     public record PasswordResetResponse(
             boolean accepted,

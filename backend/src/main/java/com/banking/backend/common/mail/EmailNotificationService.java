@@ -70,6 +70,32 @@ public class EmailNotificationService {
         }
     }
 
+    /** Sends the single-use reset link. Never logs the link itself. */
+    public boolean sendPasswordResetEmail(AppUserEntity user, String rawToken) {
+        String link = frontendUrl + (user.getPortalInstitutionId() != null ? "/portal" : "")
+                + "/reset-password?token=" + rawToken;
+        String text = "Hello " + user.getFullName() + ",\n\nA password reset was requested for your Atheris Reg account.\n"
+                + "Use this link within 30 minutes to choose a new password:\n\n" + link + "\n\n"
+                + "If you did not request this, ignore this email; your password is unchanged.\n";
+        if (!mailEnabled || mailSender == null) {
+            log.info("[MAIL DISABLED] Would send password reset email to {}", user.getEmail());
+            return false;
+        }
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, false, StandardCharsets.UTF_8.name());
+            helper.setFrom(fromAddress, fromName);
+            helper.setTo(user.getEmail());
+            helper.setSubject("Atheris Reg — password reset");
+            helper.setText(text, false);
+            mailSender.send(message);
+            return true;
+        } catch (MessagingException | UnsupportedEncodingException | RuntimeException ex) {
+            log.warn("Failed to send password reset email to {}: {}", user.getEmail(), ex.getMessage());
+            return false;
+        }
+    }
+
     public String buildWelcomeEmailText(AppUserEntity user, String temporaryPassword) {
         boolean isPortal = user.getPortalInstitutionId() != null;
         String roleLabel = resolveRoleLabel(user.getRoleKey());

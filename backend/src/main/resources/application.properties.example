@@ -26,3 +26,8 @@ spring.mail.password=
 app.mail.from-address=noreply@atheris-reg.local
 app.mail.from-name=Atheris Reg
 app.frontend-url=http://localhost:5173
+
+# Auth hardening (defaults shown)
+# APP_JWT_EXPIRATION_MS=900000                # access token lifetime (15 min)
+# APP_JWT_REFRESH_EXPIRATION_DAYS=14          # rotating refresh token lifetime
+# APP_MFA_ENFORCEMENT_ENABLED=true            # regulators must enrol MFA when mfa.requiredForRegulators=true (off in dev)
