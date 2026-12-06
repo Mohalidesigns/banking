@@ -88,33 +88,40 @@ The original prototype build contract is in `.qwen/agents/uiux-engineer.md`, and
 ## 4. Track 1 — Backend platform foundations (`backend-domain-engineer`, `backend-security-engineer`, `database-engineer`)
 
 ### Authorization model
-- [ ] Enable `@EnableMethodSecurity`. Create one `PermissionPolicy` mapping each action to its allowed `RoleKey`s (extend the `AdminPermissionPolicy` pattern), and replace the bare `requireRegulator()` checks on writes.
-- [ ] Add maker-checker to approvals (risk assessments, plans, findings, directives, sanctions, stress tests, reports): the approver must not be the creator.
+- [x] Enable `@EnableMethodSecurity`. Create one `PermissionPolicy` mapping each action to its allowed `RoleKey`s (extend the `AdminPermissionPolicy` pattern), and replace the bare `requireRegulator()` checks on writes.
+  - _Done as `common/security/SupervisoryAction` (action → roles, mirrors `config/roles.ts`) applied to every supervisory write; `@EnableMethodSecurity`/`@PreAuthorize` annotations not adopted (explicit calls kept)._
+- [x] Add maker-checker to approvals (risk assessments, plans, findings, directives, sanctions, stress tests, reports): the approver must not be the creator.
+  - _`created_by` on all auditable tables (V18) + `Workflow.requireDifferentActor`; covers findings, risk assessments, plans, stress tests, correspondence, specialist reports, directives, sanctions, reports._
 - [ ] Add an institution-scope guard helper that every portal-reachable endpoint uses.
 
 ### Service layer & transactions
 - [ ] Move business logic out of controllers into `*Service` classes for every module except `institution`, which already has one. Mark mutations `@Transactional` so the entity and its audit row commit together (e.g. `surveillance/EarlyWarningController.java:80-85`).
-- [ ] Give each workflow entity an explicit allowed-transition map. Invalid moves throw `ConflictException` (409). Replace free-text status inputs with enums.
+- [x] Give each workflow entity an explicit allowed-transition map. Invalid moves throw `ConflictException` (409). Replace free-text status inputs with enums.
+  - _Status guards via `Workflow.requireStatus` (409) and `requireOneOf` (400) on every workflow endpoint. Formal enum types/state-machine classes still open._
 - [ ] Add `@Version` optimistic locking to all workflow entities.
 
 ### API shape
 - [ ] Return DTO records instead of entities. Never serialise `storagePath` (evidence, documents, returns).
 - [ ] Paginate every list endpoint with `PaginatedResponse` and push filtering into repository queries. Today they use `findAll()` and filter in memory: `RiskAssessmentController:87`, `EvidenceController:61`, `SearchController`, `DashboardController`, `RegulatoryController:95`, intelligence benchmarking/systemic.
 - [ ] Generate reference numbers from DB sequences instead of `count()+1`, and stop hardcoding "2026". Affected: `ExaminationController:81`, `FindingController:101`, `AdminService:71` and the other creates.
-- [ ] `GlobalExceptionHandler`:
+- [x] `GlobalExceptionHandler`:
+  - _Plus JSON 401 entry point (`UNAUTHENTICATED`)._
   - handle `IllegalArgumentException`, `DateTimeParseException`, `MissingServletRequestParameterException`, `HttpMessageNotReadableException`, `DataIntegrityViolationException`, `MaxUploadSizeExceededException`, `AccessDeniedException` and a generic fallback, with no internals in messages;
   - add a JSON `AuthenticationEntryPoint` so unauthenticated calls get 401.
-- [ ] Use `ContentDisposition.attachment().filename(name, UTF_8)` on every download (portal, evidence, returns).
+- [x] Use `ContentDisposition.attachment().filename(name, UTF_8)` on every download (portal, evidence, returns).
 - [ ] Add an allow-list of file types and extensions for uploads, check the file's actual content, and set per-endpoint size limits (`common/storage/FileStorageService.java`).
 
 ### Database (`database-engineer`)
-- [ ] New migration: index every `institution_id` and other FK column, plus the filter pairs (`institution_id, status`) and (`institution_id, is_read`) across the V6–V14 tables.
-- [ ] Add the missing FKs:
+- [x] New migration: index every `institution_id` and other FK column, plus the filter pairs (`institution_id, status`) and (`institution_id, is_read`) across the V6–V14 tables.
+  - _V19._
+- [x] Add the missing FKs:
+  - _V19 adds evidence, work-queue institution and team FKs. FKs to `app_users` (assignee, recipient, lead supervisor) deferred: dev demo users are seeded by a repeatable migration that runs after versioned ones._
   - `evidence_items.examination_id`, `finding_id`, `cap_id`
   - `work_queue_items.institution_id`, `assignee_id`
   - `notifications.recipient_user_id`
   - `institutions.team_id`, `lead_supervisor_id`
-- [ ] Add a unique index on `lower(email)` in `app_users`.
+- [x] Add a unique index on `lower(email)` in `app_users`.
+  - _Done as a lower-case CHECK on `email` (H2 has no expression indexes), which makes the existing UNIQUE case-insensitive._
 - [ ] Plan to stop copying `institution_name` into every table: use joins or a view.
 - [ ] Encrypt `mfa_secret` at rest.
 - [ ] Testcontainers Postgres profile so the suite also runs against real PostgreSQL.
@@ -138,6 +145,7 @@ The original prototype build contract is in `.qwen/agents/uiux-engineer.md`, and
   - invite emails send a set-password link, never a password.
 - [ ] Audit login success and failure, MFA events, permission denials and role changes. Make the `outcome` field real and the audit table append-only.
 - [ ] Security headers (HSTS, frame-deny); set `allowCredentials(false)` in CORS unless cookies are adopted.
+  - _Frame-deny added in M1; HSTS and CORS credentials still open._
 
 **Frontend**
 - [ ] `apiClient`: on a 401, clear the token and session and redirect to login. Call `/auth/me` on boot. Turn network failures into a typed error.
@@ -161,8 +169,8 @@ On the frontend each module also needs a working real `Api*Service` mapping (no 
 - [ ] Frontend: split `InstitutionProfilePage.tsx` (1,247 LOC) into a folder of tab components.
 
 ### 6.2 Risk assessments & supervisory plans (`supervision` / `features/risk`, `features/plans`)
-- [ ] Backend: check state on submit, approve and return (`RiskAssessmentController.java:166,186,207`; `SupervisoryPlanController.java:104`); add maker-checker; range-validate scores (:118).
-- [ ] Backend: add a plan submit endpoint; validate `jurisdictionId`.
+- [x] Backend: check state on submit, approve and return (`RiskAssessmentController.java:166,186,207`; `SupervisoryPlanController.java:104`); add maker-checker; range-validate scores (:118).
+- [x] Backend: add a plan submit endpoint; validate `jurisdictionId`.
 - [ ] Frontend: fix the create payloads.
   - Risk: send `year`, `periodStart`, `periodEnd`, `methodologyId` (`ApiRiskAssessmentService.ts:15-27`).
   - Plan: send `name`, `year`, `cycle`, `jurisdictionId` (`ApiPlanService.ts:15-24`).
@@ -170,9 +178,9 @@ On the frontend each module also needs a working real `Api*Service` mapping (no 
 - [ ] Tests: the plans module has none; add wizard and approval-flow RTL tests.
 
 ### 6.3 Examinations, findings, evidence, remediation (`examination` / 4 features)
-- [ ] Backend: guard CAP closure. It must be Open or Submitted with evidence, and Closed CAPs reject evidence (`RemediationController.java:67,93`).
-- [ ] Backend: check finding approval state (`FindingController.java:133`) and validate exam stage transitions (`ExaminationController.java:108`).
-- [ ] Backend: when an institution uploads evidence, check that the exam, finding and CAP belong to that institution. Block `INSTITUTION_VIEWER`. The server sets confidentiality (`EvidenceController.java:78-80,109-111`).
+- [x] Backend: guard CAP closure. It must be Open or Submitted with evidence, and Closed CAPs reject evidence (`RemediationController.java:67,93`).
+- [x] Backend: check finding approval state (`FindingController.java:133`) and validate exam stage transitions (`ExaminationController.java:108`).
+- [x] Backend: when an institution uploads evidence, check that the exam, finding and CAP belong to that institution. Block `INSTITUTION_VIEWER`. The server sets confidentiality (`EvidenceController.java:78-80,109-111`).
 - [ ] Backend: add CAP-create and evidence-review endpoints; reject unknown exam ids; check that the finding's institution matches the exam's.
 - [ ] Frontend: fix the evidence payload to `category` + `confidentiality` (`ApiEvidenceService.ts:15-25`); wire multipart upload.
 - [ ] Frontend: split `ExaminationWorkspacePage` (1,158), `CreateExaminationPage` (1,143) and `ExaminationDetailPage` (1,032). Make clickable table rows keyboard accessible (`ExaminationDetailPage.tsx:629,694`).
@@ -181,40 +189,44 @@ On the frontend each module also needs a working real `Api*Service` mapping (no 
 
 ### 6.4 Returns & surveillance (`surveillance` / `features/returns`, `surveillance`, `early-warnings`)
 - [ ] Backend: block resubmission after acceptance; replace the hardcoded "Passed" with a real validation step (`ReturnsController.java:75-77,104-106`); require Submitted before review; make the decision an enum (:142).
-- [ ] Backend: make convert-alert-to-exam run once only, reusing the examination service.
+  - _Done in M1: resubmission blocked, review only from Submitted, decision enum. Still open: real validation instead of hardcoded "Passed"._
+- [x] Backend: make convert-alert-to-exam run once only, reusing the examination service.
+  - _Runs once; reuse of an examination service waits for the service-layer extraction._
 - [ ] Backend: build a Surveillance overview endpoint, or mark that screen as mock-only.
 - [ ] Frontend: real mappings for returns and early warnings; error state on initial load in `EarlyWarningsPage` (862 LOC; split it).
 - [ ] Tests: surveillance has none; add returns-via-JSON and convert-to-exam backend tests.
 
 ### 6.5 Prudential (`prudential` / `features/prudential`)
 - [ ] Backend: validate threshold ordering; record old values in the threshold audit (`PrudentialController.java:101-107`); check state and maker-checker on stress-test review (:158).
+  - _Done in M1: old values recorded in audit; stress review requires In Review + maker-checker + decision enum. Still open: threshold ordering (depends on indicator direction)._
 - [ ] Backend: build Capital Adequacy, Credit Quality and Liquidity endpoints (none exist yet).
 - [ ] Frontend: stop sending hardcoded CAR/LCR figures (`ApiPrudentialService.ts:23-26`).
 - [ ] Frontend: split `CapitalAdequacyPage` (1,275), `CreditQualityPage` (966), `LiquidityPage` (903) and `StressTestingPage` (754).
 
 ### 6.6 Regulatory (`regulatory` / `features/regulatory`)
-- [ ] Backend: check state on correspondence issue and acknowledge (no re-issuing Responded items, no status moving backwards) (:181).
-- [ ] Backend: use `existsByCodeIgnoreCase` for framework codes (:95).
+- [x] Backend: check state on correspondence issue and acknowledge (no re-issuing Responded items, no status moving backwards) (:181).
+- [x] Backend: use `existsByCodeIgnoreCase` for framework codes (:95).
 - [ ] Frontend: split `RegulatoryFrameworksPage` (1,225), `CorrespondencePage` (1,170) and `ObligationsPage` (970).
 - [ ] Tests: correspondence issue/respond.
 
 ### 6.7 Specialist domains (`specialist` / `features/specialist`)
-- [ ] Backend: add a state machine and role checks on start, submit-review, issue-report and complete (`SpecialistController.java:110,126,142,157`).
+- [x] Backend: add a state machine and role checks on start, submit-review, issue-report and complete (`SpecialistController.java:110,126,142,157`).
 - [ ] Frontend: wire the submit-review, issue-report and complete endpoints (not called today); split `SpecialistAssessmentDetailView` (1,103); fix the `Date` call during render at :138.
 - [ ] Reuse: the shared-view pattern here is the model for other modules.
 
 ### 6.8 Enforcement (`enforcement` / `features/enforcement`)
-- [ ] Backend: make the directive flow Draft → Under Approval → Issued, with maker-checker and status checks (`EnforcementController.java:244`).
-- [ ] Backend: sanctions:
+- [x] Backend: make the directive flow Draft → Under Approval → Issued, with maker-checker and status checks (`EnforcementController.java:244`).
+- [x] Backend: sanctions:
   - check status on impose, so a Lifted sanction can't be re-imposed (:350);
   - require `amountNgn > 0`;
   - make the case status an enum (:155).
-- [ ] Backend: only institution roles can acknowledge or respond to directives (:259,285).
+- [x] Backend: only institution roles can acknowledge or respond to directives (:259,285).
 - [ ] Frontend: wire the watchlist, case status, appeal and lift endpoints; stop sending hardcoded `severity: 'High'` (`ApiEnforcementService.ts:43`).
 - [ ] Frontend: split `EnforcementCaseDetailPage` (1,208), Directives (906) and Sanctions (817); extract `DrawerTerm` (copied 3×); add error states to 4 of the 5 pages.
 
 ### 6.9 Intelligence & reports (`intelligence` / `features/intelligence`)
 - [ ] Backend: check state and role on report publish (:159); make systemic-risk and benchmarking use aggregate queries instead of `findAll()`.
+  - _Done in M1: publish needs Draft/In Review, approval tier and maker-checker. Still open: aggregate queries for systemic risk/benchmarking._
 - [ ] Frontend: wire the programmes, peer-benchmarking and systemic-risk endpoints; remove the hardcoded bank name in `SupervisoryReportsPage.tsx:682`.
 - [ ] Decide on the AI Assistant: keep it labelled demo, or design a real LLM integration (separate epic).
 
@@ -263,6 +275,7 @@ On the frontend each module also needs a working real `Api*Service` mapping (no 
 ## 8. Track 4 — Quality & testing (`qa-test-engineer`)
 
 - [ ] The backend five-case matrix (§6) for every module. Priority: portal cross-institution access, read-only role on writes, invalid transitions.
+  - _Started in M1: `examination/SupervisoryAccessMatrixTest` covers examinations, findings, CAPs, evidence, returns and directives, plus read-only/sysadmin/report-reviewer write refusal. Other modules still open._
 - [ ] Auth tests: failed and locked logins, MFA setup/disable/replay, suspended-user token, Director → sysadmin escalation, invalid `roleKey`, oversized or malicious upload, `/admin/**` as an institution user, CORS.
 - [ ] Unit-test `TotpService` against the RFC 6238 vectors.
 - [ ] Postgres Testcontainers run in CI.
@@ -296,6 +309,8 @@ On the frontend each module also needs a working real `Api*Service` mapping (no 
 | **M2 — Core journey live** (2 wks) | Frontend registry, TanStack Query, error boundaries; real mappings + fixes for 6.2, 6.3, 6.4; MFA/refresh UI | Journey A runs end-to-end on the live backend in Playwright |
 | **M3 — Remaining modules live** (2–3 wks) | 6.1, 6.5–6.10, 6.13 backend gaps + real mappings | No shadow services left; Journeys B–E pass in Playwright |
 | **M4 — Hardening** (1 wk) | File splitting, shared components, a11y/axe, lint debt, OpenAPI, Docker, docs | Lint under 20 warnings; axe clean on core pages; `docker compose up` gives a working stack |
+
+**M1 progress (6 Dec 2026):** role policy, workflow status guards, maker-checker, evidence scoping, error handling, V18/V19 schema work and the examination/portal access-matrix tests are done (backend 40/40 tests). Still open for M1: service-layer extraction + `@Transactional`, DTOs/pagination, DB sequences for references, `@Version`, Track 2 auth backend (refresh tokens, MFA enforcement, lockout, password reset), the five-case matrix for the remaining modules, and Postgres Testcontainers.
 
 ## 11. Definition of done (every item)
 
