@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import type { DemoUser, Jurisdiction } from '@/types/auth'
 import type { SessionResult } from '@/services/contracts/AuthService'
+import { SESSION_EXPIRED_EVENT } from '@/services/api/apiClient'
 
 /**
  * Global prototype session state (Spec §18.5).
@@ -83,3 +84,9 @@ export const useSessionStore = create<SessionState>()(
     },
   ),
 )
+
+// The API client signals when the refresh token can no longer renew the session; route guards
+// then send the user back to sign in.
+if (typeof window !== 'undefined') {
+  window.addEventListener(SESSION_EXPIRED_EVENT, () => useSessionStore.getState().endSession())
+}

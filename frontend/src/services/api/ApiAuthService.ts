@@ -10,14 +10,21 @@ import {
 import {
   apiFetch,
   ApiRequestError,
+  clearSessionTokens,
   DEMO_AUTH_ENABLED,
-  setAccessToken,
+  getRefreshToken,
+  storeSessionTokens,
 } from '@/services/api/apiClient'
 import { authRepository } from '@/mocks/repositories/authRepository'
 import type { DemoRole, DemoUser, Jurisdiction } from '@/types/auth'
 
 interface BackendSessionResponse {
   accessToken: string
+  /** Null for restricted (password-change / MFA-enrolment) sessions. */
+  refreshToken?: string | null
+  expiresIn?: number
+  mfaEnrollmentRequired?: boolean
+  passwordChangeRequired?: boolean
   user: DemoUser
   jurisdictions: Jurisdiction[]
 }
@@ -52,7 +59,7 @@ export class ApiAuthService implements AuthService {
           rememberDevice: Boolean(input.rememberDevice),
         }),
       })
-      setAccessToken(res.accessToken)
+      storeSessionTokens(res)
       return { user: res.user, jurisdictions: res.jurisdictions }
     } catch (err) {
       if (err instanceof ApiRequestError) {
@@ -68,7 +75,7 @@ export class ApiAuthService implements AuthService {
         method: 'POST',
         body: JSON.stringify(input),
       })
-      setAccessToken(res.accessToken)
+      storeSessionTokens(res)
       return { user: res.user, jurisdictions: res.jurisdictions }
     } catch (err) {
       if (err instanceof ApiRequestError) {
@@ -79,7 +86,18 @@ export class ApiAuthService implements AuthService {
   }
 
   async signOut(): Promise<void> {
-    setAccessToken(null)
+    const refreshToken = getRefreshToken()
+    try {
+      // Revokes this session's refresh-token family server-side; best effort.
+      await apiFetch<void>('/api/v1/auth/logout', {
+        method: 'POST',
+        body: JSON.stringify({ refreshToken, allSessions: false }),
+      })
+    } catch {
+      // already expired / offline: clearing local tokens still ends the session here
+    } finally {
+      clearSessionTokens()
+    }
   }
 
   async requestPasswordReset(email: string): Promise<PasswordResetRequestResult> {
