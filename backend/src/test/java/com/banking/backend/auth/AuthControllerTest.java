@@ -73,6 +73,7 @@ class AuthControllerTest {
     @Test
     void meEndpointRequiresJwt() throws Exception {
         mockMvc.perform(get("/api/v1/auth/me"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
     }
 }

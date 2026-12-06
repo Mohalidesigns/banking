@@ -1,5 +1,7 @@
 package com.banking.backend.prudential;
 
+import com.banking.backend.common.security.Workflow;
+import com.banking.backend.common.security.SupervisoryAction;
 import com.banking.backend.admin.AuditService;
 import com.banking.backend.auth.AuthenticatedActor;
 import com.banking.backend.auth.RoleKey;
@@ -30,20 +32,7 @@ import java.util.UUID;
 @RequestMapping("/api/v1/prudential")
 public class PrudentialController {
 
-    private static final Set<RoleKey> THRESHOLD_EDIT_ROLES = Set.of(
-            RoleKey.SYSTEM_ADMINISTRATOR,
-            RoleKey.DIRECTOR_OF_SUPERVISION,
-            RoleKey.DEPUTY_DIRECTOR,
-            RoleKey.ASSISTANT_DIRECTOR,
-            RoleKey.PRUDENTIAL_ANALYST
-    );
 
-    private static final Set<RoleKey> STRESS_REVIEW_ROLES = Set.of(
-            RoleKey.DIRECTOR_OF_SUPERVISION,
-            RoleKey.DEPUTY_DIRECTOR,
-            RoleKey.ASSISTANT_DIRECTOR,
-            RoleKey.SUPERVISORY_TEAM_LEAD
-    );
 
     private final PrudentialIndicatorRepository indicatorRepository;
     private final StressTestRunRepository stressTestRepository;
@@ -91,20 +80,20 @@ public class PrudentialController {
             @PathVariable UUID id,
             @Valid @RequestBody UpdateThresholdsRequest req
     ) {
-        actor.requireRegulator("manage-prudential-rules");
-        if (!THRESHOLD_EDIT_ROLES.contains(actor.role())) {
-            throw new ForbiddenActionException("manage-prudential-rules", actor.role().getKey(),
-                    "Role " + actor.role().getKey() + " cannot modify prudential thresholds");
-        }
+        SupervisoryAction.MANAGE_THRESHOLDS.require(actor);
         PrudentialIndicatorEntity indicator = indicatorRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Prudential indicator not found: " + id));
+        String previous = "amber=" + indicator.getAmberThreshold() + ", red=" + indicator.getRedThreshold()
+                + ", version=" + indicator.getRuleVersion();
         indicator.setAmberThreshold(req.amberThreshold());
         indicator.setRedThreshold(req.redThreshold());
         indicator.setRuleVersion(req.ruleVersion().trim());
         indicator.setUpdatedAt(Instant.now());
         PrudentialIndicatorEntity saved = indicatorRepository.save(indicator);
         auditService.record(actor, "PRUDENTIAL_THRESHOLD_UPDATED", "PrudentialIndicator",
-                saved.getId().toString(), saved.getCode() + " " + saved.getRuleVersion());
+                saved.getId().toString(), saved.getCode() + " " + saved.getRuleVersion()
+                        + " (was " + previous + "; now amber=" + saved.getAmberThreshold()
+                        + ", red=" + saved.getRedThreshold() + ")");
         return saved;
     }
 
@@ -120,7 +109,7 @@ public class PrudentialController {
             @AuthenticationPrincipal AuthenticatedActor actor,
             @Valid @RequestBody CreateStressTestRequest req
     ) {
-        actor.requireRegulator("run-stress-test");
+        SupervisoryAction.RUN_STRESS_TEST.require(actor);
         InstitutionEntity inst = institutionRepository.findById(req.institutionId())
                 .orElseThrow(() -> new ResourceNotFoundException("Institution not found: " + req.institutionId()));
 
@@ -148,14 +137,12 @@ public class PrudentialController {
             @PathVariable UUID id,
             @Valid @RequestBody ReviewStressTestRequest req
     ) {
-        actor.requireRegulator("review-stress-test");
-        if (!STRESS_REVIEW_ROLES.contains(actor.role())) {
-            throw new ForbiddenActionException("review-stress-test", actor.role().getKey(),
-                    "Role " + actor.role().getKey() + " cannot review stress test runs");
-        }
+        SupervisoryAction.APPROVE_PRUDENTIAL.require(actor);
         StressTestRunEntity run = stressTestRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Stress test run not found: " + id));
-        run.setStatus(req.decision().trim());
+        Workflow.requireStatus("Stress test run", run.getReference(), run.getStatus(), "In Review");
+        Workflow.requireDifferentActor(actor, run.getCreatedBy(), "review-stress-test");
+        run.setStatus(Workflow.requireOneOf("decision", req.decision(), "Approved", "Rejected", "Returned"));
         run.setReviewedByName(actor.fullName());
         StressTestRunEntity saved = stressTestRepository.save(run);
         auditService.record(actor, "STRESS_TEST_REVIEWED", "StressTestRun", saved.getId().toString(),

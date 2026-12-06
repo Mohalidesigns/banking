@@ -1,5 +1,15 @@
 package com.banking.backend.common.api;
 
+import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.springframework.web.ErrorResponseException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import java.time.format.DateTimeParseException;
 import com.banking.backend.common.exception.BadRequestException;
 import com.banking.backend.common.exception.ConflictException;
 import com.banking.backend.common.exception.ForbiddenActionException;
@@ -17,6 +27,8 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ApiError> handleNotFound(ResourceNotFoundException ex, HttpServletRequest request) {
@@ -50,5 +62,61 @@ public class GlobalExceptionHandler {
         }
         return ResponseEntity.badRequest()
                 .body(ApiError.validation("Request validation failed", request.getRequestURI(), fields));
+    }
+
+    private static ResponseEntity<ApiError> error(HttpStatus status, String code, String message, HttpServletRequest request) {
+        return ResponseEntity.status(status)
+                .body(ApiError.of(status.value(), status.getReasonPhrase(), code, message, request.getRequestURI()));
+    }
+
+    @ExceptionHandler({IllegalArgumentException.class, DateTimeParseException.class,
+            MethodArgumentTypeMismatchException.class})
+    public ResponseEntity<ApiError> handleBadValue(Exception ex, HttpServletRequest request) {
+        String message = ex instanceof DateTimeParseException
+                ? "Invalid date value; expected ISO format yyyy-MM-dd"
+                : ex instanceof MethodArgumentTypeMismatchException mm
+                ? "Invalid value for parameter '" + mm.getName() + "'"
+                : ex.getMessage();
+        return error(HttpStatus.BAD_REQUEST, "BAD_REQUEST", message, request);
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ApiError> handleMissingParam(MissingServletRequestParameterException ex, HttpServletRequest request) {
+        return error(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "Missing required parameter '" + ex.getParameterName() + "'", request);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiError> handleUnreadable(HttpMessageNotReadableException ex, HttpServletRequest request) {
+        return error(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "Malformed or unreadable request body", request);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiError> handleIntegrity(DataIntegrityViolationException ex, HttpServletRequest request) {
+        return error(HttpStatus.CONFLICT, "CONFLICT", "The request conflicts with existing data", request);
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiError> handleTooLarge(MaxUploadSizeExceededException ex, HttpServletRequest request) {
+        return error(HttpStatus.CONTENT_TOO_LARGE, "PAYLOAD_TOO_LARGE", "Uploaded file exceeds the maximum allowed size", request);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiError> handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
+        return error(HttpStatus.FORBIDDEN, "FORBIDDEN_ACTION", "Access denied", request);
+    }
+
+    @ExceptionHandler(ErrorResponseException.class)
+    public ResponseEntity<ApiError> handleSpringError(ErrorResponseException ex, HttpServletRequest request) {
+        HttpStatus status = HttpStatus.resolve(ex.getStatusCode().value());
+        if (status == null) {
+            status = HttpStatus.INTERNAL_SERVER_ERROR;
+        }
+        return error(status, status.name(), status.getReasonPhrase(), request);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiError> handleUnexpected(Exception ex, HttpServletRequest request) {
+        log.error("Unhandled error on {}", request.getRequestURI(), ex);
+        return error(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "An unexpected error occurred", request);
     }
 }

@@ -1,5 +1,8 @@
 package com.banking.backend.surveillance;
 
+import com.banking.backend.common.exception.ConflictException;
+import com.banking.backend.common.security.Workflow;
+import com.banking.backend.common.security.SupervisoryAction;
 import com.banking.backend.admin.AuditService;
 import com.banking.backend.auth.AuthenticatedActor;
 import com.banking.backend.common.exception.ResourceNotFoundException;
@@ -45,9 +48,10 @@ public class EarlyWarningController {
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        actor.requireRegulator("acknowledge-alert");
+        SupervisoryAction.MANAGE_ALERTS.require(actor);
         EarlyWarningAlertEntity alert = alertRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Alert not found: " + id));
+        Workflow.requireStatus("Alert", alert.getReference(), alert.getStatus(), "Open", "New");
         alert.setStatus("Acknowledged");
         alert.setAssignedToName(actor.fullName());
         EarlyWarningAlertEntity saved = alertRepository.save(alert);
@@ -61,9 +65,12 @@ public class EarlyWarningController {
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        actor.requireRegulator("create-examination");
+        SupervisoryAction.CREATE_EXAMINATION.require(actor);
         EarlyWarningAlertEntity alert = alertRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Alert not found: " + id));
+        if ("Escalated".equalsIgnoreCase(alert.getStatus()) || alert.getLinkedExamRef() != null) {
+            throw new ConflictException("Alert " + alert.getReference() + " has already been converted to an examination");
+        }
 
         ExaminationEntity exam = new ExaminationEntity();
         exam.setReference("EXM-2026-" + String.format("%03d", examRepository.count() + 100));

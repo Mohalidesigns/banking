@@ -1,5 +1,7 @@
 package com.banking.backend.examination;
 
+import com.banking.backend.common.exception.ConflictException;
+import com.banking.backend.common.security.SupervisoryAction;
 import com.banking.backend.admin.AuditService;
 import com.banking.backend.auth.AuthenticatedActor;
 import com.banking.backend.auth.RoleKey;
@@ -63,6 +65,11 @@ public class RemediationController {
                 throw new ForbiddenActionException("submit-remediation-update", actor.role().getKey(),
                         "Not permitted to update this corrective action plan");
             }
+        } else {
+            SupervisoryAction.UPDATE_REMEDIATION.require(actor);
+        }
+        if ("Closed".equalsIgnoreCase(cap.getStatus())) {
+            throw new ConflictException("Corrective action " + cap.getReference() + " is Closed and no longer accepts updates");
         }
         cap.setEvidenceNotes(req.note().trim());
         if (req.progressPct() != null) {
@@ -83,13 +90,16 @@ public class RemediationController {
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        actor.requireRegulator("close-remediation");
-        if (!CAP_CLOSURE_ROLES.contains(actor.role())) {
-            throw new ForbiddenActionException("close-remediation", actor.role().getKey(),
-                    "Role " + actor.role().getKey() + " is not permitted to close corrective action plans");
-        }
+        SupervisoryAction.CLOSE_REMEDIATION.require(actor);
         CorrectiveActionEntity cap = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Corrective action not found: " + id));
+        if ("Closed".equalsIgnoreCase(cap.getStatus())) {
+            throw new ConflictException("Corrective action " + cap.getReference() + " is already Closed");
+        }
+        if (cap.getEvidenceNotes() == null || cap.getEvidenceNotes().isBlank()) {
+            throw new ConflictException("Corrective action " + cap.getReference()
+                    + " cannot be closed before remediation evidence has been submitted");
+        }
         cap.setStatus("Closed");
         cap.setProgressPct(100);
         cap.setClosedByName(actor.fullName());

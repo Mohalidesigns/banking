@@ -1,5 +1,8 @@
 package com.banking.backend.supervision;
 
+import com.banking.backend.auth.JurisdictionRepository;
+import com.banking.backend.common.security.Workflow;
+import com.banking.backend.common.security.SupervisoryAction;
 import com.banking.backend.admin.AuditService;
 import com.banking.backend.auth.AuthenticatedActor;
 import com.banking.backend.auth.RoleKey;
@@ -26,17 +29,16 @@ import java.util.UUID;
 @RequestMapping("/api/v1/supervisory-plans")
 public class SupervisoryPlanController {
 
-    private static final Set<RoleKey> PLAN_APPROVAL_TIERS = Set.of(
-            RoleKey.DIRECTOR_OF_SUPERVISION,
-            RoleKey.DEPUTY_DIRECTOR,
-            RoleKey.ASSISTANT_DIRECTOR
-    );
 
     private final SupervisoryPlanRepository repository;
+    private final JurisdictionRepository jurisdictionRepository;
     private final AuditService auditService;
 
-    public SupervisoryPlanController(SupervisoryPlanRepository repository, AuditService auditService) {
+    public SupervisoryPlanController(SupervisoryPlanRepository repository,
+                                     JurisdictionRepository jurisdictionRepository,
+                                     AuditService auditService) {
         this.repository = repository;
+        this.jurisdictionRepository = jurisdictionRepository;
         this.auditService = auditService;
     }
 
@@ -72,7 +74,10 @@ public class SupervisoryPlanController {
             @AuthenticationPrincipal AuthenticatedActor actor,
             @Valid @RequestBody CreatePlanRequest req
     ) {
-        actor.requireRegulator("manage-plans");
+        SupervisoryAction.MANAGE_PLANS.require(actor);
+        if (!jurisdictionRepository.existsById(req.jurisdictionId())) {
+            throw new ResourceNotFoundException("Jurisdiction not found: " + req.jurisdictionId());
+        }
         SupervisoryPlanEntity e = new SupervisoryPlanEntity();
         e.setReference("PLAN-" + req.year() + "-" + String.format("%03d", repository.count() + 1));
         e.setName(req.name().trim());
@@ -89,18 +94,32 @@ public class SupervisoryPlanController {
         return saved;
     }
 
+    @PostMapping("/{id}/submit")
+    public SupervisoryPlanEntity submit(
+            @AuthenticationPrincipal AuthenticatedActor actor,
+            @PathVariable UUID id
+    ) {
+        SupervisoryAction.MANAGE_PLANS.require(actor);
+        SupervisoryPlanEntity e = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Supervisory plan not found: " + id));
+        Workflow.requireStatus("Supervisory plan", e.getReference(), e.getStatus(), "Draft");
+        e.setStatus("In Review");
+        SupervisoryPlanEntity saved = repository.save(e);
+        auditService.record(actor, "SUPERVISORY_PLAN_SUBMITTED", "SupervisoryPlan", saved.getId().toString(),
+                saved.getReference() + " submitted for approval");
+        return saved;
+    }
+
     @PostMapping("/{id}/approve")
     public SupervisoryPlanEntity approve(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        actor.requireRegulator("approve-plans");
-        if (!PLAN_APPROVAL_TIERS.contains(actor.role())) {
-            throw new ForbiddenActionException("approve-plans", actor.role().getKey(),
-                    "Role " + actor.role().getKey() + " is not permitted to approve supervisory plans");
-        }
+        SupervisoryAction.APPROVE_PLANS.require(actor);
         SupervisoryPlanEntity e = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Supervisory plan not found: " + id));
+        Workflow.requireStatus("Supervisory plan", e.getReference(), e.getStatus(), "In Review");
+        Workflow.requireDifferentActor(actor, e.getCreatedBy(), "approve-plans");
         e.setStatus("Approved");
         SupervisoryPlanEntity saved = repository.save(e);
         auditService.record(actor, "SUPERVISORY_PLAN_APPROVED", "SupervisoryPlan", saved.getId().toString(),

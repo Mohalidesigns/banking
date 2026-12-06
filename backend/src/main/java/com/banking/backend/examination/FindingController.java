@@ -1,5 +1,8 @@
 package com.banking.backend.examination;
 
+import com.banking.backend.common.exception.BadRequestException;
+import com.banking.backend.common.security.Workflow;
+import com.banking.backend.common.security.SupervisoryAction;
 import com.banking.backend.admin.AuditService;
 import com.banking.backend.auth.AuthenticatedActor;
 import com.banking.backend.auth.RoleKey;
@@ -86,15 +89,18 @@ public class FindingController {
             @AuthenticationPrincipal AuthenticatedActor actor,
             @Valid @RequestBody RaiseFindingRequest req
     ) {
-        actor.requireRegulator("raise-finding");
+        SupervisoryAction.RAISE_FINDING.require(actor);
         InstitutionEntity inst = institutionRepository.findById(req.institutionId())
                 .orElseThrow(() -> new ResourceNotFoundException("Institution not found: " + req.institutionId()));
 
         String examRef = null;
         if (req.examinationId() != null) {
-            examRef = examinationRepository.findById(req.examinationId())
-                    .map(ExaminationEntity::getReference)
-                    .orElse(null);
+            ExaminationEntity exam = examinationRepository.findById(req.examinationId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Examination not found: " + req.examinationId()));
+            if (!exam.getInstitutionId().equals(inst.getId())) {
+                throw new BadRequestException("Examination " + exam.getReference() + " belongs to a different institution");
+            }
+            examRef = exam.getReference();
         }
 
         SupervisoryFindingEntity f = new SupervisoryFindingEntity();
@@ -123,13 +129,11 @@ public class FindingController {
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        actor.requireRegulator("approve-finding");
-        if (!APPROVAL_TIERS.contains(actor.role())) {
-            throw new ForbiddenActionException("approve-finding", actor.role().getKey(),
-                    "Role " + actor.role().getKey() + " cannot approve findings");
-        }
+        SupervisoryAction.APPROVE_FINDING.require(actor);
         SupervisoryFindingEntity f = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Finding not found: " + id));
+        Workflow.requireStatus("Finding", f.getReference(), f.getStatus(), "Under Review");
+        Workflow.requireDifferentActor(actor, f.getCreatedBy(), "approve-finding");
         f.setStatus("Confirmed");
         SupervisoryFindingEntity saved = repository.save(f);
         auditService.record(actor, "FINDING_APPROVED", "Finding", saved.getId().toString(),

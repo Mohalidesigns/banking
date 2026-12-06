@@ -1,5 +1,7 @@
 package com.banking.backend.workspace;
 
+import com.banking.backend.common.security.Workflow;
+import com.banking.backend.common.security.SupervisoryAction;
 import com.banking.backend.admin.AuditService;
 import com.banking.backend.auth.AuthenticatedActor;
 import com.banking.backend.common.exception.ResourceNotFoundException;
@@ -42,10 +44,11 @@ public class WorkQueueController {
             @PathVariable UUID id,
             @Valid @RequestBody StatusUpdateRequest req
     ) {
-        actor.requireRegulator("manage-work-queue");
+        SupervisoryAction.MANAGE_WORK_QUEUE.require(actor);
         WorkQueueEntity item = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Work item not found: " + id));
-        item.setStatus(req.status().trim());
+        item.setStatus(Workflow.requireOneOf("status", req.status(),
+                "Pending", "In Progress", "Completed", "Blocked", "Cancelled"));
         if (req.note() != null && !req.note().isBlank()) {
             item.setNotes(req.note().trim());
         }

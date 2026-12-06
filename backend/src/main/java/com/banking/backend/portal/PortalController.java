@@ -1,5 +1,7 @@
 package com.banking.backend.portal;
 
+import java.nio.charset.StandardCharsets;
+import org.springframework.http.ContentDisposition;
 import com.banking.backend.admin.AuditService;
 import com.banking.backend.auth.AppUserEntity;
 import com.banking.backend.auth.AppUserRepository;
@@ -294,7 +296,8 @@ public class PortalController {
         }
         Resource resource = fileStorageService.loadAsResource(doc.getStoragePath());
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + doc.getFileName() + "\"")
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                        .filename(doc.getFileName(), StandardCharsets.UTF_8).build().toString())
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .body(resource);
     }

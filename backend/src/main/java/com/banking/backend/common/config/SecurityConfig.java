@@ -37,6 +37,14 @@ public class SecurityConfig {
                         ).permitAll()
                         .anyRequest().authenticated()
                 )
+                .exceptionHandling(ex -> ex.authenticationEntryPoint((request, response, authException) -> {
+                    response.setStatus(401);
+                    response.setContentType("application/json");
+                    response.getWriter().write("{\"status\":401,\"error\":\"Unauthorized\",\"code\":\"UNAUTHENTICATED\","
+                            + "\"message\":\"Authentication is required\",\"path\":\""
+                            + request.getRequestURI().replace("\"", "") + "\"}");
+                }))
+                .headers(h -> h.frameOptions(f -> f.deny()))
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }

@@ -1,5 +1,7 @@
 package com.banking.backend.intelligence;
 
+import com.banking.backend.common.security.Workflow;
+import com.banking.backend.common.security.SupervisoryAction;
 import com.banking.backend.admin.AuditService;
 import com.banking.backend.auth.AuthenticatedActor;
 import com.banking.backend.common.exception.ResourceNotFoundException;
@@ -132,7 +134,7 @@ public class IntelligenceController {
             @AuthenticationPrincipal AuthenticatedActor actor,
             @Valid @RequestBody CreateReportRequest req
     ) {
-        actor.requireRegulator("create-supervisory-report");
+        SupervisoryAction.MANAGE_REPORTS.require(actor);
         SupervisoryReportEntity r = new SupervisoryReportEntity();
         r.setReference("RPT-2026-" + String.format("%03d", reportRepository.count() + 10));
         r.setTitle(req.title().trim());
@@ -153,9 +155,11 @@ public class IntelligenceController {
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        actor.requireRegulator("publish-supervisory-report");
+        SupervisoryAction.APPROVE_REPORTS.require(actor);
         SupervisoryReportEntity r = reportRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Supervisory report not found: " + id));
+        Workflow.requireStatus("Supervisory report", r.getReference(), r.getStatus(), "Draft", "In Review");
+        Workflow.requireDifferentActor(actor, r.getCreatedBy(), "publish-supervisory-report");
         r.setStatus("Published");
         r.setPublishedAt(Instant.now());
         SupervisoryReportEntity saved = reportRepository.save(r);

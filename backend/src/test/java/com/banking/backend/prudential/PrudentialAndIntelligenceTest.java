@@ -36,6 +36,7 @@ class PrudentialAndIntelligenceTest {
     void prudentialIndicatorsStressTestsAndIntelligenceEndpoints() throws Exception {
         String directorToken = loginRegulator("amara.osei@meridia-central.gov");
         String examinerToken = loginRegulator("nkechi.balogun@meridia-central.gov");
+        String analystToken = loginRegulator("peter.okonjo@meridia-central.gov");
 
         mockMvc.perform(get("/api/v1/prudential/indicators")
                         .header("Authorization", "Bearer " + directorToken))
@@ -59,7 +60,7 @@ class PrudentialAndIntelligenceTest {
 
         // Create and review stress test
         MvcResult stRes = mockMvc.perform(post("/api/v1/prudential/stress-tests")
-                        .header("Authorization", "Bearer " + examinerToken)
+                        .header("Authorization", "Bearer " + analystToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -100,8 +101,9 @@ class PrudentialAndIntelligenceTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalInstitutions").isNumber());
 
+        // Maker-checker: the analyst drafts, the director publishes
         MvcResult rptRes = mockMvc.perform(post("/api/v1/intelligence/reports")
-                        .header("Authorization", "Bearer " + directorToken)
+                        .header("Authorization", "Bearer " + analystToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"title\":\"Q4 Systemic Liquidity Brief\",\"reportType\":\"Thematic Brief\",\"periodLabel\":\"Q4 2026\",\"summary\":\"Summary of liquidity buffers.\"}"))
                 .andExpect(status().isCreated())

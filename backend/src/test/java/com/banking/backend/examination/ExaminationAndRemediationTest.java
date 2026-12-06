@@ -45,9 +45,17 @@ class ExaminationAndRemediationTest {
     void journeyAExaminationAndFindingLifecycle() throws Exception {
         String examinerToken = loginRegulator("nkechi.balogun@meridia-central.gov");
         String directorToken = loginRegulator("amara.osei@meridia-central.gov");
+        String principalToken = loginRegulator("fatima.bello@meridia-central.gov");
+
+        // Examiners cannot open examinations (Spec §19: create-examination is principal examiner and above)
+        mockMvc.perform(post("/api/v1/examinations")
+                        .header("Authorization", "Bearer " + examinerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"x\",\"institutionId\":\"00000001-0065-4065-a001-000000000101\",\"examType\":\"Targeted\",\"plannedStart\":\"2026-12-01\",\"plannedEnd\":\"2026-12-15\"}"))
+                .andExpect(status().isForbidden());
 
         MvcResult examRes = mockMvc.perform(post("/api/v1/examinations")
-                        .header("Authorization", "Bearer " + examinerToken)
+                        .header("Authorization", "Bearer " + principalToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -66,7 +74,7 @@ class ExaminationAndRemediationTest {
         String examId = objectMapper.readTree(examRes.getResponse().getContentAsString()).get("id").asText();
 
         mockMvc.perform(post("/api/v1/examinations/" + examId + "/stage")
-                        .header("Authorization", "Bearer " + examinerToken)
+                        .header("Authorization", "Bearer " + principalToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"stage\":\"Fieldwork\",\"status\":\"In Progress\"}"))
                 .andExpect(status().isOk())

@@ -1,5 +1,10 @@
 package com.banking.backend.surveillance;
 
+import com.banking.backend.common.exception.ConflictException;
+import com.banking.backend.common.security.Workflow;
+import com.banking.backend.common.security.SupervisoryAction;
+import java.nio.charset.StandardCharsets;
+import org.springframework.http.ContentDisposition;
 import com.banking.backend.admin.AuditService;
 import com.banking.backend.auth.AuthenticatedActor;
 import com.banking.backend.auth.RoleKey;
@@ -55,6 +60,19 @@ public class ReturnsController {
         return repository.findAllByOrderByDueDateAsc();
     }
 
+    /** Only the owning institution's administrator/submitter may file a return, and never once accepted. */
+    private static void requireSubmitter(AuthenticatedActor actor, ReturnSubmissionEntity sub) {
+        if (!actor.isInstitutionRole() || actor.role() == RoleKey.INSTITUTION_VIEWER
+                || !sub.getInstitutionId().equals(actor.portalInstitutionId())) {
+            throw new ForbiddenActionException("submit-return", actor.role().getKey(),
+                    "Not permitted to submit this return");
+        }
+        if ("Accepted".equalsIgnoreCase(sub.getStatus()) || "Submitted".equalsIgnoreCase(sub.getStatus())) {
+            throw new ConflictException("Return " + sub.getReference() + " is " + sub.getStatus()
+                    + " and cannot be resubmitted");
+        }
+    }
+
     @PostMapping("/{id}/submit")
     public ReturnSubmissionEntity submit(
             @AuthenticationPrincipal AuthenticatedActor actor,
@@ -63,13 +81,7 @@ public class ReturnsController {
     ) {
         ReturnSubmissionEntity sub = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Return submission not found: " + id));
-        if (actor.isInstitutionRole()) {
-            if (actor.role() == RoleKey.INSTITUTION_VIEWER
-                    || !sub.getInstitutionId().equals(actor.portalInstitutionId())) {
-                throw new ForbiddenActionException("submit-return", actor.role().getKey(),
-                        "Not permitted to submit this return");
-            }
-        }
+        requireSubmitter(actor, sub);
         sub.setFileName(req.fileName().trim());
         sub.setSubmittedAt(Instant.now());
         sub.setStatus("Submitted");
@@ -90,13 +102,7 @@ public class ReturnsController {
     ) {
         ReturnSubmissionEntity sub = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Return submission not found: " + id));
-        if (actor.isInstitutionRole()) {
-            if (actor.role() == RoleKey.INSTITUTION_VIEWER
-                    || !sub.getInstitutionId().equals(actor.portalInstitutionId())) {
-                throw new ForbiddenActionException("submit-return", actor.role().getKey(),
-                        "Not permitted to upload this return");
-            }
-        }
+        requireSubmitter(actor, sub);
         String storagePath = fileStorageService.store("returns", sub.getId(), file);
         sub.setFileName(file.getOriginalFilename() != null ? file.getOriginalFilename() : sub.getReference() + ".xlsx");
         sub.setStoragePath(storagePath);
@@ -125,7 +131,8 @@ public class ReturnsController {
         Resource resource = fileStorageService.loadAsResource(sub.getStoragePath());
         String filename = sub.getFileName() != null ? sub.getFileName() : sub.getReference() + ".bin";
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                        .filename(filename, StandardCharsets.UTF_8).build().toString())
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .body(resource);
     }
@@ -136,10 +143,13 @@ public class ReturnsController {
             @PathVariable UUID id,
             @Valid @RequestBody ReviewReturnRequest req
     ) {
-        actor.requireRegulator("review-return");
+        SupervisoryAction.REVIEW_RETURN.require(actor);
         ReturnSubmissionEntity sub = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Return submission not found: " + id));
-        sub.setReviewStatus(req.decision().trim());
+        Workflow.requireStatus("Return", sub.getReference(), sub.getStatus(), "Submitted");
+        String decision = Workflow.requireOneOf("decision", req.decision(), "Accepted", "Rejected");
+        sub.setStatus(decision);
+        sub.setReviewStatus(decision);
         sub.setReviewerNotes(req.notes());
         ReturnSubmissionEntity saved = repository.save(sub);
         auditService.record(actor, "RETURN_REVIEWED", "ReturnSubmission", saved.getId().toString(),

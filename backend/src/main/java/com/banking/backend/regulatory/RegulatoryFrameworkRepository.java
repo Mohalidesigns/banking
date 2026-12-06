@@ -7,4 +7,5 @@ import java.util.UUID;
 
 public interface RegulatoryFrameworkRepository extends JpaRepository<RegulatoryFrameworkEntity, UUID> {
     List<RegulatoryFrameworkEntity> findAllByOrderByCodeAsc();
+    boolean existsByCodeIgnoreCase(String code);
 }

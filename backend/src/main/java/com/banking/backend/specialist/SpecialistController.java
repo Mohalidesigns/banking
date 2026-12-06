@@ -1,5 +1,7 @@
 package com.banking.backend.specialist;
 
+import com.banking.backend.common.security.Workflow;
+import com.banking.backend.common.security.SupervisoryAction;
 import com.banking.backend.admin.AuditService;
 import com.banking.backend.auth.AuthenticatedActor;
 import com.banking.backend.common.exception.ResourceNotFoundException;
@@ -78,7 +80,7 @@ public class SpecialistController {
             @AuthenticationPrincipal AuthenticatedActor actor,
             @Valid @RequestBody CreateSpecialistAssessmentRequest req
     ) {
-        actor.requireRegulator("create-specialist-assessment");
+        SupervisoryAction.MANAGE_SPECIALIST.require(actor);
         InstitutionEntity inst = institutionRepository.findById(req.institutionId())
                 .orElseThrow(() -> new ResourceNotFoundException("Institution not found: " + req.institutionId()));
 
@@ -104,9 +106,10 @@ public class SpecialistController {
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        actor.requireRegulator("execute-specialist-assessment");
+        SupervisoryAction.MANAGE_SPECIALIST.require(actor);
         SpecialistAssessmentEntity e = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Specialist assessment not found: " + id));
+        Workflow.requireStatus("Specialist assessment", e.getReference(), e.getStatus(), "Planned");
         e.setStatus("In Progress");
         SpecialistAssessmentEntity saved = repository.save(e);
         auditService.record(actor, "SPECIALIST_ASSESSMENT_STARTED", "SpecialistAssessment",
@@ -120,9 +123,10 @@ public class SpecialistController {
             @PathVariable UUID id,
             @Valid @RequestBody ReportDraftRequest req
     ) {
-        actor.requireRegulator("submit-specialist-assessment");
+        SupervisoryAction.MANAGE_SPECIALIST.require(actor);
         SpecialistAssessmentEntity e = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Specialist assessment not found: " + id));
+        Workflow.requireStatus("Specialist assessment", e.getReference(), e.getStatus(), "In Progress");
         e.setStatus("Under Review");
         e.setReportDraft(req.reportDraft().trim());
         SpecialistAssessmentEntity saved = repository.save(e);
@@ -136,9 +140,11 @@ public class SpecialistController {
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        actor.requireRegulator("issue-specialist-report");
+        SupervisoryAction.APPROVE_SPECIALIST_REPORT.require(actor);
         SpecialistAssessmentEntity e = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Specialist assessment not found: " + id));
+        Workflow.requireStatus("Specialist assessment", e.getReference(), e.getStatus(), "Under Review");
+        Workflow.requireDifferentActor(actor, e.getCreatedBy(), "issue-specialist-report");
         e.setStatus("Report Issued");
         SpecialistAssessmentEntity saved = repository.save(e);
         auditService.record(actor, "SPECIALIST_REPORT_ISSUED", "SpecialistAssessment",
@@ -151,9 +157,10 @@ public class SpecialistController {
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        actor.requireRegulator("complete-specialist-assessment");
+        SupervisoryAction.APPROVE_SPECIALIST_REPORT.require(actor);
         SpecialistAssessmentEntity e = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Specialist assessment not found: " + id));
+        Workflow.requireStatus("Specialist assessment", e.getReference(), e.getStatus(), "Report Issued");
         e.setStatus("Completed");
         SpecialistAssessmentEntity saved = repository.save(e);
         auditService.record(actor, "SPECIALIST_ASSESSMENT_COMPLETED", "SpecialistAssessment",

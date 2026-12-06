@@ -1,5 +1,7 @@
 package com.banking.backend.enforcement;
 
+import com.banking.backend.common.security.Workflow;
+import com.banking.backend.common.security.SupervisoryAction;
 import com.banking.backend.admin.AuditService;
 import com.banking.backend.auth.AuthenticatedActor;
 import com.banking.backend.auth.RoleKey;
@@ -32,16 +34,13 @@ import java.util.UUID;
 @RequestMapping("/api/v1/enforcement")
 public class EnforcementController {
 
+    static final String[] CASE_STATUSES = {"Open", "Under Review", "Investigation", "Escalated", "Under Approval",
+            "Action Taken", "Monitoring", "Closed"};
+
     private static final Set<String> PORTAL_VISIBLE_DIRECTIVE_STATUSES = Set.of(
             "Issued", "Acknowledged", "Responded", "Complied", "Closed"
     );
 
-    private static final Set<RoleKey> ENFORCEMENT_APPROVAL_ROLES = Set.of(
-            RoleKey.DIRECTOR_OF_SUPERVISION,
-            RoleKey.DEPUTY_DIRECTOR,
-            RoleKey.ASSISTANT_DIRECTOR,
-            RoleKey.LEGAL_ENFORCEMENT_OFFICER
-    );
 
     private final EnforcementCaseRepository caseRepository;
     private final DirectiveRepository directiveRepository;
@@ -94,7 +93,7 @@ public class EnforcementController {
             @NotNull UUID institutionId,
             @NotBlank String category,
             @NotBlank String title,
-            @NotNull BigDecimal amountNgn,
+            @NotNull @jakarta.validation.constraints.Positive BigDecimal amountNgn,
             @NotBlank String rationale
     ) {}
 
@@ -121,7 +120,7 @@ public class EnforcementController {
             @AuthenticationPrincipal AuthenticatedActor actor,
             @Valid @RequestBody CreateCaseRequest req
     ) {
-        actor.requireRegulator("create-enforcement-case");
+        SupervisoryAction.MANAGE_ENFORCEMENT.require(actor);
         InstitutionEntity inst = institutionRepository.findById(req.institutionId())
                 .orElseThrow(() -> new ResourceNotFoundException("Institution not found: " + req.institutionId()));
 
@@ -149,10 +148,10 @@ public class EnforcementController {
             @PathVariable UUID id,
             @Valid @RequestBody UpdateStatusRequest req
     ) {
-        actor.requireRegulator("update-enforcement-case");
+        SupervisoryAction.MANAGE_ENFORCEMENT.require(actor);
         EnforcementCaseEntity entity = caseRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Enforcement case not found: " + id));
-        entity.setStatus(req.status().trim());
+        entity.setStatus(Workflow.requireOneOf("status", req.status(), CASE_STATUSES));
         EnforcementCaseEntity saved = caseRepository.save(entity);
         auditService.record(actor, "ENFORCEMENT_CASE_STATUS", "EnforcementCase", saved.getId().toString(),
                 saved.getReference() + " -> " + saved.getStatus());
@@ -193,7 +192,7 @@ public class EnforcementController {
             @AuthenticationPrincipal AuthenticatedActor actor,
             @Valid @RequestBody CreateDirectiveRequest req
     ) {
-        actor.requireRegulator("create-directive");
+        SupervisoryAction.MANAGE_ENFORCEMENT.require(actor);
         InstitutionEntity inst = institutionRepository.findById(req.institutionId())
                 .orElseThrow(() -> new ResourceNotFoundException("Institution not found: " + req.institutionId()));
 
@@ -220,9 +219,10 @@ public class EnforcementController {
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        actor.requireRegulator("submit-directive");
+        SupervisoryAction.MANAGE_ENFORCEMENT.require(actor);
         DirectiveEntity d = directiveRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Directive not found: " + id));
+        Workflow.requireStatus("Directive", d.getReference(), d.getStatus(), "Draft");
         d.setStatus("Under Approval");
         DirectiveEntity saved = directiveRepository.save(d);
         auditService.record(actor, "DIRECTIVE_SUBMITTED", "Directive", saved.getId().toString(), saved.getReference());
@@ -234,13 +234,11 @@ public class EnforcementController {
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        actor.requireRegulator("issue-directive");
-        if (!ENFORCEMENT_APPROVAL_ROLES.contains(actor.role())) {
-            throw new ForbiddenActionException("issue-directive", actor.role().getKey(),
-                    "Role " + actor.role().getKey() + " is not permitted to issue directives");
-        }
+        SupervisoryAction.APPROVE_ENFORCEMENT.require(actor);
         DirectiveEntity d = directiveRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Directive not found: " + id));
+        Workflow.requireStatus("Directive", d.getReference(), d.getStatus(), "Under Approval");
+        Workflow.requireDifferentActor(actor, d.getCreatedBy(), "approve-issue-directive");
         d.setStatus("Issued");
         d.setIssueDate(LocalDate.now());
         d.setIssuedByName(actor.fullName());
@@ -256,16 +254,12 @@ public class EnforcementController {
     ) {
         DirectiveEntity d = directiveRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Directive not found: " + id));
-        if (actor.isInstitutionRole()) {
-            if (actor.role() == RoleKey.INSTITUTION_VIEWER
-                    || !d.getInstitutionId().equals(actor.portalInstitutionId())) {
-                throw new ForbiddenActionException("acknowledge-communication", actor.role().getKey(),
-                        "Not permitted to acknowledge this directive");
-            }
+        if (!actor.isInstitutionRole() || actor.role() == RoleKey.INSTITUTION_VIEWER
+                || !d.getInstitutionId().equals(actor.portalInstitutionId())) {
+            throw new ForbiddenActionException("acknowledge-communication", actor.role().getKey(),
+                    "Only the addressed institution can acknowledge this directive");
         }
-        if (!PORTAL_VISIBLE_DIRECTIVE_STATUSES.contains(d.getStatus())) {
-            throw new BadRequestException("Directive must be issued before acknowledgement");
-        }
+        Workflow.requireStatus("Directive", d.getReference(), d.getStatus(), "Issued");
         d.setStatus("Acknowledged");
         d.setAcknowledgedAt(Instant.now());
         d.setAcknowledgedByName(actor.fullName());
@@ -282,16 +276,12 @@ public class EnforcementController {
     ) {
         DirectiveEntity d = directiveRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Directive not found: " + id));
-        if (actor.isInstitutionRole()) {
-            if (actor.role() == RoleKey.INSTITUTION_VIEWER
-                    || !d.getInstitutionId().equals(actor.portalInstitutionId())) {
-                throw new ForbiddenActionException("respond-enforcement", actor.role().getKey(),
-                        "Not permitted to respond to this directive");
-            }
+        if (!actor.isInstitutionRole() || actor.role() == RoleKey.INSTITUTION_VIEWER
+                || !d.getInstitutionId().equals(actor.portalInstitutionId())) {
+            throw new ForbiddenActionException("respond-enforcement", actor.role().getKey(),
+                    "Only the addressed institution can respond to this directive");
         }
-        if (!PORTAL_VISIBLE_DIRECTIVE_STATUSES.contains(d.getStatus())) {
-            throw new BadRequestException("Directive must be issued before formal response");
-        }
+        Workflow.requireStatus("Directive", d.getReference(), d.getStatus(), "Issued", "Acknowledged");
         d.setStatus("Responded");
         d.setInstitutionRespPosition(req.position().trim());
         d.setInstitutionRespText(req.statement().trim());
@@ -316,7 +306,7 @@ public class EnforcementController {
             @AuthenticationPrincipal AuthenticatedActor actor,
             @Valid @RequestBody CreateSanctionRequest req
     ) {
-        actor.requireRegulator("propose-sanction");
+        SupervisoryAction.MANAGE_ENFORCEMENT.require(actor);
         InstitutionEntity inst = institutionRepository.findById(req.institutionId())
                 .orElseThrow(() -> new ResourceNotFoundException("Institution not found: " + req.institutionId()));
 
@@ -340,13 +330,11 @@ public class EnforcementController {
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        actor.requireRegulator("impose-sanction");
-        if (!ENFORCEMENT_APPROVAL_ROLES.contains(actor.role())) {
-            throw new ForbiddenActionException("impose-sanction", actor.role().getKey(),
-                    "Role " + actor.role().getKey() + " is not permitted to impose sanctions");
-        }
+        SupervisoryAction.APPROVE_ENFORCEMENT.require(actor);
         SanctionPenaltyEntity s = sanctionRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Sanction not found: " + id));
+        Workflow.requireStatus("Sanction", s.getReference(), s.getStatus(), "Proposed");
+        Workflow.requireDifferentActor(actor, s.getCreatedBy(), "impose-sanction");
         s.setStatus("Imposed");
         s.setImposedAt(Instant.now());
         s.setImposedByName(actor.fullName());
@@ -361,9 +349,10 @@ public class EnforcementController {
             @PathVariable UUID id,
             @Valid @RequestBody AppealSanctionRequest req
     ) {
-        actor.requireRegulator("record-sanction-appeal");
+        SupervisoryAction.MANAGE_ENFORCEMENT.require(actor);
         SanctionPenaltyEntity s = sanctionRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Sanction not found: " + id));
+        Workflow.requireStatus("Sanction", s.getReference(), s.getStatus(), "Imposed");
         s.setStatus("Appealed");
         s.setAppealNote(req.note().trim());
         SanctionPenaltyEntity saved = sanctionRepository.save(s);
@@ -376,13 +365,10 @@ public class EnforcementController {
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        actor.requireRegulator("lift-sanction");
-        if (!ENFORCEMENT_APPROVAL_ROLES.contains(actor.role())) {
-            throw new ForbiddenActionException("lift-sanction", actor.role().getKey(),
-                    "Role " + actor.role().getKey() + " is not permitted to lift sanctions");
-        }
+        SupervisoryAction.APPROVE_ENFORCEMENT.require(actor);
         SanctionPenaltyEntity s = sanctionRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Sanction not found: " + id));
+        Workflow.requireStatus("Sanction", s.getReference(), s.getStatus(), "Imposed", "Appealed");
         s.setStatus("Lifted");
         s.setLiftedAt(Instant.now());
         SanctionPenaltyEntity saved = sanctionRepository.save(s);
@@ -404,7 +390,7 @@ public class EnforcementController {
             @AuthenticationPrincipal AuthenticatedActor actor,
             @Valid @RequestBody AddWatchlistRequest req
     ) {
-        actor.requireRegulator("manage-watchlist");
+        SupervisoryAction.MANAGE_ENFORCEMENT.require(actor);
         InstitutionEntity inst = institutionRepository.findById(req.institutionId())
                 .orElseThrow(() -> new ResourceNotFoundException("Institution not found: " + req.institutionId()));
 
@@ -428,7 +414,7 @@ public class EnforcementController {
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        actor.requireRegulator("manage-watchlist");
+        SupervisoryAction.MANAGE_ENFORCEMENT.require(actor);
         WatchlistEntryEntity w = watchlistRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Watchlist entry not found: " + id));
         w.setActive(false);

@@ -210,7 +210,7 @@ class EndToEndPlatformTest {
         MvcResult docDownload = mockMvc.perform(get("/api/v1/portal/documents/" + docId + "/download")
                         .header("Authorization", "Bearer " + portalToken))
                 .andExpect(status().isOk())
-                .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"board-aml-policy.pdf\""))
+                .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, org.hamcrest.Matchers.startsWith("attachment; filename=\"board-aml-policy.pdf\"")))
                 .andReturn();
         assertThat(docDownload.getResponse().getContentAsByteArray()).isEqualTo(portalDocBytes);
 
@@ -231,7 +231,7 @@ class EndToEndPlatformTest {
         MvcResult retDownload = mockMvc.perform(get("/api/v1/returns/00000040-0001-4001-a040-000000000001/download")
                         .header("Authorization", "Bearer " + directorToken))
                 .andExpect(status().isOk())
-                .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"MCB-AML01-Oct26.csv\""))
+                .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, org.hamcrest.Matchers.startsWith("attachment; filename=\"MCB-AML01-Oct26.csv\"")))
                 .andReturn();
         assertThat(retDownload.getResponse().getContentAsByteArray()).isEqualTo(returnBytes);
 

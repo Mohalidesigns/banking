@@ -1,5 +1,7 @@
 package com.banking.backend.examination;
 
+import com.banking.backend.common.security.Workflow;
+import com.banking.backend.common.security.SupervisoryAction;
 import com.banking.backend.admin.AuditService;
 import com.banking.backend.auth.AuthenticatedActor;
 import com.banking.backend.common.exception.ResourceNotFoundException;
@@ -49,6 +51,9 @@ public class ExaminationController {
             String scopeSummary
     ) {}
 
+    static final String[] STAGES = {"Planning", "Pre-Examination", "Fieldwork", "Reporting", "Exit Meeting", "Follow-up", "Closed"};
+    static final String[] STATUSES = {"Scheduled", "In Progress", "Overdue", "On Hold", "Completed", "Closed"};
+
     public record StageUpdateRequest(@NotBlank String stage, @NotBlank String status) {}
 
     @GetMapping
@@ -73,7 +78,7 @@ public class ExaminationController {
             @AuthenticationPrincipal AuthenticatedActor actor,
             @Valid @RequestBody CreateExamRequest req
     ) {
-        actor.requireRegulator("create-examination");
+        SupervisoryAction.CREATE_EXAMINATION.require(actor);
         InstitutionEntity inst = institutionRepository.findById(req.institutionId())
                 .orElseThrow(() -> new ResourceNotFoundException("Institution not found: " + req.institutionId()));
 
@@ -102,11 +107,15 @@ public class ExaminationController {
             @PathVariable UUID id,
             @Valid @RequestBody StageUpdateRequest req
     ) {
-        actor.requireRegulator("manage-examination");
+        SupervisoryAction.MANAGE_EXAMINATION_STAGE.require(actor);
         ExaminationEntity e = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Examination not found: " + id));
-        e.setStage(req.stage().trim());
-        e.setStatus(req.status().trim());
+        if ("Completed".equalsIgnoreCase(e.getStatus()) || "Closed".equalsIgnoreCase(e.getStatus())) {
+            throw new com.banking.backend.common.exception.ConflictException(
+                    "Examination " + e.getReference() + " is " + e.getStatus() + " and can no longer change stage");
+        }
+        e.setStage(Workflow.requireOneOf("stage", req.stage(), STAGES));
+        e.setStatus(Workflow.requireOneOf("status", req.status(), STATUSES));
         ExaminationEntity saved = repository.save(e);
         auditService.record(actor, "EXAMINATION_STAGE_UPDATED", "Examination", saved.getId().toString(),
                 saved.getReference() + " -> " + saved.getStage());

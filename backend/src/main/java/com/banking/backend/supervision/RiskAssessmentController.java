@@ -1,5 +1,7 @@
 package com.banking.backend.supervision;
 
+import com.banking.backend.common.security.Workflow;
+import com.banking.backend.common.security.SupervisoryAction;
 import com.banking.backend.admin.AuditService;
 import com.banking.backend.auth.AuthenticatedActor;
 import com.banking.backend.auth.RoleKey;
@@ -32,12 +34,6 @@ import java.util.UUID;
 @RequestMapping("/api/v1/risk-assessments")
 public class RiskAssessmentController {
 
-    private static final Set<RoleKey> APPROVAL_TIERS = Set.of(
-            RoleKey.DIRECTOR_OF_SUPERVISION,
-            RoleKey.DEPUTY_DIRECTOR,
-            RoleKey.ASSISTANT_DIRECTOR,
-            RoleKey.SUPERVISORY_TEAM_LEAD
-    );
 
     private final RiskAssessmentRepository repository;
     private final RiskMethodologyRepository methodologyRepository;
@@ -106,7 +102,7 @@ public class RiskAssessmentController {
             @AuthenticationPrincipal AuthenticatedActor actor,
             @Valid @RequestBody CreateAssessmentRequest req
     ) {
-        actor.requireRegulator("create-assessment");
+        SupervisoryAction.SUBMIT_ASSESSMENT.require(actor);
         InstitutionEntity inst = institutionRepository.findById(req.institutionId())
                 .orElseThrow(() -> new ResourceNotFoundException("Institution not found: " + req.institutionId()));
         RiskMethodologyEntity meth = methodologyRepository.findById(req.methodologyId())
@@ -115,6 +111,8 @@ public class RiskAssessmentController {
             throw new BadRequestException("Only Approved methodologies can be used");
         }
 
+        requireScore("inherentScore", req.inherentScore());
+        requireScore("controlScore", req.controlScore());
         BigDecimal inherent = req.inherentScore() != null ? req.inherentScore() : BigDecimal.valueOf(3.0);
         BigDecimal control = req.controlScore() != null ? req.controlScore() : BigDecimal.valueOf(3.0);
         BigDecimal composite = inherent.multiply(BigDecimal.valueOf(0.65))
@@ -155,14 +153,21 @@ public class RiskAssessmentController {
         return saved;
     }
 
+    private static void requireScore(String field, BigDecimal score) {
+        if (score != null && (score.compareTo(BigDecimal.ONE) < 0 || score.compareTo(BigDecimal.valueOf(5)) > 0)) {
+            throw new BadRequestException(field + " must be between 1 and 5");
+        }
+    }
+
     @PostMapping("/{id}/submit")
     public RiskAssessmentEntity submit(
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        actor.requireRegulator("submit-assessment");
+        SupervisoryAction.SUBMIT_ASSESSMENT.require(actor);
         RiskAssessmentEntity e = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Risk assessment not found: " + id));
+        Workflow.requireStatus("Risk assessment", e.getReference(), e.getStatus(), "In Progress");
         e.setStatus("In Review");
         RiskAssessmentEntity saved = repository.save(e);
         auditService.record(actor, "RISK_ASSESSMENT_SUBMITTED", "RiskAssessment", saved.getId().toString(),
@@ -176,13 +181,11 @@ public class RiskAssessmentController {
             @PathVariable UUID id,
             @RequestBody(required = false) DecisionRequest req
     ) {
-        actor.requireRegulator("approve-assessment");
-        if (!APPROVAL_TIERS.contains(actor.role())) {
-            throw new ForbiddenActionException("approve-assessment", actor.role().getKey(),
-                    "Role " + actor.role().getKey() + " is not permitted to approve risk assessments");
-        }
+        SupervisoryAction.APPROVE_ASSESSMENT.require(actor);
         RiskAssessmentEntity e = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Risk assessment not found: " + id));
+        Workflow.requireStatus("Risk assessment", e.getReference(), e.getStatus(), "In Review");
+        Workflow.requireDifferentActor(actor, e.getCreatedBy(), "approve-assessment");
         e.setStatus("Approved");
         e.setReviewerName(actor.fullName());
         RiskAssessmentEntity saved = repository.save(e);
@@ -197,13 +200,10 @@ public class RiskAssessmentController {
             @PathVariable UUID id,
             @RequestBody(required = false) DecisionRequest req
     ) {
-        actor.requireRegulator("approve-assessment");
-        if (!APPROVAL_TIERS.contains(actor.role())) {
-            throw new ForbiddenActionException("approve-assessment", actor.role().getKey(),
-                    "Role " + actor.role().getKey() + " is not permitted to return risk assessments");
-        }
+        SupervisoryAction.APPROVE_ASSESSMENT.require(actor);
         RiskAssessmentEntity e = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Risk assessment not found: " + id));
+        Workflow.requireStatus("Risk assessment", e.getReference(), e.getStatus(), "In Review");
         e.setStatus("In Progress");
         e.setReviewerName(actor.fullName());
         RiskAssessmentEntity saved = repository.save(e);

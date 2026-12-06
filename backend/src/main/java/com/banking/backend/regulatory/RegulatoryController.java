@@ -1,5 +1,7 @@
 package com.banking.backend.regulatory;
 
+import com.banking.backend.common.security.Workflow;
+import com.banking.backend.common.security.SupervisoryAction;
 import com.banking.backend.admin.AuditService;
 import com.banking.backend.auth.AuthenticatedActor;
 import com.banking.backend.auth.RoleKey;
@@ -90,10 +92,9 @@ public class RegulatoryController {
             @AuthenticationPrincipal AuthenticatedActor actor,
             @Valid @RequestBody CreateFrameworkRequest req
     ) {
-        actor.requireRegulator("manage-regulatory-frameworks");
+        SupervisoryAction.MANAGE_FRAMEWORKS.require(actor);
         String code = req.code().trim().toUpperCase();
-        boolean exists = frameworkRepository.findAllByOrderByCodeAsc().stream()
-                .anyMatch(f -> f.getCode().equalsIgnoreCase(code));
+        boolean exists = frameworkRepository.existsByCodeIgnoreCase(code);
         if (exists) {
             throw new ConflictException("Framework code already exists: " + code);
         }
@@ -123,7 +124,7 @@ public class RegulatoryController {
             @PathVariable UUID id,
             @Valid @RequestBody UpdateObligationStatusRequest req
     ) {
-        actor.requireRegulator("update-regulatory-obligation");
+        SupervisoryAction.MANAGE_OBLIGATIONS.require(actor);
         RegulatoryObligationEntity ob = obligationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Obligation not found: " + id));
         ob.setComplianceStatus(req.complianceStatus().trim());
@@ -148,7 +149,7 @@ public class RegulatoryController {
             @AuthenticationPrincipal AuthenticatedActor actor,
             @Valid @RequestBody CreateCorrespondenceRequest req
     ) {
-        actor.requireRegulator("create-correspondence");
+        SupervisoryAction.MANAGE_CORRESPONDENCE.require(actor);
         InstitutionEntity inst = institutionRepository.findById(req.institutionId())
                 .orElseThrow(() -> new ResourceNotFoundException("Institution not found: " + req.institutionId()));
 
@@ -175,9 +176,11 @@ public class RegulatoryController {
             @AuthenticationPrincipal AuthenticatedActor actor,
             @PathVariable UUID id
     ) {
-        actor.requireRegulator("issue-correspondence");
+        SupervisoryAction.APPROVE_CORRESPONDENCE.require(actor);
         CorrespondenceEntity c = correspondenceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Correspondence not found: " + id));
+        Workflow.requireStatus("Correspondence", c.getReference(), c.getStatus(), "Draft");
+        Workflow.requireDifferentActor(actor, c.getCreatedBy(), "issue-correspondence");
         c.setStatus("Issued");
         c.setIssuedByName(actor.fullName());
         CorrespondenceEntity saved = correspondenceRepository.save(c);
@@ -193,16 +196,12 @@ public class RegulatoryController {
     ) {
         CorrespondenceEntity c = correspondenceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Correspondence not found: " + id));
-        if (actor.isInstitutionRole()) {
-            if (actor.role() == RoleKey.INSTITUTION_VIEWER
-                    || !c.getInstitutionId().equals(actor.portalInstitutionId())) {
-                throw new ForbiddenActionException("acknowledge-communication", actor.role().getKey(),
-                        "Not permitted to acknowledge this correspondence");
-            }
+        if (!actor.isInstitutionRole() || actor.role() == RoleKey.INSTITUTION_VIEWER
+                || !c.getInstitutionId().equals(actor.portalInstitutionId())) {
+            throw new ForbiddenActionException("acknowledge-communication", actor.role().getKey(),
+                    "Only the addressed institution can acknowledge this correspondence");
         }
-        if (!PORTAL_VISIBLE_CORRESPONDENCE_STATUSES.contains(c.getStatus())) {
-            throw new BadRequestException("Correspondence must be issued before acknowledgement");
-        }
+        Workflow.requireStatus("Correspondence", c.getReference(), c.getStatus(), "Issued");
         c.setStatus("Acknowledged");
         c.setAcknowledgedAt(Instant.now());
         CorrespondenceEntity saved = correspondenceRepository.save(c);
@@ -219,16 +218,12 @@ public class RegulatoryController {
     ) {
         CorrespondenceEntity c = correspondenceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Correspondence not found: " + id));
-        if (actor.isInstitutionRole()) {
-            if (actor.role() == RoleKey.INSTITUTION_VIEWER
-                    || !c.getInstitutionId().equals(actor.portalInstitutionId())) {
-                throw new ForbiddenActionException("respond-information-request", actor.role().getKey(),
-                        "Not permitted to respond to this correspondence");
-            }
+        if (!actor.isInstitutionRole() || actor.role() == RoleKey.INSTITUTION_VIEWER
+                || !c.getInstitutionId().equals(actor.portalInstitutionId())) {
+            throw new ForbiddenActionException("respond-information-request", actor.role().getKey(),
+                    "Only the addressed institution can respond to this correspondence");
         }
-        if (!PORTAL_VISIBLE_CORRESPONDENCE_STATUSES.contains(c.getStatus())) {
-            throw new BadRequestException("Correspondence must be issued before responding");
-        }
+        Workflow.requireStatus("Correspondence", c.getReference(), c.getStatus(), "Issued", "Acknowledged");
         c.setStatus("Responded");
         c.setResponseText(req.responseText().trim());
         c.setRespondedAt(Instant.now());

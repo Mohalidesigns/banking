@@ -1,5 +1,7 @@
 package com.banking.backend.institution;
 
+import com.banking.backend.common.security.Workflow;
+import com.banking.backend.common.security.SupervisoryAction;
 import com.banking.backend.admin.AuditService;
 import com.banking.backend.auth.AuthenticatedActor;
 import com.banking.backend.common.exception.ConflictException;
@@ -84,7 +86,7 @@ public class InstitutionService {
 
     @Transactional
     public InstitutionDto create(AuthenticatedActor actor, CreateInstitutionRequest req) {
-        actor.requireRegulator("create-institution");
+        SupervisoryAction.CREATE_INSTITUTION.require(actor);
         if (repository.existsByCodeIgnoreCase(req.code().trim())) {
             throw new ConflictException("Institution code already exists: " + req.code());
         }
@@ -133,7 +135,7 @@ public class InstitutionService {
 
     @Transactional
     public InstitutionDto assignTeam(AuthenticatedActor actor, UUID id, AssignTeamRequest req) {
-        actor.requireRegulator("assign-team");
+        SupervisoryAction.ASSIGN_TEAM.require(actor);
         InstitutionEntity e = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Institution not found: " + id));
         e.setTeamId(req.teamId());

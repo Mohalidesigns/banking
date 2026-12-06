@@ -1,0 +1,25 @@
+-- M1: record the creating user on every auditable record (maker-checker support).
+ALTER TABLE app_users ADD COLUMN created_by UUID;
+ALTER TABLE corrective_action_plans ADD COLUMN created_by UUID;
+ALTER TABLE correspondence_items ADD COLUMN created_by UUID;
+ALTER TABLE early_warning_alerts ADD COLUMN created_by UUID;
+ALTER TABLE enforcement_cases ADD COLUMN created_by UUID;
+ALTER TABLE examinations ADD COLUMN created_by UUID;
+ALTER TABLE institution_documents ADD COLUMN created_by UUID;
+ALTER TABLE institutions ADD COLUMN created_by UUID;
+ALTER TABLE jurisdictions ADD COLUMN created_by UUID;
+ALTER TABLE portal_messages ADD COLUMN created_by UUID;
+ALTER TABLE regulatory_directives ADD COLUMN created_by UUID;
+ALTER TABLE regulatory_frameworks ADD COLUMN created_by UUID;
+ALTER TABLE regulatory_obligations ADD COLUMN created_by UUID;
+ALTER TABLE return_submissions ADD COLUMN created_by UUID;
+ALTER TABLE risk_assessments ADD COLUMN created_by UUID;
+ALTER TABLE sanction_penalties ADD COLUMN created_by UUID;
+ALTER TABLE specialist_assessments ADD COLUMN created_by UUID;
+ALTER TABLE stress_test_runs ADD COLUMN created_by UUID;
+ALTER TABLE supervisory_findings ADD COLUMN created_by UUID;
+ALTER TABLE supervisory_plans ADD COLUMN created_by UUID;
+ALTER TABLE supervisory_reports ADD COLUMN created_by UUID;
+ALTER TABLE supervisory_teams ADD COLUMN created_by UUID;
+ALTER TABLE watchlist_entries ADD COLUMN created_by UUID;
+ALTER TABLE work_queue_items ADD COLUMN created_by UUID;
