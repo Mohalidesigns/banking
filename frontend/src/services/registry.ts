@@ -41,7 +41,7 @@ import type { QueueCountsService, SupervisionReadService } from '@/services/cont
 import type { EarlyWarningService, SurveillanceService } from '@/services/contracts/SurveillanceService'
 import type { WorkQueueService } from '@/services/contracts/WorkQueueService'
 
-import { createApiAdminService } from '@/services/api/ApiAdminService'
+import { ApiAdminService } from '@/services/api/ApiAdminService'
 import { ApiAuthService } from '@/services/api/ApiAuthService'
 import { ApiDashboardService } from '@/services/api/ApiDashboardService'
 import { ApiEarlyWarningService } from '@/services/api/ApiEarlyWarningService'
@@ -50,7 +50,7 @@ import { ApiEvidenceService } from '@/services/api/ApiEvidenceService'
 import { ApiExaminationService } from '@/services/api/ApiExaminationService'
 import { ApiFindingService } from '@/services/api/ApiFindingService'
 import { ApiInstitutionService } from '@/services/api/ApiInstitutionService'
-import { createApiIntelligenceService } from '@/services/api/ApiIntelligenceService'
+import { ApiIntelligenceService } from '@/services/api/ApiIntelligenceService'
 import { ApiNotificationService } from '@/services/api/ApiNotificationService'
 import { ApiPlanService } from '@/services/api/ApiPlanService'
 import { createApiPortalService } from '@/services/api/ApiPortalService'
@@ -114,7 +114,7 @@ export const authService: AuthService = USE_LIVE_API
   : new MockAuthService()
 
 export const adminService: AdminService = USE_LIVE_API
-  ? createApiAdminService(new MockAdminService())
+  ? new ApiAdminService()
   : new MockAdminService()
 
 export const dashboardService: DashboardService = USE_LIVE_API
@@ -212,7 +212,7 @@ export const enforcementService: EnforcementService = USE_LIVE_API
   : new MockEnforcementService()
 
 export const intelligenceService: IntelligenceService = USE_LIVE_API
-  ? createApiIntelligenceService(new MockIntelligenceService())
+  ? new ApiIntelligenceService()
   : new MockIntelligenceService()
 
 export const portalService: PortalService = USE_LIVE_API
