@@ -55,13 +55,13 @@ import { ApiNotificationService } from '@/services/api/ApiNotificationService'
 import { ApiPlanService } from '@/services/api/ApiPlanService'
 import { createApiPortalService } from '@/services/api/ApiPortalService'
 import {
-  createApiIndicatorCatalogueService,
-  createApiStressTestingService,
+  ApiIndicatorCatalogueService,
+  ApiStressTestingService,
 } from '@/services/api/ApiPrudentialService'
 import {
-  createApiCorrespondenceService,
-  createApiFrameworkService,
-  createApiObligationService,
+  ApiCorrespondenceService,
+  ApiFrameworkService,
+  ApiObligationService,
 } from '@/services/api/ApiRegulatoryService'
 import { ApiRemediationService } from '@/services/api/ApiRemediationService'
 import { ApiReturnsService } from '@/services/api/ApiReturnsService'
@@ -184,23 +184,23 @@ export const creditQualityService: CreditQualityService = new MockCreditQualityS
 export const liquidityTreasuryService: LiquidityTreasuryService = new MockLiquidityTreasuryService()
 
 export const stressTestingService: StressTestingService = USE_LIVE_API
-  ? createApiStressTestingService(new MockStressTestingService())
+  ? new ApiStressTestingService()
   : new MockStressTestingService()
 
 export const indicatorCatalogueService: IndicatorCatalogueService = USE_LIVE_API
-  ? createApiIndicatorCatalogueService(new MockIndicatorCatalogueService())
+  ? new ApiIndicatorCatalogueService()
   : new MockIndicatorCatalogueService()
 
 export const frameworkService: FrameworkService = USE_LIVE_API
-  ? createApiFrameworkService(new MockFrameworkService())
+  ? new ApiFrameworkService()
   : new MockFrameworkService()
 
 export const obligationService: ObligationService = USE_LIVE_API
-  ? createApiObligationService(new MockObligationService())
+  ? new ApiObligationService()
   : new MockObligationService()
 
 export const correspondenceService: CorrespondenceService = USE_LIVE_API
-  ? createApiCorrespondenceService(new MockCorrespondenceService())
+  ? new ApiCorrespondenceService()
   : new MockCorrespondenceService()
 
 export const specialistService: SpecialistService = USE_LIVE_API
