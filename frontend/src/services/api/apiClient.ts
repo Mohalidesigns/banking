@@ -34,9 +34,9 @@ export function resolveDemoAuthEnabled(env: ClientEnvShape): boolean {
 
 export const USE_LIVE_API = resolveUseLiveApi(import.meta.env)
 export const DEMO_AUTH_ENABLED = resolveDemoAuthEnabled(import.meta.env)
+const RAW_API_BASE = import.meta.env.VITE_API_BASE_URL as string | undefined
 export const API_BASE_URL =
-  (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/+$/, '') ||
-  'http://localhost:8080'
+  RAW_API_BASE !== undefined ? RAW_API_BASE.replace(/\/+$/, '') : 'http://localhost:8080'
 
 export function getAccessToken(): string | null {
   try {
