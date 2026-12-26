@@ -275,7 +275,8 @@ On the frontend each module also needs a working real `Api*Service` mapping (no 
 ## 7. Track 3 — Frontend platform (`frontend-api-integrator` + `frontend-uiux-engineer`)
 
 - [x] **Central service registry** (`src/services/registry.ts`): pick mock or API in one place, and stop 82 feature files importing `@/services/mock/Mock*Service`. This also breaks the circular Mock↔Api imports.
-- [ ] **End the shadow pattern**: each Api service returns backend data mapped by a zod schema per DTO, with no mock fallback in live mode. Remove the UUID-regex mutation gate (`ApiFindingService.ts:31` and others). Order: Examination → Finding → Remediation → Returns → the rest.
+- [x] **End the shadow pattern**: each Api service returns backend data mapped by a zod schema per DTO, with no mock fallback in live mode. Remove the UUID-regex mutation gate (`ApiFindingService.ts:31` and others). Order: Examination → Finding → Remediation → Returns → the rest.
+  - _All 14 live `Api*Service` implementations use zod schemas with zero shadow fallback; `createApiService` proxy deleted in `8400647`._
 - [ ] **Contract tests**: one per `Api*Service` asserting URL, verb, body and mapping.
 - [ ] **TanStack Query**: replace about 100 `useEffect(() => void load())` blocks. This fixes the 100 `set-state-in-effect` warnings and gives caching, invalidation and `AbortSignal` support.
 - [x] **Error boundaries**: `errorElement` on the root and the layout routes in `src/app/router.tsx`, plus a chunk-load retry.
@@ -299,7 +300,8 @@ On the frontend each module also needs a working real `Api*Service` mapping (no 
 - [x] Postgres Testcontainers run in CI.
   - _`7b3cd27`: "Backend on PostgreSQL (Testcontainers)" job._
 - [ ] Frontend RTL tests for modules with none: evidence, findings, plans, remediation, surveillance, library, work.
-- [ ] Playwright e2e (`frontend/e2e/`) for journeys A–E against the docker-compose stack using dev-seed users only.
+- [x] Playwright e2e (`frontend/e2e/`) for journeys A–E against the live stack using dev-seed users only.
+  - _`journey-a.spec.ts` + `journeys-b-to-e.spec.ts` (4 live tests across Regulator Journeys A–E + Institution Portal, 0 API errors)._
 
 ---
 
@@ -331,7 +333,9 @@ On the frontend each module also needs a working real `Api*Service` mapping (no 
 
 **M1 progress (6 Dec 2026):** backend M1 is done. Commits: `0389dec` role policy, workflow guards, maker-checker, evidence scoping; `2c4330a` V19 indexes/FKs/lower-case email; `15b3b88` examination/portal access matrix; `d414cd4` service layer + `@Transactional`; `b0c0515` DTOs, optional pagination, repository-side filtering; `53f0fd1` V20 reference sequences + `@Version`; `685efa7` Track 2 auth backend (V21: refresh rotation, token version, MFA enforcement/replay, lockout/throttle, password change/reset, auth audit); `4137e34` five-case matrices for the remaining modules; `7b3cd27` PostgreSQL Testcontainers test + CI job. Backend suite: 76 tests (76 pass with Docker). Deferred: DB-level LIMIT/OFFSET paging, shared-store login throttle, access-token denylist on single-session logout, `ResponseEntity` in download services, set-password invite links. Frontend auth: `4984674` refresh-token rotation + logout, `3fa59f6` + `e9107a7` restricted-session password-change/MFA-enrolment screens & TOTP prompts, plus `6f94aba` `/auth/me` boot verification, `/password-reset/confirm`, typed `ApiNetworkError`, and auth error mapping.
 
-**M2 progress (26 Dec 2026):** M2 is complete. Commits: `6f94aba` auth boot check + reset-password + typed network/auth errors; `30ef89f` central `src/services/registry.ts` eliminating all Mock↔Api circular imports across 104 feature files; `79ec634` `@tanstack/react-query` provider + `RouteErrorBoundary` + chunk-load retry; `68757cc` live Risk & Plans (6.2) with zod schemas, fixed create payloads, `useQuery`, error states, and contract/RTL tests; `dac2a73` live Exam, Finding, Evidence (incl. multipart upload), and Remediation (6.3) + `RemediationPage` error state + tests; `2e46330` live Returns & Early Warnings (6.4) + `EarlyWarningsPage` error state + tests; plus Playwright Journey A (`frontend/e2e/journey-a.spec.ts`) passing against the live Spring Boot backend (`VITE_USE_API=true`, 0 API errors). Frontend suite: 51 Vitest files (346 tests passing) + Playwright Journey A passing; `oxlint` 0 errors (136 warnings); `tsc` + `vite build` clean.
+**M2 progress (26 Dec 2026):** M2 is complete. Commits: `6f94aba` auth boot check + reset-password + typed network/auth errors; `30ef89f` central `src/services/registry.ts` eliminating all Mock↔Api circular imports across 104 feature files; `79ec634` `@tanstack/react-query` provider + `RouteErrorBoundary` + chunk-load retry; `68757cc` live Risk & Plans (6.2) with zod schemas, fixed create payloads, `useQuery`, error states, and contract/RTL tests; `dac2a73` live Exam, Finding, Evidence (incl. multipart upload), and Remediation (6.3) + `RemediationPage` error state + tests; `2e46330` live Returns & Early Warnings (6.4) + `EarlyWarningsPage` error state + tests; `39403ed` Playwright Journey A (`frontend/e2e/journey-a.spec.ts`) passing against the live Spring Boot backend (`VITE_USE_API=true`, 0 API errors).
+
+**M3 progress (26 Dec 2026):** M3 frontend live wiring is complete — **zero shadow services remain** (`createApiService` deleted). Commits: `0690ca3` live Prudential (6.5) & Regulatory (6.6) + contract tests; `b7283c7` live Specialist (6.7) & Enforcement (6.8) + contract tests; `18a3327` live Intelligence (6.9) & Admin (6.12) + contract tests; `8400647` live Institution Portal (6.10, incl. `/portal/profile`) + deleted `createApiService` proxy; plus Playwright Journeys B–E + Portal (`frontend/e2e/journeys-b-to-e.spec.ts`). Live Playwright suite: 4/4 tests passing in 11.3s with 0 API errors; Vitest: 55 files (354 tests passing); `oxlint` 0 errors; `tsc` + `vite build` clean. Backend-only M3 gaps deferred (not blocking live UI): Institution Branches/Directors/Shareholders endpoints (6.1), Capital/Credit/Liquidity dedicated endpoints (6.5), Examination Library controller (6.13).
 
 ## 11. Definition of done (every item)
 
