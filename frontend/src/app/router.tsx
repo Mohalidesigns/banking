@@ -8,17 +8,30 @@ import { ChangePasswordPage } from '@/features/auth/ChangePasswordPage'
 import { MfaSetupPage } from '@/features/auth/MfaSetupPage'
 import { CHANGE_PASSWORD_PATH, MFA_SETUP_PATH } from '@/features/auth/requiredAction'
 import { NotFoundPage } from '@/features/errors/NotFoundPage'
+import { RouteErrorBoundary, isChunkLoadError } from '@/features/errors/RouteErrorBoundary'
 import { AuthLayout } from '@/layouts/AuthLayout'
 import { InstitutionPortalLayout } from '@/layouts/InstitutionPortalLayout'
 import { RegulatorLayout } from '@/layouts/RegulatorLayout'
 import type { RouteHandle } from '@/app/handle'
+
+/** Retries a dynamic chunk import once before letting the route error boundary handle it. */
+async function importWithRetry<T>(loader: () => Promise<T>): Promise<T> {
+  try {
+    return await loader()
+  } catch (err) {
+    if (isChunkLoadError(err)) {
+      return await loader()
+    }
+    throw err
+  }
+}
 
 function lazyPage<T extends Record<string, unknown>, K extends keyof T>(
   loader: () => Promise<T>,
   exportName: K,
 ) {
   return async () => {
-    const mod = await loader()
+    const mod = await importWithRetry(loader)
     return { Component: mod[exportName] as ComponentType }
   }
 }
@@ -31,11 +44,15 @@ function lazyPage<T extends Record<string, unknown>, K extends keyof T>(
  * Phase 7: all feature screens are route-level code-split via `lazy`.
  */
 export const router = createBrowserRouter([
+  {
+    errorElement: <RouteErrorBoundary />,
+    children: [
   { path: '/', element: <Navigate to="/app/dashboard" replace /> },
 
   // Auth
   {
     element: <AuthLayout />,
+    errorElement: <RouteErrorBoundary />,
     children: [
       { path: '/login', element: <LoginPage /> },
       { path: '/forgot-password', element: <ForgotPasswordPage /> },
@@ -50,6 +67,7 @@ export const router = createBrowserRouter([
   {
     path: '/app',
     element: <RegulatorLayout />,
+    errorElement: <RouteErrorBoundary />,
     children: [
       {
         index: true,
@@ -450,6 +468,7 @@ export const router = createBrowserRouter([
   {
     path: '/portal',
     element: <InstitutionPortalLayout />,
+    errorElement: <RouteErrorBoundary />,
     children: [
       { index: true, element: <Navigate to="/portal/dashboard" replace /> },
       {
@@ -506,4 +525,6 @@ export const router = createBrowserRouter([
   },
 
   { path: '*', element: <NotFoundPage /> },
+    ],
+  },
 ])

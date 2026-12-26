@@ -275,7 +275,7 @@ On the frontend each module also needs a working real `Api*Service` mapping (no 
 - [ ] **End the shadow pattern**: each Api service returns backend data mapped by a zod schema per DTO, with no mock fallback in live mode. Remove the UUID-regex mutation gate (`ApiFindingService.ts:31` and others). Order: Examination → Finding → Remediation → Returns → the rest.
 - [ ] **Contract tests**: one per `Api*Service` asserting URL, verb, body and mapping.
 - [ ] **TanStack Query**: replace about 100 `useEffect(() => void load())` blocks. This fixes the 100 `set-state-in-effect` warnings and gives caching, invalidation and `AbortSignal` support.
-- [ ] **Error boundaries**: `errorElement` on the root and the layout routes in `src/app/router.tsx`, plus a chunk-load retry.
+- [x] **Error boundaries**: `errorElement` on the root and the layout routes in `src/app/router.tsx`, plus a chunk-load retry.
 - [ ] **Shared components**: `DescriptionList` (replaces `DrawerTerm`, `Field` and `Section` copies), `PermissionNote`, and one `utils/statusTone.ts` instead of about 42 local `*_TONE` maps.
 - [ ] **Split the 28 files over 600 LOC** (listed per module above).
 - [ ] **Accessibility**: move the 19 raw `<table>`s to `DataTable` or proper semantics; give charts a text summary or a data-table fallback; add axe checks to the RTL and e2e suites.
