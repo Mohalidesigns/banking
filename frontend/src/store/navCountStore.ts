@@ -1,7 +1,6 @@
 import { create } from 'zustand'
 import type { NavCounts } from '@/services/contracts/SupervisionReadService'
-import { queueCountsService } from '@/services/mock/MockSupervisionReadService'
-
+import { queueCountsService } from '@/services/registry'
 /**
  * Live sidebar queue counts (Spec §3.2). Fetched through the
  * QueueCountsService contract over the mock repositories — the numbers in

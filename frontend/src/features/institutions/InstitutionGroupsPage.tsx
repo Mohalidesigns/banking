@@ -11,7 +11,7 @@ import { Drawer } from '@/components/ui/Drawer'
 import { Modal } from '@/components/ui/Modal'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { can } from '@/config/roles'
-import { institutionService } from '@/services/mock/MockInstitutionService'
+import { institutionService } from '@/services/registry'
 import { useSessionStore } from '@/store/sessionStore'
 import type { Institution, InstitutionGroup } from '@/types/institution'
 

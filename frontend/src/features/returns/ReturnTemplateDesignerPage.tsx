@@ -22,7 +22,7 @@ import { Modal } from '@/components/ui/Modal'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { can } from '@/config/roles'
 import { useActor } from '@/hooks/useActor'
-import { returnTemplateService } from '@/services/mock/MockReturnsService'
+import { returnTemplateService } from '@/services/registry'
 import { DemoPermissionError } from '@/services/contracts/errors'
 import type {
   ReturnDefinition,

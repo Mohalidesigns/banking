@@ -17,7 +17,7 @@ import {
   SystemicEntryDetail,
   SYSTEMIC_STATUS_TONES,
 } from '@/features/intelligence/panels'
-import { intelligenceService } from '@/services/mock/MockIntelligenceService'
+import { intelligenceService } from '@/services/registry'
 import type { MacroprudentialScenario, SystemicRiskEntry } from '@/types/intelligence'
 import { formatDate } from '@/utils/datetime'
 import { cx } from '@/utils/cx'

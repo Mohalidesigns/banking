@@ -4,7 +4,7 @@ import { Select } from '@/components/forms/FormControls'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import type { SupervisoryTeamOption } from '@/services/contracts/InstitutionService'
-import { institutionService } from '@/services/mock/MockInstitutionService'
+import { institutionService } from '@/services/registry'
 import type { Institution } from '@/types/institution'
 
 /** Row-menu action: assign a supervisory team (Spec §5.4). Demo-only mutation. */

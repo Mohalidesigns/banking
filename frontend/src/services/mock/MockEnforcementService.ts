@@ -1,5 +1,3 @@
-import { USE_LIVE_API } from '@/services/api/apiClient'
-import { createApiEnforcementService } from '@/services/api/ApiEnforcementService'
 import { enforcementRepository } from '@/mocks/repositories/enforcementRepository'
 import { notificationRepository } from '@/mocks/repositories/notificationRepository'
 import type { ActorContext } from '@/types/common'
@@ -329,7 +327,3 @@ export class MockEnforcementService implements EnforcementService {
     return enforcementRepository.liftSanction(idOrRef, rationale, actor)
   }
 }
-
-export const enforcementService: EnforcementService = USE_LIVE_API
-  ? createApiEnforcementService(new MockEnforcementService())
-  : new MockEnforcementService()

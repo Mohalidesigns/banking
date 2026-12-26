@@ -19,7 +19,7 @@ import {
 } from '@/features/portal/panels'
 import { usePortalSession } from '@/features/portal/usePortalSession'
 import { can } from '@/config/roles'
-import { portalService } from '@/services/mock/MockPortalService'
+import { portalService } from '@/services/registry'
 import type { PortalInformationRequest } from '@/types/portal'
 import { formatDate } from '@/utils/datetime'
 import { cx } from '@/utils/cx'

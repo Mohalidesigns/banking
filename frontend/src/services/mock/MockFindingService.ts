@@ -1,5 +1,3 @@
-import { USE_LIVE_API } from '@/services/api/apiClient'
-import { createApiFindingService } from '@/services/api/ApiFindingService'
 import { findingRepository } from '@/mocks/repositories/findingRepository'
 import { notificationRepository } from '@/mocks/repositories/notificationRepository'
 import { workQueueRepository } from '@/mocks/repositories/workQueueRepository'
@@ -176,7 +174,3 @@ export class MockFindingService implements FindingService {
     return updated
   }
 }
-
-export const findingService: FindingService = USE_LIVE_API
-  ? createApiFindingService(new MockFindingService())
-  : new MockFindingService()

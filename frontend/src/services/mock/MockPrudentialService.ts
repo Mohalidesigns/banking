@@ -1,8 +1,3 @@
-import { USE_LIVE_API } from '@/services/api/apiClient'
-import {
-  createApiIndicatorCatalogueService,
-  createApiStressTestingService,
-} from '@/services/api/ApiPrudentialService'
 import { institutionRepository } from '@/mocks/repositories/institutionRepository'
 import { notificationRepository } from '@/mocks/repositories/notificationRepository'
 import { prudentialRepository } from '@/mocks/repositories/prudentialRepository'
@@ -155,7 +150,7 @@ function snapshotTrend(institutionId?: string): CapitalTrendPoint[] {
 // Capital adequacy (§8.1)
 // ---------------------------------------------------------------------------
 
-class MockCapitalAdequacyService implements CapitalAdequacyService {
+export class MockCapitalAdequacyService implements CapitalAdequacyService {
   async overview(query: PrudentialPeriodQuery = {}): Promise<CapitalOverview> {
     await latency()
     const all = prudentialRepository.capitalSubmissions()
@@ -365,7 +360,7 @@ function creditBooks(query: PrudentialPeriodQuery): CreditBook[] {
     .filter((b) => b.gross > 0)
 }
 
-class MockCreditQualityService implements CreditQualityService {
+export class MockCreditQualityService implements CreditQualityService {
   async overview(query: PrudentialPeriodQuery = {}): Promise<CreditOverview> {
     await latency()
     const books = creditBooks(query)
@@ -543,7 +538,7 @@ const LIQUIDITY_EXCEPTION_SUBMISSIONS: Record<string, string> = {
   'EXC-2026-005': 'SUB-2026-0142',
 }
 
-class MockLiquidityTreasuryService implements LiquidityTreasuryService {
+export class MockLiquidityTreasuryService implements LiquidityTreasuryService {
   async overview(query: PrudentialPeriodQuery = {}): Promise<LiquidityOverview> {
     await latency()
     const seeds = LIQUIDITY_SEEDS.filter(
@@ -832,13 +827,3 @@ export class MockIndicatorCatalogueService implements IndicatorCatalogueService 
     return updated
   }
 }
-
-export const capitalAdequacyService: CapitalAdequacyService = new MockCapitalAdequacyService()
-export const creditQualityService: CreditQualityService = new MockCreditQualityService()
-export const liquidityTreasuryService: LiquidityTreasuryService = new MockLiquidityTreasuryService()
-export const stressTestingService: StressTestingService = USE_LIVE_API
-  ? createApiStressTestingService(new MockStressTestingService())
-  : new MockStressTestingService()
-export const indicatorCatalogueService: IndicatorCatalogueService = USE_LIVE_API
-  ? createApiIndicatorCatalogueService(new MockIndicatorCatalogueService())
-  : new MockIndicatorCatalogueService()

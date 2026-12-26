@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { Modal } from '@/components/ui/Modal'
 import type { SupervisoryTeamOption } from '@/services/contracts/InstitutionService'
-import { institutionService } from '@/services/mock/MockInstitutionService'
+import { institutionService } from '@/services/registry'
 import type { Jurisdiction } from '@/types/auth'
 import {
   INSTITUTION_CATEGORIES,

@@ -1,11 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import {
-  capitalAdequacyService,
-  creditQualityService,
-  indicatorCatalogueService,
-  liquidityTreasuryService,
-  stressTestingService,
-} from '@/services/mock/MockPrudentialService'
+import { capitalAdequacyService, creditQualityService, indicatorCatalogueService, liquidityTreasuryService, stressTestingService } from '@/services/registry'
 import { resetAllDemoData } from '@/mocks/repositories/demoDataReset'
 import { STORY } from '@/mocks/fixtures/storyRefs'
 import { DemoPermissionError } from '@/services/contracts/errors'

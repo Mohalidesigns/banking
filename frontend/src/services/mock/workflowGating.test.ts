@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { findingService } from '@/services/mock/MockFindingService'
-import { remediationService } from '@/services/mock/MockRemediationService'
+import { findingService, remediationService } from '@/services/registry'
 import { resetAllDemoData } from '@/mocks/repositories/demoDataReset'
 import { FINDINGS } from '@/mocks/fixtures/supervision.fixture'
 import { DemoPermissionError } from '@/services/contracts/errors'

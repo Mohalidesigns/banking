@@ -1,5 +1,3 @@
-import { USE_LIVE_API } from '@/services/api/apiClient'
-import { createApiEvidenceService } from '@/services/api/ApiEvidenceService'
 import { evidenceRepository } from '@/mocks/repositories/evidenceRepository'
 import { notificationRepository } from '@/mocks/repositories/notificationRepository'
 import { workQueueRepository } from '@/mocks/repositories/workQueueRepository'
@@ -138,7 +136,3 @@ export class MockEvidenceService implements EvidenceService {
     evidenceRepository.recordAccess(evidenceId, actor.actorName, action)
   }
 }
-
-export const evidenceService: EvidenceService = USE_LIVE_API
-  ? createApiEvidenceService(new MockEvidenceService())
-  : new MockEvidenceService()

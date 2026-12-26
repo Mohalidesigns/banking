@@ -20,9 +20,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { ProgressBar } from '@/components/ui/Progress'
 import { Tabs, type TabItem } from '@/components/ui/Tabs'
 import { can } from '@/config/roles'
-import { directorService } from '@/services/mock/MockDirectorService'
-import { institutionService } from '@/services/mock/MockInstitutionService'
-import { supervisionReadService } from '@/services/mock/MockSupervisionReadService'
+import { directorService, institutionService, supervisionReadService } from '@/services/registry'
 import { useSessionStore } from '@/store/sessionStore'
 import type {
   ActivityEvent,

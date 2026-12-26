@@ -7,7 +7,7 @@ import { SpecialistDashboardView } from '@/features/specialist/SpecialistDashboa
 import { SpecialistRegisterView } from '@/features/specialist/SpecialistRegisterView'
 import { SpecialistAssessmentDetailView } from '@/features/specialist/SpecialistAssessmentDetailView'
 import { FindingsTable } from '@/features/specialist/panels'
-import { specialistService } from '@/services/mock/MockSpecialistService'
+import { specialistService } from '@/services/registry'
 import type { SupervisoryDomain } from '@/types/regulatory'
 import type { SpecialistDomainSpec, SpecialistFindingRow } from '@/types/specialist'
 

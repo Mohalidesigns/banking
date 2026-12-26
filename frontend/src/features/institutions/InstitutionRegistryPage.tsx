@@ -25,7 +25,7 @@ import { ImportInstitutionsModal } from '@/features/institutions/ImportInstituti
 import { InstitutionFormModal } from '@/features/institutions/InstitutionFormModal'
 import { InstitutionHistoryDrawer } from '@/features/institutions/InstitutionHistoryDrawer'
 import type { SupervisoryTeamOption } from '@/services/contracts/InstitutionService'
-import { institutionService } from '@/services/mock/MockInstitutionService'
+import { institutionService } from '@/services/registry'
 import { useSessionStore } from '@/store/sessionStore'
 import type { Jurisdiction } from '@/types/auth'
 import { INSTITUTION_CATEGORIES, type Institution } from '@/types/institution'

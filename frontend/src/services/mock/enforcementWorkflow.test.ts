@@ -1,7 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { enforcementService } from '@/services/mock/MockEnforcementService'
-import { findingService } from '@/services/mock/MockFindingService'
-import { remediationService } from '@/services/mock/MockRemediationService'
+import { enforcementService, findingService, remediationService } from '@/services/registry'
 import { resetAllDemoData } from '@/mocks/repositories/demoDataReset'
 import { FINDINGS } from '@/mocks/fixtures/supervision.fixture'
 import { ENFORCEMENT_CASE_ID_BY_REF, DIRECTIVE_ID_BY_REF, SANCTION_ID_BY_REF, CAP_ID_BY_REF, FINDING_ID_BY_REF } from '@/mocks/fixtures/storyRefs'

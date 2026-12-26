@@ -3,11 +3,7 @@ import { REQUIREMENT_ID_BY_CITATION, REGULATORY_STORY } from '@/mocks/fixtures/s
 import { notificationRepository } from '@/mocks/repositories/notificationRepository'
 import { resetAllDemoData } from '@/mocks/repositories/demoDataReset'
 import { DemoPermissionError } from '@/services/contracts/errors'
-import {
-  correspondenceService,
-  frameworkService,
-  obligationService,
-} from '@/services/mock/MockRegulatoryService'
+import { correspondenceService, frameworkService, obligationService } from '@/services/registry'
 import type { DemoRole } from '@/types/auth'
 import type { ActorContext } from '@/types/common'
 

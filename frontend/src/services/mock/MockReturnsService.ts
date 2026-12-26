@@ -1,5 +1,3 @@
-import { USE_LIVE_API } from '@/services/api/apiClient'
-import { createApiReturnsService } from '@/services/api/ApiReturnsService'
 import { institutionRepository } from '@/mocks/repositories/institutionRepository'
 import { notificationRepository } from '@/mocks/repositories/notificationRepository'
 import { returnsRepository } from '@/mocks/repositories/returnsRepository'
@@ -310,7 +308,7 @@ export class MockReturnsService implements ReturnsService {
   }
 }
 
-class MockReturnTemplateService implements ReturnTemplateService {
+export class MockReturnTemplateService implements ReturnTemplateService {
   async listDefinitions() {
     await latency()
     return returnsRepository.definitions()
@@ -391,8 +389,3 @@ class MockReturnTemplateService implements ReturnTemplateService {
     return returnsRepository.retireDefinition(id, actor)
   }
 }
-
-export const returnsService: ReturnsService = USE_LIVE_API
-  ? createApiReturnsService(new MockReturnsService())
-  : new MockReturnsService()
-export const returnTemplateService: ReturnTemplateService = new MockReturnTemplateService()

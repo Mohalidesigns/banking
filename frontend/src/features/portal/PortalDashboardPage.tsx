@@ -16,7 +16,7 @@ import { ProgressBar } from '@/components/ui/Progress'
 import { StatCard } from '@/components/ui/StatCard'
 import { PortalHonestyFooter, PortalPill, PortalSignInRequired, PortalStatusBadge } from '@/features/portal/panels'
 import { usePortalSession } from '@/features/portal/usePortalSession'
-import { portalService } from '@/services/mock/MockPortalService'
+import { portalService } from '@/services/registry'
 import type { PortalDashboard } from '@/types/portal'
 import { formatDate } from '@/utils/datetime'
 

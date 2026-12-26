@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { resetAllDemoData } from '@/mocks/repositories/demoDataReset'
 import { notificationRepository } from '@/mocks/repositories/notificationRepository'
 import { DemoPermissionError } from '@/services/contracts/errors'
-import { specialistService } from '@/services/mock/MockSpecialistService'
+import { specialistService } from '@/services/registry'
 import type { DemoRole } from '@/types/auth'
 import type { ActorContext } from '@/types/common'
 

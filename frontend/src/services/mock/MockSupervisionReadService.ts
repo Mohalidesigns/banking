@@ -77,8 +77,6 @@ export class MockSupervisionReadService implements SupervisionReadService {
   }
 }
 
-export const supervisionReadService: SupervisionReadService = new MockSupervisionReadService()
-
 /**
  * Sidebar actionable queue counts (Spec §3.2). Derived from the same mock
  * repositories as the screens they link to — never hard-coded.
@@ -99,5 +97,3 @@ export class MockQueueCountsService implements QueueCountsService {
     }
   }
 }
-
-export const queueCountsService: QueueCountsService = new MockQueueCountsService()

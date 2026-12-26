@@ -1,5 +1,3 @@
-import { USE_LIVE_API } from '@/services/api/apiClient'
-import { createApiEarlyWarningService } from '@/services/api/ApiEarlyWarningService'
 import { institutionRepository } from '@/mocks/repositories/institutionRepository'
 import { notificationRepository } from '@/mocks/repositories/notificationRepository'
 import { returnsRepository } from '@/mocks/repositories/returnsRepository'
@@ -84,7 +82,7 @@ const median = (values: number[]): number => {
   return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid]
 }
 
-class MockSurveillanceService implements SurveillanceService {
+export class MockSurveillanceService implements SurveillanceService {
   async overview(query: SurveillanceQuery = {}): Promise<SurveillanceOverview> {
     await latency()
     const institutions = institutionRepository.list()
@@ -514,11 +512,6 @@ export class MockEarlyWarningService implements EarlyWarningService {
     return this.mutate(() => surveillanceRepository.linkAction(id, action, actor))
   }
 }
-
-export const surveillanceService: SurveillanceService = new MockSurveillanceService()
-export const earlyWarningService: EarlyWarningService = USE_LIVE_API
-  ? createApiEarlyWarningService(new MockEarlyWarningService())
-  : new MockEarlyWarningService()
 
 /** Re-export for screens that render alert summaries from Phase-2A shapes. */
 export type { EarlyWarningAlert }

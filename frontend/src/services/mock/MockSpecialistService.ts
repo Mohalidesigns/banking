@@ -1,5 +1,3 @@
-import { USE_LIVE_API } from '@/services/api/apiClient'
-import { createApiSpecialistService } from '@/services/api/ApiSpecialistService'
 import { examinationRepository } from '@/mocks/repositories/examinationRepository'
 import { findingRepository } from '@/mocks/repositories/findingRepository'
 import { institutionRepository } from '@/mocks/repositories/institutionRepository'
@@ -467,7 +465,3 @@ export class MockSpecialistService implements SpecialistService {
     return assessment ? this.joinDetail(assessment) : undefined
   }
 }
-
-export const specialistService: SpecialistService = USE_LIVE_API
-  ? createApiSpecialistService(new MockSpecialistService())
-  : new MockSpecialistService()

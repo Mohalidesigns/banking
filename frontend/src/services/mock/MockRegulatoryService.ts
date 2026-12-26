@@ -1,9 +1,3 @@
-import { USE_LIVE_API } from '@/services/api/apiClient'
-import {
-  createApiCorrespondenceService,
-  createApiFrameworkService,
-  createApiObligationService,
-} from '@/services/api/ApiRegulatoryService'
 import { institutionRepository } from '@/mocks/repositories/institutionRepository'
 import { notificationRepository } from '@/mocks/repositories/notificationRepository'
 import { regulatoryRepository } from '@/mocks/repositories/regulatoryRepository'
@@ -452,13 +446,3 @@ export class MockCorrespondenceService implements CorrespondenceService {
     )
   }
 }
-
-export const frameworkService: FrameworkService = USE_LIVE_API
-  ? createApiFrameworkService(new MockFrameworkService())
-  : new MockFrameworkService()
-export const obligationService: ObligationService = USE_LIVE_API
-  ? createApiObligationService(new MockObligationService())
-  : new MockObligationService()
-export const correspondenceService: CorrespondenceService = USE_LIVE_API
-  ? createApiCorrespondenceService(new MockCorrespondenceService())
-  : new MockCorrespondenceService()

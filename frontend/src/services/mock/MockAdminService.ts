@@ -1,5 +1,3 @@
-import { USE_LIVE_API } from '@/services/api/apiClient'
-import { createApiAdminService } from '@/services/api/ApiAdminService'
 import { adminRepository } from '@/mocks/repositories/adminRepository'
 import { notificationRepository } from '@/mocks/repositories/notificationRepository'
 import { PERMISSION_CATALOG } from '@/mocks/fixtures/admin.fixture'
@@ -313,7 +311,3 @@ export class MockAdminService implements AdminService {
     adminRepository.saveProfilePrefs(userId, prefs)
   }
 }
-
-export const adminService: AdminService = USE_LIVE_API
-  ? createApiAdminService(new MockAdminService())
-  : new MockAdminService()

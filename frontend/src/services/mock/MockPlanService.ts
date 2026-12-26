@@ -1,5 +1,3 @@
-import { USE_LIVE_API } from '@/services/api/apiClient'
-import { createApiPlanService } from '@/services/api/ApiPlanService'
 import { planRepository } from '@/mocks/repositories/planRepository'
 import { notificationRepository } from '@/mocks/repositories/notificationRepository'
 import type { ActorContext } from '@/types/common'
@@ -112,7 +110,3 @@ export class MockPlanService implements PlanService {
     return planRepository.returnPlan(planId, actor, comment)
   }
 }
-
-export const planService: PlanService = USE_LIVE_API
-  ? createApiPlanService(new MockPlanService())
-  : new MockPlanService()

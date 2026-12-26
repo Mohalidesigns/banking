@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { RouterProvider } from 'react-router'
 import { router } from '@/app/router'
 import { USE_LIVE_API, getAccessToken, getRefreshToken } from '@/services/api/apiClient'
-import { authService } from '@/services/mock/MockAuthService'
+import { authService } from '@/services/registry'
 import { useSessionStore } from '@/store/sessionStore'
 
 export default function App() {

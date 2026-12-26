@@ -17,7 +17,7 @@ import { latency } from '@/services/mock/latency'
  * approval/retirement additionally requires the profile's `approve`
  * capability (methodology-committee stand-in in the prototype).
  */
-class MockLibraryService implements LibraryService {
+export class MockLibraryService implements LibraryService {
   async list(query: LibraryQuery = {}): Promise<LibraryProgramme[]> {
     await latency()
     return libraryRepository.list(query)
@@ -84,5 +84,3 @@ class MockLibraryService implements LibraryService {
     return libraryRepository.setStatus(id, 'Retired', actor, note ?? 'Retired — existing examinations keep their selected version (prototype session).')
   }
 }
-
-export const libraryService: LibraryService = new MockLibraryService()

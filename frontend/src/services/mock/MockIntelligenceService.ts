@@ -1,5 +1,3 @@
-import { USE_LIVE_API } from '@/services/api/apiClient'
-import { createApiIntelligenceService } from '@/services/api/ApiIntelligenceService'
 import { intelligenceRepository, periodLabels } from '@/mocks/repositories/intelligenceRepository'
 import { notificationRepository } from '@/mocks/repositories/notificationRepository'
 import { AI_SUGGESTED_PROMPTS } from '@/mocks/fixtures/intelligence.fixture'
@@ -272,7 +270,3 @@ export class MockIntelligenceService implements IntelligenceService {
     return intelligenceRepository.ask(input.conversationId, input.capability, input.prompt, input.context, actor)
   }
 }
-
-export const intelligenceService: IntelligenceService = USE_LIVE_API
-  ? createApiIntelligenceService(new MockIntelligenceService())
-  : new MockIntelligenceService()

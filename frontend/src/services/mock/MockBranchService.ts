@@ -32,5 +32,3 @@ export class MockBranchService implements BranchService {
     return [...new Set(branchRepository.list().map((b) => b.region))].sort()
   }
 }
-
-export const branchService: BranchService = new MockBranchService()

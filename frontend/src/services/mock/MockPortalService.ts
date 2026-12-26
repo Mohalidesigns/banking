@@ -1,5 +1,3 @@
-import { USE_LIVE_API } from '@/services/api/apiClient'
-import { createApiPortalService } from '@/services/api/ApiPortalService'
 import { enforcementRepository } from '@/mocks/repositories/enforcementRepository'
 import { evidenceRepository } from '@/mocks/repositories/evidenceRepository'
 import { examinationRepository } from '@/mocks/repositories/examinationRepository'
@@ -946,7 +944,3 @@ function projectDocuments(institutionId: string): PortalDocumentPage {
     suppressedRestrictedCount: all.length - visible.length,
   }
 }
-
-export const portalService: PortalService = USE_LIVE_API
-  ? createApiPortalService(new MockPortalService())
-  : new MockPortalService()

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { earlyWarningService, surveillanceService } from '@/services/mock/MockSurveillanceService'
+import { earlyWarningService, surveillanceService } from '@/services/registry'
 import { resetAllDemoData } from '@/mocks/repositories/demoDataReset'
 import { surveillanceRepository } from '@/mocks/repositories/surveillanceRepository'
 import { ALERT_ID_BY_REF } from '@/mocks/fixtures/storyRefs'

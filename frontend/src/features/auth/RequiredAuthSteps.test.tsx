@@ -7,7 +7,7 @@ import { ChangePasswordPage } from '@/features/auth/ChangePasswordPage'
 import { MfaSetupPage } from '@/features/auth/MfaSetupPage'
 import { CHANGE_PASSWORD_PATH, MFA_SETUP_PATH } from '@/features/auth/requiredAction'
 import { RegulatorLayout } from '@/layouts/RegulatorLayout'
-import { authService } from '@/services/mock/MockAuthService'
+import { authService } from '@/services/registry'
 import { AuthError, type SessionResult } from '@/services/contracts/AuthService'
 import { useSessionStore } from '@/store/sessionStore'
 import type { DemoUser } from '@/types/auth'
@@ -73,7 +73,7 @@ describe('restricted sign-in steps', () => {
     expect(change).toHaveBeenCalledWith({ currentPassword: 'Temp-Pass-123', newPassword: 'Brand-New-Pass-77' })
     // The backend can require MFA enrolment next; the UI follows it.
     expect(await screen.findByRole('heading', { name: /set up your authenticator app/i })).toBeInTheDocument()
-    expect(screen.getByTestId('mfa-secret')).toHaveTextContent('ABCD EFGH')
+    expect(await screen.findByTestId('mfa-secret')).toHaveTextContent('ABCD EFGH')
   }, 20_000) // types into six fields; the default 5s is too tight on a loaded CI runner
 
   it('confirms MFA enrolment and returns the user to sign in', async () => {

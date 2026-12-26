@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { portalService } from '@/services/mock/MockPortalService'
+import { portalService } from '@/services/registry'
 import { resetAllDemoData } from '@/mocks/repositories/demoDataReset'
 import { DemoPermissionError } from '@/services/contracts/errors'
 import { DEMO_USERS } from '@/mocks/fixtures/identity.fixture'

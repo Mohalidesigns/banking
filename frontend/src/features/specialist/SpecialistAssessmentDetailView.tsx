@@ -26,7 +26,7 @@ import {
   reportTone,
 } from '@/features/specialist/panels'
 import { useActor } from '@/hooks/useActor'
-import { specialistService } from '@/services/mock/MockSpecialistService'
+import { specialistService } from '@/services/registry'
 import type {
   ChecklistItemStatus,
   SpecialistAssessmentDetail,

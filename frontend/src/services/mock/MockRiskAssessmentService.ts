@@ -1,5 +1,3 @@
-import { USE_LIVE_API } from '@/services/api/apiClient'
-import { createApiRiskAssessmentService } from '@/services/api/ApiRiskAssessmentService'
 import { riskAssessmentRepository } from '@/mocks/repositories/riskAssessmentRepository'
 import { notificationRepository } from '@/mocks/repositories/notificationRepository'
 import { workQueueRepository } from '@/mocks/repositories/workQueueRepository'
@@ -165,7 +163,3 @@ export class MockRiskAssessmentService implements RiskAssessmentService {
     return updated
   }
 }
-
-export const riskAssessmentService: RiskAssessmentService = USE_LIVE_API
-  ? createApiRiskAssessmentService(new MockRiskAssessmentService())
-  : new MockRiskAssessmentService()

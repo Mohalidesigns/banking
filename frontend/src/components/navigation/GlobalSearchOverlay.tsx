@@ -19,7 +19,7 @@ import {
   UserCog,
   X,
 } from 'lucide-react'
-import { searchService } from '@/services/mock/MockSearchService'
+import { searchService } from '@/services/registry'
 import { SEARCH_GROUP_ORDER, type SearchEntityGroup, type SearchResultItem } from '@/services/contracts/SearchService'
 import { useUIStore } from '@/store/uiStore'
 

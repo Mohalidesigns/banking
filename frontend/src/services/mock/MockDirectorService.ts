@@ -26,5 +26,3 @@ export class MockDirectorService implements DirectorService {
     return directorRepository.byId(id)
   }
 }
-
-export const directorService: DirectorService = new MockDirectorService()

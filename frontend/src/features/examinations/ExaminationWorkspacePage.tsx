@@ -24,8 +24,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { ProgressBar } from '@/components/ui/Progress'
 import { can } from '@/config/roles'
 import { useActor } from '@/hooks/useActor'
-import { examinationService } from '@/services/mock/MockExaminationService'
-import { evidenceService } from '@/services/mock/MockEvidenceService'
+import { examinationService, evidenceService } from '@/services/registry'
 import { DemoPermissionError } from '@/services/contracts/errors'
 import type {
   ExaminationDetail,

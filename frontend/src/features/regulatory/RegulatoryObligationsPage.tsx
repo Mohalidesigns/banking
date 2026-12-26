@@ -25,7 +25,7 @@ import { can } from '@/config/roles'
 import { RelationChip } from '@/features/regulatory/RelationChip'
 import { useActor } from '@/hooks/useActor'
 import { DemoPermissionError } from '@/services/contracts/errors'
-import { frameworkService, obligationService } from '@/services/mock/MockRegulatoryService'
+import { frameworkService, obligationService } from '@/services/registry'
 import type { ComplianceState } from '@/components/ui/Badges'
 import type {
   ObligationDetail,

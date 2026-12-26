@@ -16,7 +16,7 @@ import {
 } from '@/features/portal/panels'
 import { usePortalSession } from '@/features/portal/usePortalSession'
 import { can } from '@/config/roles'
-import { portalService } from '@/services/mock/MockPortalService'
+import { portalService } from '@/services/registry'
 import type { PortalActorContext, PortalDocument, PortalDocumentPage as PortalDocumentPageData } from '@/types/portal'
 import type { InstitutionDocument } from '@/types/institution'
 import { formatDate } from '@/utils/datetime'

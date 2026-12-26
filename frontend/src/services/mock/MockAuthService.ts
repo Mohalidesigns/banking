@@ -1,5 +1,3 @@
-import { USE_LIVE_API } from '@/services/api/apiClient'
-import { ApiAuthService } from '@/services/api/ApiAuthService'
 import { authRepository } from '@/mocks/repositories/authRepository'
 import type {
   AuthService,
@@ -130,5 +128,3 @@ export class MockAuthService implements AuthService {
     }
   }
 }
-
-export const authService: AuthService = USE_LIVE_API ? new ApiAuthService() : new MockAuthService()

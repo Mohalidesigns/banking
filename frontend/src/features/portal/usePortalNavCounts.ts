@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { portalService } from '@/services/mock/MockPortalService'
+import { portalService } from '@/services/registry'
 import type { PortalActorContext } from '@/types/portal'
 
 /**

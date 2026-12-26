@@ -1,5 +1,3 @@
-import { USE_LIVE_API } from '@/services/api/apiClient'
-import { ApiSearchService } from '@/services/api/ApiSearchService'
 import { SEARCH_RECORDS } from '@/mocks/fixtures/search.fixture'
 import { adminRepository } from '@/mocks/repositories/adminRepository'
 import type { SearchService, SearchResultItem } from '@/services/contracts/SearchService'
@@ -74,7 +72,3 @@ export class MockSearchService implements SearchService {
     )
   }
 }
-
-export const searchService: SearchService = USE_LIVE_API
-  ? new ApiSearchService()
-  : new MockSearchService()

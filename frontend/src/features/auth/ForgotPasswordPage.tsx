@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { CircleCheck, CircleExclamationPoint } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { TextInput } from '@/components/forms/FormControls'
-import { authService } from '@/services/mock/MockAuthService'
+import { authService } from '@/services/registry'
 import { AuthError } from '@/services/contracts/AuthService'
 
 /**

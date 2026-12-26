@@ -5,7 +5,7 @@ import { Check, CircleExclamationPoint } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { TextInput } from '@/components/forms/FormControls'
 import { USE_LIVE_API } from '@/services/api/apiClient'
-import { authService } from '@/services/mock/MockAuthService'
+import { authService } from '@/services/registry'
 import { AuthError } from '@/services/contracts/AuthService'
 import { cx } from '@/utils/cx'
 

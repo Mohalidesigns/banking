@@ -1,5 +1,3 @@
-import { USE_LIVE_API } from '@/services/api/apiClient'
-import { createApiExaminationService } from '@/services/api/ApiExaminationService'
 import { examinationRepository } from '@/mocks/repositories/examinationRepository'
 import { findingRepository } from '@/mocks/repositories/findingRepository'
 import { evidenceRepository } from '@/mocks/repositories/evidenceRepository'
@@ -383,7 +381,3 @@ export class MockExaminationService implements ExaminationService {
     return examinationRepository.refreshDraftReport(examinationId, lines, actor)
   }
 }
-
-export const examinationService: ExaminationService = USE_LIVE_API
-  ? createApiExaminationService(new MockExaminationService())
-  : new MockExaminationService()

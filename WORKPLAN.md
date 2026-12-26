@@ -271,7 +271,7 @@ On the frontend each module also needs a working real `Api*Service` mapping (no 
 
 ## 7. Track 3 — Frontend platform (`frontend-api-integrator` + `frontend-uiux-engineer`)
 
-- [ ] **Central service registry** (`src/services/registry.ts`): pick mock or API in one place, and stop 82 feature files importing `@/services/mock/Mock*Service`. This also breaks the circular Mock↔Api imports.
+- [x] **Central service registry** (`src/services/registry.ts`): pick mock or API in one place, and stop 82 feature files importing `@/services/mock/Mock*Service`. This also breaks the circular Mock↔Api imports.
 - [ ] **End the shadow pattern**: each Api service returns backend data mapped by a zod schema per DTO, with no mock fallback in live mode. Remove the UUID-regex mutation gate (`ApiFindingService.ts:31` and others). Order: Examination → Finding → Remediation → Returns → the rest.
 - [ ] **Contract tests**: one per `Api*Service` asserting URL, verb, body and mapping.
 - [ ] **TanStack Query**: replace about 100 `useEffect(() => void load())` blocks. This fixes the 100 `set-state-in-effect` warnings and gives caching, invalidation and `AbortSignal` support.

@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { notificationService } from '@/services/mock/MockNotificationService'
+import { notificationService } from '@/services/registry'
 import type { Notification } from '@/types/common'
 
 /**

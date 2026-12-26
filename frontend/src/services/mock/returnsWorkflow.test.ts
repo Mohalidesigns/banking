@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { returnTemplateService, returnsService } from '@/services/mock/MockReturnsService'
+import { returnTemplateService, returnsService } from '@/services/registry'
 import { resetAllDemoData } from '@/mocks/repositories/demoDataReset'
 import { workQueueRepository } from '@/mocks/repositories/workQueueRepository'
 import { STORY } from '@/mocks/fixtures/storyRefs'

@@ -20,7 +20,7 @@ import {
   DEMO_NOTE,
   RelationsPanel,
 } from '@/features/specialist/panels'
-import { specialistService } from '@/services/mock/MockSpecialistService'
+import { specialistService } from '@/services/registry'
 import type { RiskRating } from '@/types/common'
 import type { SupervisoryDomain } from '@/types/regulatory'
 import type {

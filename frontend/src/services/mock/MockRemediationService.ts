@@ -1,5 +1,3 @@
-import { USE_LIVE_API } from '@/services/api/apiClient'
-import { createApiRemediationService } from '@/services/api/ApiRemediationService'
 import { remediationRepository } from '@/mocks/repositories/remediationRepository'
 import { findingRepository } from '@/mocks/repositories/findingRepository'
 import { notificationRepository } from '@/mocks/repositories/notificationRepository'
@@ -195,7 +193,3 @@ export class MockRemediationService implements RemediationService {
     return updated
   }
 }
-
-export const remediationService: RemediationService = USE_LIVE_API
-  ? createApiRemediationService(new MockRemediationService())
-  : new MockRemediationService()

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { intelligenceService } from '@/services/mock/MockIntelligenceService'
+import { intelligenceService } from '@/services/registry'
 import { resetAllDemoData } from '@/mocks/repositories/demoDataReset'
 import { FINANCIAL_SNAPSHOTS } from '@/mocks/fixtures/institutions.fixture'
 import { INST_IDS } from '@/mocks/fixtures/institutions.fixture'

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { adminService } from '@/services/mock/MockAdminService'
+import { adminService } from '@/services/registry'
 import { resetAllDemoData } from '@/mocks/repositories/demoDataReset'
 import { ADMIN_STORY } from '@/mocks/fixtures/admin.fixture'
 import { DemoPermissionError } from '@/services/contracts/errors'

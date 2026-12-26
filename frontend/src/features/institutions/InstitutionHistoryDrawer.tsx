@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { EmptyState, LoadingSkeleton } from '@/components/feedback/States'
 import { Drawer } from '@/components/ui/Drawer'
-import { institutionService } from '@/services/mock/MockInstitutionService'
+import { institutionService } from '@/services/registry'
 import type { ActivityEvent, Institution } from '@/types/institution'
 import { formatDate } from '@/utils/datetime'
 

@@ -52,8 +52,7 @@ import {
   SystemicEntryDetail,
   SYSTEMIC_STATUS_TONES,
 } from '@/features/intelligence/panels'
-import { intelligenceService } from '@/services/mock/MockIntelligenceService'
-import { institutionService } from '@/services/mock/MockInstitutionService'
+import { intelligenceService, institutionService } from '@/services/registry'
 import { DemoPermissionError } from '@/services/contracts/errors'
 import type { Institution } from '@/types/institution'
 import type {

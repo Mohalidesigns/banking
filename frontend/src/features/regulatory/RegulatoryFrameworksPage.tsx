@@ -27,7 +27,7 @@ import { can } from '@/config/roles'
 import { RelationChip } from '@/features/regulatory/RelationChip'
 import { useActor } from '@/hooks/useActor'
 import { DemoPermissionError } from '@/services/contracts/errors'
-import { frameworkService } from '@/services/mock/MockRegulatoryService'
+import { frameworkService } from '@/services/registry'
 import { INSTITUTION_CATEGORIES } from '@/types/institution'
 import type {
   FrameworkCategory,
