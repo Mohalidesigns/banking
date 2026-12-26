@@ -12,9 +12,11 @@ import {
 } from '@/services/contracts/AuthService'
 import {
   apiFetch,
+  ApiNetworkError,
   ApiRequestError,
   clearSessionTokens,
   DEMO_AUTH_ENABLED,
+  getAccessToken,
   getRefreshToken,
   storeSessionTokens,
 } from '@/services/api/apiClient'
@@ -45,15 +47,24 @@ function toSessionResult(res: BackendSessionResponse): SessionResult {
   return { user: res.user, jurisdictions: res.jurisdictions, ...(requiredAction ? { requiredAction } : {}) }
 }
 
-/** The backend answers MFA-enabled sign-ins that lack a code with a 400 whose message starts MFA_REQUIRED. */
-function signInError(err: ApiRequestError, fallback: 'invalid-email' | 'unknown-institution'): AuthError {
-  if (err.message.startsWith('MFA_REQUIRED')) {
-    return new AuthError('mfa-required', 'Enter the 6-digit code from your authenticator app.')
+/** Maps backend auth failures to stable AuthError codes instead of collapsing everything to invalid-email. */
+function signInError(err: unknown, fallback: 'invalid-credentials' | 'unknown-institution'): AuthError {
+  if (err instanceof ApiNetworkError) {
+    return new AuthError('network-error', err.message)
   }
-  if (err.status === 429) {
-    return new AuthError(fallback, 'Too many failed attempts. Wait a few minutes and try again.')
+  if (err instanceof ApiRequestError) {
+    if (err.message.startsWith('MFA_REQUIRED')) {
+      return new AuthError('mfa-required', 'Enter the 6-digit code from your authenticator app.')
+    }
+    if (err.status === 429) {
+      return new AuthError('rate-limited', 'Too many failed attempts. Wait a few minutes and try again.')
+    }
+    if (err.status === 401 || err.status === 403) {
+      return new AuthError('invalid-credentials', err.message)
+    }
+    return new AuthError(fallback, err.message)
   }
-  return new AuthError(fallback, err.message)
+  throw err
 }
 
 export interface MfaSetupPayload {
@@ -89,10 +100,7 @@ export class ApiAuthService implements AuthService {
       })
       return toSessionResult(res)
     } catch (err) {
-      if (err instanceof ApiRequestError) {
-        throw signInError(err, 'invalid-email')
-      }
-      throw err
+      throw signInError(err, 'invalid-credentials')
     }
   }
 
@@ -104,10 +112,7 @@ export class ApiAuthService implements AuthService {
       })
       return toSessionResult(res)
     } catch (err) {
-      if (err instanceof ApiRequestError) {
-        throw signInError(err, 'unknown-institution')
-      }
-      throw err
+      throw signInError(err, 'unknown-institution')
     }
   }
 
@@ -127,17 +132,52 @@ export class ApiAuthService implements AuthService {
   }
 
   async requestPasswordReset(email: string): Promise<PasswordResetRequestResult> {
-    return apiFetch<PasswordResetRequestResult>('/api/v1/auth/password-reset/request', {
-      method: 'POST',
-      body: JSON.stringify({ email }),
-    })
+    try {
+      return await apiFetch<PasswordResetRequestResult>('/api/v1/auth/password-reset/request', {
+        method: 'POST',
+        body: JSON.stringify({ email }),
+      })
+    } catch (err) {
+      if (err instanceof ApiNetworkError) throw new AuthError('network-error', err.message)
+      if (err instanceof ApiRequestError) throw new AuthError('invalid-request', err.message)
+      throw err
+    }
   }
 
   async resetPassword(input: PasswordResetInput): Promise<PasswordResetRequestResult> {
     if (input.password !== input.confirmPassword) {
       throw new AuthError('invalid-reset', 'Passwords do not match.')
     }
-    return { accepted: true, message: 'Password reset submitted.' }
+    try {
+      return await apiFetch<PasswordResetRequestResult>('/api/v1/auth/password-reset/confirm', {
+        method: 'POST',
+        body: JSON.stringify({
+          token: input.token.trim(),
+          newPassword: input.password,
+        }),
+      })
+    } catch (err) {
+      if (err instanceof ApiNetworkError) throw new AuthError('network-error', err.message)
+      if (err instanceof ApiRequestError) throw new AuthError('invalid-reset', err.message)
+      throw err
+    }
+  }
+
+  async getCurrentSession(): Promise<SessionResult | null> {
+    if (!getAccessToken() && !getRefreshToken()) {
+      return null
+    }
+    try {
+      const res = await apiFetch<BackendSessionResponse>('/api/v1/auth/me')
+      const requiredAction = requiredActionOf(res)
+      return { user: res.user, jurisdictions: res.jurisdictions, ...(requiredAction ? { requiredAction } : {}) }
+    } catch (err) {
+      if (err instanceof ApiRequestError && (err.status === 401 || err.status === 403)) {
+        clearSessionTokens()
+        return null
+      }
+      throw err
+    }
   }
 
   async listDemoUsers(): Promise<DemoUser[]> {

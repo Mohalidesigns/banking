@@ -133,6 +133,15 @@ export interface ApiErrorPayload {
   fieldErrors?: Record<string, string>
 }
 
+export class ApiNetworkError extends Error {
+  readonly code = 'NETWORK_ERROR'
+
+  constructor(message = 'Unable to reach the server. Check your connection and try again.', cause?: unknown) {
+    super(message, cause !== undefined ? { cause } : undefined)
+    this.name = 'ApiNetworkError'
+  }
+}
+
 export class ApiRequestError extends Error {
   readonly status: number
   readonly code: string
@@ -183,16 +192,24 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   return (await res.json()) as T
 }
 
-function send(path: string, init: RequestInit): Promise<Response> {
+async function send(path: string, init: RequestInit): Promise<Response> {
   const token = getAccessToken()
   const headers = new Headers(init.headers)
-  if (!headers.has('Content-Type') && init.body) {
+  const isFormData = typeof FormData !== 'undefined' && init.body instanceof FormData
+  if (!headers.has('Content-Type') && init.body && !isFormData) {
     headers.set('Content-Type', 'application/json')
   }
   if (token && !headers.has('Authorization')) {
     headers.set('Authorization', `Bearer ${token}`)
   }
-  return fetch(`${API_BASE_URL}${path}`, { ...init, headers })
+  try {
+    return await fetch(`${API_BASE_URL}${path}`, { ...init, headers })
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw err
+    }
+    throw new ApiNetworkError(undefined, err)
+  }
 }
 
 export function createApiService<T extends object>(fallback: T, overrides: Partial<T>): T {

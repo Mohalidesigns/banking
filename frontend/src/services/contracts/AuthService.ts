@@ -69,6 +69,8 @@ export interface AuthService {
   /** Demo identities offered by the prototype role switcher. */
   listDemoUsers(): Promise<DemoUser[]>
   switchDemoRole(role: DemoRole): Promise<SessionResult>
+  /** Verifies and refreshes the active session against the backend on app boot. Returns null if unauthenticated or in mock mode. */
+  getCurrentSession(): Promise<SessionResult | null>
   /** Replaces a temporary password; returns the new (unrestricted, unless MFA enrolment follows) session. */
   changePassword(input: ChangePasswordInput): Promise<SessionResult>
   /** Starts authenticator-app enrolment and returns the secret to add to the app. */
@@ -82,9 +84,12 @@ export class AuthError extends Error {
   constructor(
     public readonly code:
       | 'invalid-email'
+      | 'invalid-credentials'
       | 'unknown-institution'
       | 'invalid-reset'
       | 'demo-disabled'
+      | 'rate-limited'
+      | 'network-error'
       /** Password accepted; an authenticator code is needed to finish signing in. */
       | 'mfa-required'
       | 'invalid-request',

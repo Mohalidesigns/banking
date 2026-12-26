@@ -161,9 +161,9 @@ The original prototype build contract is in `.qwen/agents/uiux-engineer.md`, and
   - _Frame-deny added in M1; HSTS and CORS credentials still open._
 
 **Frontend**
-- [ ] `apiClient`: on a 401, clear the token and session and redirect to login. Call `/auth/me` on boot. Turn network failures into a typed error.
-- [ ] Add an MFA step to login (send `totpCode`, handle `MFA_REQUIRED`), an enrolment screen (`setupMfa`/`verifyMfaSetup`), and real forgot/reset password calls.
-- [ ] Map auth errors properly; today everything becomes `invalid-email` (`ApiAuthService.ts:47-49`).
+- [x] `apiClient`: on a 401, clear the token and session and redirect to login. Call `/auth/me` on boot. Turn network failures into a typed error.
+- [x] Add an MFA step to login (send `totpCode`, handle `MFA_REQUIRED`), an enrolment screen (`setupMfa`/`verifyMfaSetup`), and real forgot/reset password calls.
+- [x] Map auth errors properly; today everything becomes `invalid-email` (`ApiAuthService.ts:47-49`).
 - [ ] Decide where the token is stored: an httpOnly refresh cookie plus an in-memory access token (recommended), instead of `localStorage`.
 
 ---
@@ -326,7 +326,7 @@ On the frontend each module also needs a working real `Api*Service` mapping (no 
 | **M3 — Remaining modules live** (2–3 wks) | 6.1, 6.5–6.10, 6.13 backend gaps + real mappings | No shadow services left; Journeys B–E pass in Playwright |
 | **M4 — Hardening** (1 wk) | File splitting, shared components, a11y/axe, lint debt, OpenAPI, Docker, docs | Lint under 20 warnings; axe clean on core pages; `docker compose up` gives a working stack |
 
-**M1 progress (6 Dec 2026):** backend M1 is done. Commits: `0389dec` role policy, workflow guards, maker-checker, evidence scoping; `2c4330a` V19 indexes/FKs/lower-case email; `15b3b88` examination/portal access matrix; `d414cd4` service layer + `@Transactional`; `b0c0515` DTOs, optional pagination, repository-side filtering; `53f0fd1` V20 reference sequences + `@Version`; `685efa7` Track 2 auth backend (V21: refresh rotation, token version, MFA enforcement/replay, lockout/throttle, password change/reset, auth audit); `4137e34` five-case matrices for the remaining modules; `7b3cd27` PostgreSQL Testcontainers test + CI job. Backend suite: 76 tests (75 pass, 1 skipped locally without Docker). Deferred: DB-level LIMIT/OFFSET paging, shared-store login throttle, access-token denylist on single-session logout, `ResponseEntity` in download services, set-password invite links. Frontend: `4984674` adds refresh-token rotation and logout to `apiClient`; still needed: screens for the `passwordChangeRequired` / `mfaEnrollmentRequired` restricted sessions.
+**M1 progress (6 Dec 2026):** backend M1 is done. Commits: `0389dec` role policy, workflow guards, maker-checker, evidence scoping; `2c4330a` V19 indexes/FKs/lower-case email; `15b3b88` examination/portal access matrix; `d414cd4` service layer + `@Transactional`; `b0c0515` DTOs, optional pagination, repository-side filtering; `53f0fd1` V20 reference sequences + `@Version`; `685efa7` Track 2 auth backend (V21: refresh rotation, token version, MFA enforcement/replay, lockout/throttle, password change/reset, auth audit); `4137e34` five-case matrices for the remaining modules; `7b3cd27` PostgreSQL Testcontainers test + CI job. Backend suite: 76 tests (76 pass with Docker). Deferred: DB-level LIMIT/OFFSET paging, shared-store login throttle, access-token denylist on single-session logout, `ResponseEntity` in download services, set-password invite links. Frontend auth: `4984674` refresh-token rotation + logout, `3fa59f6` + `e9107a7` restricted-session password-change/MFA-enrolment screens & TOTP prompts, plus `/auth/me` boot verification, `/password-reset/confirm`, typed `ApiNetworkError`, and auth error mapping.
 
 ## 11. Definition of done (every item)
 

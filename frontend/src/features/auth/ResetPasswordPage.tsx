@@ -1,25 +1,34 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { Check, CircleExclamationPoint } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { TextInput } from '@/components/forms/FormControls'
+import { USE_LIVE_API } from '@/services/api/apiClient'
 import { authService } from '@/services/mock/MockAuthService'
 import { AuthError } from '@/services/contracts/AuthService'
 import { cx } from '@/utils/cx'
 
-/**
- * Reset password prototype (Spec §5.1C): token + password rules +
- * confirmation, simulated success state only.
- */
-const RULES = [
+const DEMO_RULES = [
   { id: 'length', label: 'At least 8 characters', test: (p: string) => p.length >= 8 },
   { id: 'case', label: 'Upper and lower case letters', test: (p: string) => /[a-z]/.test(p) && /[A-Z]/.test(p) },
   { id: 'number', label: 'At least one number', test: (p: string) => /\d/.test(p) },
 ]
 
+const LIVE_RULES = [
+  { id: 'length', label: 'At least 12 characters', test: (p: string) => p.length >= 12 },
+  {
+    id: 'classes',
+    label: 'At least three of: upper, lower, number, symbol',
+    test: (p: string) =>
+      [/[A-Z]/, /[a-z]/, /\d/, /[^A-Za-z0-9]/].filter((re) => re.test(p)).length >= 3,
+  },
+]
+
 export function ResetPasswordPage() {
-  const [token, setToken] = useState('DEMO-RESET')
+  const [searchParams] = useSearchParams()
+  const rules = USE_LIVE_API ? LIVE_RULES : DEMO_RULES
+  const [token, setToken] = useState(() => searchParams.get('token') ?? (USE_LIVE_API ? '' : 'DEMO-RESET'))
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [errors, setErrors] = useState<Record<string, string | undefined>>({})
@@ -31,8 +40,12 @@ export function ResetPasswordPage() {
     event.preventDefault()
     setFormError(null)
     const next: Record<string, string | undefined> = {}
-    if (!token.trim()) next.token = 'Reset token is required (demo token: DEMO-RESET).'
-    if (!RULES.every((r) => r.test(password))) next.password = 'Password does not meet the rules below.'
+    if (!token.trim()) {
+      next.token = USE_LIVE_API
+        ? 'Reset token is required.'
+        : 'Reset token is required (demo token: DEMO-RESET).'
+    }
+    if (!rules.every((r) => r.test(password))) next.password = 'Password does not meet the rules below.'
     if (password !== confirm) next.confirm = 'Passwords do not match.'
     setErrors(next)
     if (Object.values(next).some(Boolean)) return
@@ -41,7 +54,7 @@ export function ResetPasswordPage() {
       await authService.resetPassword({ email: 'demo@atheris-reg.demo', token, password, confirmPassword: confirm })
       setDone(true)
     } catch (err) {
-      setFormError(err instanceof AuthError ? err.message : 'Unexpected demo error.')
+      setFormError(err instanceof AuthError ? err.message : 'Unable to reset password.')
     } finally {
       setSubmitting(false)
     }
@@ -56,9 +69,13 @@ export function ResetPasswordPage() {
         >
           <Check className="h-6 w-6" />
         </span>
-        <h1 className="text-lg font-bold text-primary">Password reset (simulated)</h1>
+        <h1 className="text-lg font-bold text-primary">
+          {USE_LIVE_API ? 'Password updated' : 'Password reset (simulated)'}
+        </h1>
         <p className="mx-auto mt-2 max-w-xs text-xs leading-relaxed text-ink-secondary">
-          Saved in prototype session only — no real password was changed and no account exists.
+          {USE_LIVE_API
+            ? 'Your password has been reset and existing sessions were signed out. Sign in with your new password.'
+            : 'Saved in prototype session only — no real password was changed and no account exists.'}
         </p>
         <Link to="/login" className="mt-5 block">
           <Button variant="primary" className="w-full py-2.5">
@@ -72,7 +89,11 @@ export function ResetPasswordPage() {
   return (
     <div className="rounded-xl border border-line bg-card p-8 shadow-card">
       <h1 className="text-lg font-bold text-primary">Choose a new password</h1>
-      <p className="mt-1 text-xs text-ink-secondary">Prototype flow — simulated success only.</p>
+      <p className="mt-1 text-xs text-ink-secondary">
+        {USE_LIVE_API
+          ? 'Enter the reset token from your email and choose a strong password.'
+          : 'Prototype flow — simulated success only.'}
+      </p>
 
       {formError && (
         <div
@@ -90,7 +111,7 @@ export function ResetPasswordPage() {
           value={token}
           onChange={(e) => setToken(e.target.value)}
           error={errors.token}
-          help="Demo token DEMO-RESET is pre-filled."
+          help={USE_LIVE_API ? 'Paste the single-use token from your reset email.' : 'Demo token DEMO-RESET is pre-filled.'}
           required
           className="font-mono"
         />
@@ -104,7 +125,7 @@ export function ResetPasswordPage() {
           required
         />
         <ul className="flex flex-col gap-1" aria-label="Password rules">
-          {RULES.map((rule) => {
+          {rules.map((rule) => {
             const met = rule.test(password)
             return (
               <li

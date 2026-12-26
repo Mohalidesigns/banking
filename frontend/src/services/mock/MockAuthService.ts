@@ -104,6 +104,10 @@ export class MockAuthService implements AuthService {
     return sessionFor(user)
   }
 
+  async getCurrentSession(): Promise<SessionResult | null> {
+    return null
+  }
+
   /** Prototype only: no stored password exists, so this just re-issues the demo session. */
   async changePassword(input: ChangePasswordInput): Promise<SessionResult> {
     await latency()
