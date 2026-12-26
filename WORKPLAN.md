@@ -184,11 +184,12 @@ On the frontend each module also needs a working real `Api*Service` mapping (no 
 ### 6.2 Risk assessments & supervisory plans (`supervision` / `features/risk`, `features/plans`)
 - [x] Backend: check state on submit, approve and return (`RiskAssessmentController.java:166,186,207`; `SupervisoryPlanController.java:104`); add maker-checker; range-validate scores (:118).
 - [x] Backend: add a plan submit endpoint; validate `jurisdictionId`.
-- [ ] Frontend: fix the create payloads.
-  - Risk: send `year`, `periodStart`, `periodEnd`, `methodologyId` (`ApiRiskAssessmentService.ts:15-27`).
-  - Plan: send `name`, `year`, `cycle`, `jurisdictionId` (`ApiPlanService.ts:15-24`).
-- [ ] Frontend: add error states to `RiskAssessmentsPage` and `SupervisoryPlansPage`; remove the `Date` calls during render in `RiskBasedSupervisionPage.tsx:103`.
-- [ ] Tests: the plans module has none; add wizard and approval-flow RTL tests.
+- [x] Frontend: fix the create payloads.
+  - Risk: send `year`, `periodStart`, `periodEnd`, `methodologyId` (`ApiRiskAssessmentService.ts`).
+  - Plan: send `name`, `year`, `cycle`, `jurisdictionId` (`ApiPlanService.ts`).
+  - _Replaced shadow pattern with zod-validated real `ApiRiskAssessmentService` and `ApiPlanService` + contract tests._
+- [x] Frontend: add error states to `RiskAssessmentsPage` and `SupervisoryPlansPage`; remove the `Date` calls during render in `RiskBasedSupervisionPage.tsx:103`.
+- [x] Tests: the plans module has none; add wizard and approval-flow RTL tests.
 
 ### 6.3 Examinations, findings, evidence, remediation (`examination` / 4 features)
 - [x] Backend: guard CAP closure. It must be Open or Submitted with evidence, and Closed CAPs reject evidence (`RemediationController.java:67,93`).

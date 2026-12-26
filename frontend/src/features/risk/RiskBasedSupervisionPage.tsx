@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
 import { Gauge, Plus, Table2 } from 'lucide-react'
 import { RiskHeatMap, type HeatCell } from '@/components/charts/RiskHeatMap'
-import { LoadingSkeleton } from '@/components/feedback/States'
+import { ErrorState, LoadingSkeleton } from '@/components/feedback/States'
 import { RiskBadge, StatusBadge, type StatusTone } from '@/components/ui/Badges'
 import { Button } from '@/components/ui/Button'
 import { Card, CardBody, CardHeader } from '@/components/ui/Card'
@@ -47,21 +48,21 @@ export function RiskBasedSupervisionPage() {
   const actor = useActor()
   const canSubmit = can(actor.actorRole, 'submit-assessment')
 
-  const [assessments, setAssessments] = useState<RiskAssessmentDetail[] | null>(null)
-  const [institutions, setInstitutions] = useState<Institution[]>([])
+  const [year] = useState(() => new Date().getFullYear())
 
-  const load = useCallback(async () => {
-    const [list, instPage] = await Promise.all([
-      riskAssessmentService.list({}),
-      institutionService.list({ page: 1, pageSize: 200 }),
-    ])
-    setAssessments(list)
-    setInstitutions(instPage.items)
-  }, [])
+  const { data, isLoading, isError, error, refetch } = useQuery({
+    queryKey: ['risk-based-supervision', 'overview'],
+    queryFn: async () => {
+      const [list, instPage] = await Promise.all([
+        riskAssessmentService.list({}),
+        institutionService.list({ page: 1, pageSize: 200 }),
+      ])
+      return { assessments: list, institutions: instPage.items }
+    },
+  })
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  const assessments = data?.assessments ?? null
+  const institutions: Institution[] = data?.institutions ?? []
 
   const instById = useMemo(() => new Map(institutions.map((i) => [i.id, i])), [institutions])
 
@@ -95,11 +96,21 @@ export function RiskBasedSupervisionPage() {
     return cells
   }, [latestByInstitution, instById])
 
-  if (assessments === null) {
+  if (isError) {
+    return (
+      <ErrorState
+        title="Could not load risk-based supervision overview"
+        message={error instanceof Error ? error.message : 'Unable to fetch risk assessment data.'}
+        onRetry={() => void refetch()}
+        className="rounded-xl border border-line bg-card"
+      />
+    )
+  }
+
+  if (isLoading || assessments === null) {
     return <LoadingSkeleton rows={10} className="rounded-xl border border-line bg-card" />
   }
 
-  const year = new Date().getFullYear()
   const thisCycle = assessments.filter((a) => a.year === year)
   const counts = {
     covered: new Set(thisCycle.map((a) => a.institutionId)).size,

@@ -52,7 +52,7 @@ import { createApiFindingService } from '@/services/api/ApiFindingService'
 import { ApiInstitutionService } from '@/services/api/ApiInstitutionService'
 import { createApiIntelligenceService } from '@/services/api/ApiIntelligenceService'
 import { ApiNotificationService } from '@/services/api/ApiNotificationService'
-import { createApiPlanService } from '@/services/api/ApiPlanService'
+import { ApiPlanService } from '@/services/api/ApiPlanService'
 import { createApiPortalService } from '@/services/api/ApiPortalService'
 import {
   createApiIndicatorCatalogueService,
@@ -65,7 +65,7 @@ import {
 } from '@/services/api/ApiRegulatoryService'
 import { createApiRemediationService } from '@/services/api/ApiRemediationService'
 import { createApiReturnsService } from '@/services/api/ApiReturnsService'
-import { createApiRiskAssessmentService } from '@/services/api/ApiRiskAssessmentService'
+import { ApiRiskAssessmentService } from '@/services/api/ApiRiskAssessmentService'
 import { ApiSearchService } from '@/services/api/ApiSearchService'
 import { createApiSpecialistService } from '@/services/api/ApiSpecialistService'
 import { ApiWorkQueueService } from '@/services/api/ApiWorkQueueService'
@@ -144,11 +144,11 @@ export const supervisionReadService: SupervisionReadService = new MockSupervisio
 export const queueCountsService: QueueCountsService = new MockQueueCountsService()
 
 export const riskAssessmentService: RiskAssessmentService = USE_LIVE_API
-  ? createApiRiskAssessmentService(new MockRiskAssessmentService())
+  ? new ApiRiskAssessmentService()
   : new MockRiskAssessmentService()
 
 export const planService: PlanService = USE_LIVE_API
-  ? createApiPlanService(new MockPlanService())
+  ? new ApiPlanService()
   : new MockPlanService()
 
 export const examinationService: ExaminationService = USE_LIVE_API

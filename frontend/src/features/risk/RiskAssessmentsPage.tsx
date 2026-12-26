@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
 import type { ColumnDef } from '@tanstack/react-table'
 import { Download, Plus } from 'lucide-react'
 import { DataTable } from '@/components/data-display/DataTable'
-import { LoadingSkeleton } from '@/components/feedback/States'
+import { ErrorState, LoadingSkeleton } from '@/components/feedback/States'
 import { toast } from '@/components/feedback/toastStore'
 import { Select, TextInput } from '@/components/forms/FormControls'
 import { RiskBadge, StatusBadge, type StatusTone } from '@/components/ui/Badges'
@@ -44,24 +45,24 @@ export function RiskAssessmentsPage() {
   const actor = useActor()
   const canSubmit = can(actor.actorRole, 'submit-assessment')
 
-  const [assessments, setAssessments] = useState<RiskAssessmentDetail[] | null>(null)
-  const [institutions, setInstitutions] = useState<Institution[]>([])
+  const [currentYear] = useState(() => new Date().getFullYear())
   const [institutionFilter, setInstitutionFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [search, setSearch] = useState('')
 
-  const load = useCallback(async () => {
-    const [list, instPage] = await Promise.all([
-      riskAssessmentService.list({}),
-      institutionService.list({ page: 1, pageSize: 200 }),
-    ])
-    setAssessments(list)
-    setInstitutions(instPage.items)
-  }, [])
+  const { data, isLoading, isError, error, refetch } = useQuery({
+    queryKey: ['risk-assessments', 'register'],
+    queryFn: async () => {
+      const [list, instPage] = await Promise.all([
+        riskAssessmentService.list({}),
+        institutionService.list({ page: 1, pageSize: 200 }),
+      ])
+      return { assessments: list, institutions: instPage.items }
+    },
+  })
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  const assessments = data?.assessments ?? null
+  const institutions: Institution[] = data?.institutions ?? []
 
   const instById = useMemo(() => new Map(institutions.map((i) => [i.id, i])), [institutions])
 
@@ -255,7 +256,14 @@ export function RiskAssessmentsPage() {
         }
       />
 
-      {assessments === null ? (
+      {isError ? (
+        <ErrorState
+          title="Could not load risk assessments"
+          message={error instanceof Error ? error.message : 'Unable to fetch the assessment register.'}
+          onRetry={() => void refetch()}
+          className="rounded-xl border border-line bg-card"
+        />
+      ) : isLoading || assessments === null ? (
         <LoadingSkeleton rows={8} className="rounded-xl border border-line bg-card" />
       ) : (
         <DataTable<RiskAssessmentDetail>
@@ -264,7 +272,7 @@ export function RiskAssessmentsPage() {
           title="Assessment register"
           headerAction={
             <span className="text-xs text-ink-secondary">
-              {rows.length} assessments · {new Date().getFullYear()} cycle · demo data
+              {rows.length} assessments · {currentYear} cycle · demo data
             </span>
           }
           getRowId={(row) => row.id}
@@ -272,7 +280,7 @@ export function RiskAssessmentsPage() {
           initialPageSize={10}
           emptyTitle="No assessments match"
           emptyDescription="Adjust the filters, or start a new assessment cycle from the wizard."
-          onRetry={() => void load()}
+          onRetry={() => void refetch()}
           toolbar={
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <TextInput

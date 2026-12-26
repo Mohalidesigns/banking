@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
 import type { ColumnDef } from '@tanstack/react-table'
 import { CalendarDays, ChevronLeft, ChevronRight, Download, List, Plus } from 'lucide-react'
 import { DataTable } from '@/components/data-display/DataTable'
-import { EmptyState, LoadingSkeleton } from '@/components/feedback/States'
+import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/feedback/States'
 import { toast } from '@/components/feedback/toastStore'
 import { Select } from '@/components/forms/FormControls'
 import { StatusBadge, type StatusTone } from '@/components/ui/Badges'
@@ -48,8 +49,6 @@ export function SupervisoryPlansPage() {
   const actor = useActor()
   const canManage = can(actor.actorRole, 'manage-plans')
 
-  const [plans, setPlans] = useState<SupervisoryPlanDetail[] | null>(null)
-  const [institutions, setInstitutions] = useState<Institution[]>([])
   const [view, setView] = useState<'list' | 'calendar'>('list')
   const [cycleFilter, setCycleFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
@@ -58,18 +57,19 @@ export function SupervisoryPlansPage() {
     return new Date(now.getFullYear(), now.getMonth(), 1)
   })
 
-  const load = useCallback(async () => {
-    const [list, instPage] = await Promise.all([
-      planService.list(),
-      institutionService.list({ page: 1, pageSize: 200 }),
-    ])
-    setPlans(list)
-    setInstitutions(instPage.items)
-  }, [])
+  const { data, isLoading, isError, error, refetch } = useQuery({
+    queryKey: ['supervisory-plans', 'register'],
+    queryFn: async () => {
+      const [list, instPage] = await Promise.all([
+        planService.list(),
+        institutionService.list({ page: 1, pageSize: 200 }),
+      ])
+      return { plans: list, institutions: instPage.items }
+    },
+  })
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  const plans = data?.plans ?? null
+  const institutions: Institution[] = data?.institutions ?? []
 
   const rows = useMemo(() => {
     if (!plans) return []
@@ -234,7 +234,14 @@ export function SupervisoryPlansPage() {
         }
       />
 
-      {plans === null ? (
+      {isError ? (
+        <ErrorState
+          title="Could not load supervisory plans"
+          message={error instanceof Error ? error.message : 'Unable to fetch the supervisory plans register.'}
+          onRetry={() => void refetch()}
+          className="rounded-xl border border-line bg-card"
+        />
+      ) : isLoading || plans === null ? (
         <LoadingSkeleton rows={6} className="rounded-xl border border-line bg-card" />
       ) : view === 'list' ? (
         <DataTable<SupervisoryPlanDetail>
@@ -247,7 +254,7 @@ export function SupervisoryPlansPage() {
           initialPageSize={10}
           emptyTitle="No plans match"
           emptyDescription="Adjust the filters or create a plan with the 7-step wizard."
-          onRetry={() => void load()}
+          onRetry={() => void refetch()}
           toolbar={
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Select
