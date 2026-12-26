@@ -14,9 +14,11 @@ export type PortalNavCounts = Partial<Record<string, number>>
 
 export function usePortalNavCounts(session: PortalActorContext | null): PortalNavCounts {
   const [counts, setCounts] = useState<PortalNavCounts>({})
+  const actorId = session?.actorId ?? null
+  const institutionId = session?.portal.institutionId ?? null
 
   useEffect(() => {
-    if (!session) {
+    if (!session || !actorId || !institutionId) {
       setCounts({})
       return
     }
@@ -47,7 +49,8 @@ export function usePortalNavCounts(session: PortalActorContext | null): PortalNa
     return () => {
       cancelled = true
     }
-  }, [session])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on stable identity primitives to prevent re-fetch loops
+  }, [actorId, institutionId])
 
   return counts
 }

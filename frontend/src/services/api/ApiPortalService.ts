@@ -182,12 +182,23 @@ export class ApiPortalService implements PortalService {
       this.listCorrespondence(actor),
     ])
     const dash = PortalDashboardDtoSchema.parse(rawDash)
+    const today = new Date().toISOString().slice(0, 10)
+    const outstandingRequests = correspondence
+      .filter((c) => c.status === 'Response Required' || c.status === 'Sent')
+      .map((c) => ({
+        id: c.id,
+        reference: c.reference,
+        subject: c.subject,
+        dueDate: c.responseDueDate,
+        overdue: Boolean(c.responseDueDate && c.responseDueDate < today),
+        status: 'Response Required' as const,
+      }))
 
     return {
       kpis: {
         returnsDue: dash.pendingOrOverdueReturns,
         returnsSubmitted: returns.filter((r) => Boolean(r.submittedAt)).length,
-        requestsOutstanding: dash.activeCorrespondence,
+        requestsOutstanding: outstandingRequests.length,
         remediationDue: dash.openCaps,
         newCommunications: dash.unreadMessages,
       },
@@ -198,7 +209,7 @@ export class ApiPortalService implements PortalService {
         reference: r.reference,
         link: `/portal/returns?ref=${encodeURIComponent(r.reference)}`,
       })),
-      outstandingRequests: [],
+      outstandingRequests,
       remediationProgress: remediation.map((c) => ({
         id: c.id,
         reference: c.reference,
@@ -616,15 +627,15 @@ export class ApiPortalService implements PortalService {
       category: dto.category ?? 'Commercial Bank',
       licenceType: dto.licenceType ?? 'National',
       licenceStatus: dto.licenceStatus ?? 'Active',
-      licenceNumber: dto.licenceNumber ?? '',
-      registrationNumber: '',
-      region: dto.region ?? '',
+      licenceNumber: dto.licenceNumber || '—',
+      registrationNumber: '—',
+      region: dto.region || '—',
       country: '',
-      incorporatedOn: '',
-      licencedOn: '',
-      commencedOn: '',
-      registeredAddress: dto.registeredAddress ?? '',
-      website: dto.website ?? '',
+      incorporatedOn: '—',
+      licencedOn: '—',
+      commencedOn: '—',
+      registeredAddress: dto.registeredAddress || '—',
+      website: dto.website || '—',
       officialContact: {
         name: dto.officialContactName ?? '',
         email: dto.officialContactEmail ?? '',

@@ -109,11 +109,14 @@ export function PortalProfilePage() {
                   <Field label="Licence type" value={org.licenceType} />
                   <Field label="Licence status" value={org.licenceStatus} />
                   <Field label="Licence number" value={org.licenceNumber} mono />
-                  <Field label="Registration number" value={org.registrationNumber} mono />
-                  <Field label="Region / country" value={`${org.region}, ${org.country}`} />
-                  <Field label="Incorporated" value={org.incorporatedOn !== '—' ? formatDate(org.incorporatedOn) : '—'} />
-                  <Field label="Licence issued" value={org.licencedOn !== '—' ? formatDate(org.licencedOn) : '—'} />
-                  <Field label="Commenced operations" value={org.commencedOn !== '—' ? formatDate(org.commencedOn) : '—'} />
+                  <Field label="Registration number" value={org.registrationNumber || '—'} mono />
+                  <Field
+                    label="Region / country"
+                    value={[org.region, org.country].filter((v) => v && v !== '—').join(', ') || '—'}
+                  />
+                  <Field label="Incorporated" value={org.incorporatedOn && org.incorporatedOn !== '—' ? formatDate(org.incorporatedOn) : '—'} />
+                  <Field label="Licence issued" value={org.licencedOn && org.licencedOn !== '—' ? formatDate(org.licencedOn) : '—'} />
+                  <Field label="Commenced operations" value={org.commencedOn && org.commencedOn !== '—' ? formatDate(org.commencedOn) : '—'} />
                   <Field label="Registered address" value={org.registeredAddress} />
                   <Field label="Website" value={org.website} />
                   <Field label="Branches" value={String(org.branchCount)} />

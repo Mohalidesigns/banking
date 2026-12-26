@@ -8,6 +8,7 @@ import { UserAvatar } from '@/components/ui/UserAvatar'
 import { PORTAL_NAV } from '@/config/navigation'
 import { visiblePortalNav } from '@/config/roles'
 import { usePortalNavCounts } from '@/features/portal/usePortalNavCounts'
+import { usePortalSession } from '@/features/portal/usePortalSession'
 import { authService } from '@/services/registry'
 import { pathForRequiredAction } from '@/features/auth/requiredAction'
 import { useSessionStore } from '@/store/sessionStore'
@@ -26,17 +27,9 @@ export function InstitutionPortalLayout() {
   const endSession = useSessionStore((s) => s.endSession)
   const [drawerOpen, setDrawerOpen] = useState(false)
 
-  // Build the portal actor context (or null pre-auth) BEFORE any early
-  // return so the live-count hook is called unconditionally (Rules of Hooks).
-  const portalSession =
-    currentUser && currentUser.portal
-      ? {
-          actorId: currentUser.id,
-          actorName: currentUser.fullName,
-          actorRole: currentUser.role,
-          portal: currentUser.portal,
-        }
-      : null
+  // Memoized portal actor context (or null pre-auth) called unconditionally so
+  // usePortalNavCounts never re-fires in an infinite render loop.
+  const portalSession = usePortalSession()
   const navCounts = usePortalNavCounts(portalSession)
 
   if (!currentUser) {
