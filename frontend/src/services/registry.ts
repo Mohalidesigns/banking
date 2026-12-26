@@ -46,9 +46,9 @@ import { ApiAuthService } from '@/services/api/ApiAuthService'
 import { ApiDashboardService } from '@/services/api/ApiDashboardService'
 import { createApiEarlyWarningService } from '@/services/api/ApiEarlyWarningService'
 import { createApiEnforcementService } from '@/services/api/ApiEnforcementService'
-import { createApiEvidenceService } from '@/services/api/ApiEvidenceService'
-import { createApiExaminationService } from '@/services/api/ApiExaminationService'
-import { createApiFindingService } from '@/services/api/ApiFindingService'
+import { ApiEvidenceService } from '@/services/api/ApiEvidenceService'
+import { ApiExaminationService } from '@/services/api/ApiExaminationService'
+import { ApiFindingService } from '@/services/api/ApiFindingService'
 import { ApiInstitutionService } from '@/services/api/ApiInstitutionService'
 import { createApiIntelligenceService } from '@/services/api/ApiIntelligenceService'
 import { ApiNotificationService } from '@/services/api/ApiNotificationService'
@@ -63,7 +63,7 @@ import {
   createApiFrameworkService,
   createApiObligationService,
 } from '@/services/api/ApiRegulatoryService'
-import { createApiRemediationService } from '@/services/api/ApiRemediationService'
+import { ApiRemediationService } from '@/services/api/ApiRemediationService'
 import { createApiReturnsService } from '@/services/api/ApiReturnsService'
 import { ApiRiskAssessmentService } from '@/services/api/ApiRiskAssessmentService'
 import { ApiSearchService } from '@/services/api/ApiSearchService'
@@ -152,19 +152,19 @@ export const planService: PlanService = USE_LIVE_API
   : new MockPlanService()
 
 export const examinationService: ExaminationService = USE_LIVE_API
-  ? createApiExaminationService(new MockExaminationService())
+  ? new ApiExaminationService()
   : new MockExaminationService()
 
 export const findingService: FindingService = USE_LIVE_API
-  ? createApiFindingService(new MockFindingService())
+  ? new ApiFindingService()
   : new MockFindingService()
 
 export const evidenceService: EvidenceService = USE_LIVE_API
-  ? createApiEvidenceService(new MockEvidenceService())
+  ? new ApiEvidenceService()
   : new MockEvidenceService()
 
 export const remediationService: RemediationService = USE_LIVE_API
-  ? createApiRemediationService(new MockRemediationService())
+  ? new ApiRemediationService()
   : new MockRemediationService()
 
 export const returnsService: ReturnsService = USE_LIVE_API

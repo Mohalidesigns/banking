@@ -12,7 +12,7 @@ import {
   X,
 } from 'lucide-react'
 import { DataTable } from '@/components/data-display/DataTable'
-import { LoadingSkeleton } from '@/components/feedback/States'
+import { ErrorState, LoadingSkeleton } from '@/components/feedback/States'
 import { toast } from '@/components/feedback/toastStore'
 import { Select, TextArea, TextInput } from '@/components/forms/FormControls'
 import { StatusBadge, type StatusTone } from '@/components/ui/Badges'
@@ -69,6 +69,7 @@ export function RemediationPage() {
   const canUpload = can(actor.actorRole, 'upload-evidence')
 
   const [actions, setActions] = useState<CorrectiveActionDetail[] | null>(null)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [enfCases, setEnfCases] = useState<EnforcementCaseDetail[]>([])
   const [enfDirectives, setEnfDirectives] = useState<SupervisoryDirective[]>([])
   const [institutions, setInstitutions] = useState<Institution[]>([])
@@ -99,20 +100,25 @@ export function RemediationPage() {
   const [attachEvidenceId, setAttachEvidenceId] = useState('')
 
   const load = useCallback(async () => {
-    const [list, instPage, findingList, evidenceList, caseList, directiveList] = await Promise.all([
-      remediationService.list({}),
-      institutionService.list({ page: 1, pageSize: 200 }),
-      findingService.list({}),
-      evidenceService.list({}),
-      enforcementService.listCases({}),
-      enforcementService.listDirectives({}),
-    ])
-    setActions(list)
-    setInstitutions(instPage.items)
-    setFindings(findingList)
-    setEvidence(evidenceList)
-    setEnfCases(caseList)
-    setEnfDirectives(directiveList)
+    setLoadError(null)
+    try {
+      const [list, instPage, findingList, evidenceList, caseList, directiveList] = await Promise.all([
+        remediationService.list({}),
+        institutionService.list({ page: 1, pageSize: 200 }),
+        findingService.list({}),
+        evidenceService.list({}),
+        enforcementService.listCases({}),
+        enforcementService.listDirectives({}),
+      ])
+      setActions(list)
+      setInstitutions(instPage.items)
+      setFindings(findingList)
+      setEvidence(evidenceList)
+      setEnfCases(caseList)
+      setEnfDirectives(directiveList)
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'Unable to load remediation register.')
+    }
   }, [])
 
   useEffect(() => {
@@ -305,7 +311,14 @@ export function RemediationPage() {
         }
       />
 
-      {actions === null ? (
+      {loadError ? (
+        <ErrorState
+          title="Could not load corrective actions"
+          message={loadError}
+          onRetry={() => void load()}
+          className="rounded-xl border border-line bg-card"
+        />
+      ) : actions === null ? (
         <LoadingSkeleton rows={8} className="rounded-xl border border-line bg-card" />
       ) : (
         <DataTable<CorrectiveActionDetail>

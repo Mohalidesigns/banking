@@ -196,10 +196,11 @@ On the frontend each module also needs a working real `Api*Service` mapping (no 
 - [x] Backend: check finding approval state (`FindingController.java:133`) and validate exam stage transitions (`ExaminationController.java:108`).
 - [x] Backend: when an institution uploads evidence, check that the exam, finding and CAP belong to that institution. Block `INSTITUTION_VIEWER`. The server sets confidentiality (`EvidenceController.java:78-80,109-111`).
 - [ ] Backend: add CAP-create and evidence-review endpoints; reject unknown exam ids; check that the finding's institution matches the exam's.
-- [ ] Frontend: fix the evidence payload to `category` + `confidentiality` (`ApiEvidenceService.ts:15-25`); wire multipart upload.
+- [x] Frontend: fix the evidence payload to `category` + `confidentiality` (`ApiEvidenceService.ts`); wire multipart upload.
+  - _Replaced shadow services for Examination, Finding, Evidence, and Remediation with zod-validated live implementations + `ApiExaminationFlow.test.ts`._
 - [ ] Frontend: split `ExaminationWorkspacePage` (1,158), `CreateExaminationPage` (1,143) and `ExaminationDetailPage` (1,032). Make clickable table rows keyboard accessible (`ExaminationDetailPage.tsx:629,694`).
-- [ ] Frontend: give `RemediationPage` an error state (today a failed `Promise.all` leaves the skeleton spinning forever).
-- [ ] Tests: evidence, findings and remediation have no UI tests; add them.
+- [x] Frontend: give `RemediationPage` an error state (today a failed `Promise.all` leaves the skeleton spinning forever).
+- [x] Tests: evidence, findings and remediation have no UI tests; add them.
 
 ### 6.4 Returns & surveillance (`surveillance` / `features/returns`, `surveillance`, `early-warnings`)
 - [ ] Backend: block resubmission after acceptance; replace the hardcoded "Passed" with a real validation step (`ReturnsController.java:75-77,104-106`); require Submitted before review; make the decision an enum (:142).

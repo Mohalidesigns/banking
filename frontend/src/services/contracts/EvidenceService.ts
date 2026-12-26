@@ -37,6 +37,8 @@ export interface EvidenceUploadInput {
   category: string
   confidentiality: ConfidentialityClassification
   sourceDescription: string
+  /** Optional real file for multipart upload in live API mode. */
+  file?: File
 }
 
 export interface EvidenceService {
