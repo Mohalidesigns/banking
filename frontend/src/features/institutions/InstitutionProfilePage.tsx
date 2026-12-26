@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import {
   ClipboardList,
@@ -219,9 +220,7 @@ export function InstitutionProfilePage() {
     }
   }, [institutionId])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   // Keep the URL in sync with the active tab (sub-routes for §4 paths).
   const changeTab = (id: string) => {

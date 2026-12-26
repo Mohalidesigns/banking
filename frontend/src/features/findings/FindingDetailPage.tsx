@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { useNavigate, useParams } from 'react-router'
 import {
   ArrowUpRight,
@@ -57,6 +58,7 @@ export function FindingDetailPage() {
   const canApprove = can(actor.actorRole, 'approve-finding') && !isInstitutionRole(actor.actorRole)
   const canRespond = can(actor.actorRole, 'respond-finding')
 
+  const [todayIso] = useState(() => new Date().toISOString().slice(0, 10))
   const [finding, setFinding] = useState<FindingDetail | null | undefined>(undefined)
   const [institution, setInstitution] = useState<Institution | null>(null)
   const [evidence, setEvidence] = useState<EvidenceItem[]>([])
@@ -98,9 +100,7 @@ export function FindingDetailPage() {
     setEnfDirectives(allDirectives.filter((d) => d.findingRefs.includes(found.reference)))
   }, [findingId])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const evidenceByRef = useMemo(() => new Map(evidence.map((e) => [e.reference, e])), [evidence])
 
@@ -187,7 +187,7 @@ export function FindingDetailPage() {
                   </p>
                   <p className="flex items-center justify-between">
                     <span className="text-ink-secondary">Due</span>
-                    <span className={f.status !== 'Closed' && f.dueDate < new Date().toISOString().slice(0, 10) ? 'font-semibold text-error' : 'text-ink'}>
+                    <span className={f.status !== 'Closed' && f.dueDate < todayIso ? 'font-semibold text-error' : 'text-ink'}>
                       {formatDate(f.dueDate)}
                     </span>
                   </p>

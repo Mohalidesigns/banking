@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { useNavigate, useSearchParams } from 'react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 import { Download, FilePlus2, Send } from 'lucide-react'
@@ -71,7 +72,7 @@ export function FindingsRegisterPage() {
   const [raiseOpen, setRaiseOpen] = useState(false)
   const [busy, setBusy] = useState(false)
 
-  const [draft, setDraft] = useState({
+  const [draft, setDraft] = useState(() => ({
     institutionId: '',
     examinationId: '',
     title: '',
@@ -88,7 +89,7 @@ export function FindingsRegisterPage() {
     institutionOwnerName: '',
     institutionOwnerRole: '',
     dueDate: new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10),
-  })
+  }))
 
   const load = useCallback(async () => {
     const [list, instPage, examList] = await Promise.all([
@@ -101,9 +102,7 @@ export function FindingsRegisterPage() {
     setExams(examList)
   }, [])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const instById = useMemo(() => new Map(institutions.map((i) => [i.id, i])), [institutions])
 

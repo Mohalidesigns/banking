@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { useNavigate, useParams } from 'react-router'
 import {
   ArrowLeft,
@@ -97,9 +98,7 @@ export function ReturnSubmissionDetailPage() {
     }
   }, [submissionId])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const dataBySection = useMemo(() => {
     if (!submission) return []

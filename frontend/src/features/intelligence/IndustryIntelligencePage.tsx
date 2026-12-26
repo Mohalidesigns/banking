@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLoadEffect , useSyncEffect } from '@/hooks/useLoadEffect'
 import { useNavigate, useSearchParams } from 'react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 import {
@@ -44,14 +45,16 @@ import { can } from '@/config/roles'
 import { useActor } from '@/hooks/useActor'
 import {
   DemoPill,
-  INTEL_REPORT_TONES,
   IntelligenceReportDetail,
   ScenarioDetail,
-  SCENARIO_STATUS_TONES,
   SourceLinks,
   SystemicEntryDetail,
-  SYSTEMIC_STATUS_TONES,
 } from '@/features/intelligence/panels'
+import {
+  INTEL_REPORT_TONES,
+  SCENARIO_STATUS_TONES,
+  SYSTEMIC_STATUS_TONES,
+} from '@/features/intelligence/tones'
 import { intelligenceService, institutionService } from '@/services/registry'
 import { DemoPermissionError } from '@/services/contracts/errors'
 import type { Institution } from '@/types/institution'
@@ -170,17 +173,15 @@ export function IndustryIntelligencePage() {
     }
   }, [])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
-  useEffect(() => {
+  useSyncEffect(() => {
     if (entryParam) setActiveEntryRef(entryParam)
   }, [entryParam])
-  useEffect(() => {
+  useSyncEffect(() => {
     if (scenarioParam) setActiveScenarioRef(scenarioParam)
   }, [scenarioParam])
-  useEffect(() => {
+  useSyncEffect(() => {
     if (irParam) setActiveIrRef(irParam)
   }, [irParam])
 

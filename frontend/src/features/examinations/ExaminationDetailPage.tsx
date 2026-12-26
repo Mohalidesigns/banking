@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { useNavigate, useParams } from 'react-router'
 import {
   ArrowUpRight,
@@ -138,9 +139,7 @@ export function ExaminationDetailPage() {
     setRelatedFindings(related.filter((f): f is FindingDetail => f !== undefined))
   }, [examinationId])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const stats = useMemo(() => {
     const approved = procedures.filter((p) => p.status === 'Approved')

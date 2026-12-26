@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLoadEffect , useSyncEffect } from '@/hooks/useLoadEffect'
 import { useNavigate } from 'react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 import { ArrowLeft, FilePlus2, Play, Send } from 'lucide-react'
@@ -72,6 +73,7 @@ export function SpecialistAssessmentDetailView({
   const canRecord = can(actor.actorRole, 'record-specialist-checklist')
   const canApprove = can(actor.actorRole, 'approve-specialist-report')
 
+  const [today] = useState(() => new Date().toISOString().slice(0, 10))
   const [detail, setDetail] = useState<SpecialistAssessmentDetail | null | undefined>(undefined)
   const [tab, setTab] = useState('overview')
   const [busy, setBusy] = useState(false)
@@ -108,14 +110,12 @@ export function SpecialistAssessmentDetailView({
     return d
   }, [referenceOrId])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const run = useMemo(() => makeWorkflowRunner(setBusy, async () => load()), [load])
 
   // Sync the summary draft when a different assessment loads
-  useEffect(() => {
+  useSyncEffect(() => {
     setSummaryDraft(null)
   }, [referenceOrId])
 
@@ -135,7 +135,6 @@ export function SpecialistAssessmentDetailView({
     detail.progress.total === 0 ? 0 : Math.round((detail.progress.completed / detail.progress.total) * 100)
   const requirementByCitation = new Map(detail.requirements.map((r) => [r.citation, r]))
   const openEvidence = detail.evidence.filter((e) => e.status === 'Requested')
-  const today = new Date().toISOString().slice(0, 10)
 
   const openCheckDrawer = (item: SpecialistChecklistItem) => {
     setCheckTarget(item)

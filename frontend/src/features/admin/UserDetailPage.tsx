@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { useLoadEffect , useSyncEffect } from '@/hooks/useLoadEffect'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import {
   ArrowLeft,
@@ -96,11 +97,9 @@ export function UserDetailPage() {
     }
   }, [userId, canViewAudit, actor])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
-  useEffect(() => {
+  useSyncEffect(() => {
     if (user) setRoleDraft(user.roles)
     if (user) setScopeDraft(user.institutionIds)
     if (user) setTeamDraft(user.teamIds)

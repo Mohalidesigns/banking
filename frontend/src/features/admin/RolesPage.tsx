@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { useNavigate } from 'react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 import { Shield, ShieldCheck, Users } from 'lucide-react'
@@ -49,9 +50,7 @@ export function RolesPage() {
     setCatalog(cat)
   }, [])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const active = useMemo(() => roles?.find((r) => r.id === activeId) ?? null, [roles, activeId])
   const activeUsers = useMemo(

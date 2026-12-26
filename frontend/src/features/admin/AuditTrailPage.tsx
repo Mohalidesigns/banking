@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { useLoadEffect , useSyncEffect } from '@/hooks/useLoadEffect'
 import { useNavigate, useSearchParams } from 'react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 import { Activity, CircleSlash, FileSearch, ScrollText } from 'lucide-react'
@@ -36,6 +37,7 @@ export function AuditTrailPage() {
   const canView = can(actor.actorRole, 'view-audit-trail')
   const institutionActor = isInstitutionRole(actor.actorRole)
 
+  const [todayIso] = useState(() => new Date().toISOString().slice(0, 10))
   const [events, setEvents] = useState<AuditEvent[] | null>(null)
   const [denied, setDenied] = useState(false)
   const [search, setSearch] = useState('')
@@ -61,11 +63,9 @@ export function AuditTrailPage() {
     }
   }, [actor])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
-  useEffect(() => {
+  useSyncEffect(() => {
     const u = searchParams.get('user')
     if (u) setFUser(u)
   }, [searchParams])
@@ -102,14 +102,13 @@ export function AuditTrailPage() {
 
   const stats = useMemo(() => {
     const all = events ?? []
-    const today = new Date().toISOString().slice(0, 10)
     return {
       total: all.length,
-      today: all.filter((e) => e.timestamp.slice(0, 10) === today).length,
+      today: all.filter((e) => e.timestamp.slice(0, 10) === todayIso).length,
       simulated: all.filter((e) => e.outcome === 'Simulated').length,
       deniedOrFailed: all.filter((e) => e.outcome === 'Denied' || e.outcome === 'Failure').length,
     }
-  }, [events])
+  }, [events, todayIso])
 
   const clearFilters = () => {
     setSearch('')

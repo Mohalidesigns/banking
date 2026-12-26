@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { useLoadEffect , useSyncEffect } from '@/hooks/useLoadEffect'
 import { useNavigate, useSearchParams } from 'react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 import {
@@ -97,11 +98,9 @@ export function CorrectiveActionPlansPage() {
     setCases(caseList)
   }, [])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
-  useEffect(() => {
+  useSyncEffect(() => {
     if (capParam) setActiveRef(capParam)
   }, [capParam])
 

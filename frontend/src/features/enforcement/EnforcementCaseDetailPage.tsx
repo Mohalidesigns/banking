@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { useNavigate, useParams } from 'react-router'
 import {
   ArrowLeft,
@@ -141,9 +142,7 @@ export function EnforcementCaseDetailPage() {
     setCaps(capList.filter((c): c is CorrectiveActionDetail => Boolean(c)))
   }, [caseId])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const runAction = async (label: string, fn: () => Promise<unknown>) => {
     setBusy(true)

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { Link } from 'react-router'
 import {
   BadgeCheck,
@@ -71,9 +72,7 @@ export function MyProfilePage() {
     setEffectiveCount(eff.length)
   }, [actor.actorId])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const profile = getRoleProfile(actor.actorRole)
 

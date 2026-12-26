@@ -72,7 +72,7 @@ export function ConflictWarnings({ warnings }: { warnings: string[] }) {
   )
 }
 
-export const ACCOUNT_STATUS_TONES: Record<AdminAccountStatus, StatusTone> = {
+const ACCOUNT_STATUS_TONES: Record<AdminAccountStatus, StatusTone> = {
   Active: 'active',
   Suspended: 'overdue',
   Pending: 'planning',
@@ -83,7 +83,7 @@ export function AccountStatusBadge({ status }: { status: AdminAccountStatus }) {
   return <StatusBadge status={status} tone={ACCOUNT_STATUS_TONES[status]} />
 }
 
-export const MFA_TONES: Record<MfaStatus, StatusTone> = {
+const MFA_TONES: Record<MfaStatus, StatusTone> = {
   Enabled: 'active',
   Required: 'fieldwork',
   'Not enrolled': 'draft',
@@ -93,7 +93,7 @@ export function MfaBadge({ status }: { status: MfaStatus }) {
   return <StatusBadge status={status} tone={MFA_TONES[status]} />
 }
 
-export const AUDIT_OUTCOME_TONES: Record<AuditOutcome, StatusTone> = {
+const AUDIT_OUTCOME_TONES: Record<AuditOutcome, StatusTone> = {
   Success: 'active',
   Failure: 'overdue',
   Denied: 'overdue',

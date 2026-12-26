@@ -121,9 +121,9 @@ export function RiskAssessmentWizardPage() {
 
   // Step 1 — institution & period
   const [institutionId, setInstitutionId] = useState(searchParams.get('institutionId') ?? '')
-  const [year, setYear] = useState(String(new Date().getFullYear()))
-  const [periodStart, setPeriodStart] = useState(`${new Date().getFullYear()}-01-01`)
-  const [periodEnd, setPeriodEnd] = useState(`${new Date().getFullYear()}-12-31`)
+  const [year, setYear] = useState(() => String(new Date().getFullYear()))
+  const [periodStart, setPeriodStart] = useState(() => `${new Date().getFullYear()}-01-01`)
+  const [periodEnd, setPeriodEnd] = useState(() => `${new Date().getFullYear()}-12-31`)
   const [dueDate, setDueDate] = useState('')
 
   // Step 2 — methodology
@@ -178,7 +178,7 @@ export function RiskAssessmentWizardPage() {
     const residuals = selectedCategories.map((c) => residualOf(draftFor(c))).filter((r) => r > 0)
     if (residuals.length === 0) return 0
     return Math.round((residuals.reduce((a, b) => a + b, 0) / residuals.length) * 10) / 10
-  }, [selectedCategories, drafts, residualOf, draftFor])
+  }, [selectedCategories, residualOf, draftFor])
 
   const dirty =
     institutionId !== '' ||

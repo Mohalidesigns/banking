@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { Link } from 'react-router'
 import {
   BellRing,
@@ -49,9 +50,7 @@ export function SystemSettingsPage() {
     setSettings(s)
   }, [])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const patch = async (label: string, next: Partial<SystemSettings>) => {
     setBusy(true)

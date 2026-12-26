@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { useNavigate } from 'react-router'
 import { Building2, Contact, Plus, Users } from 'lucide-react'
 import { LoadingSkeleton } from '@/components/feedback/States'
@@ -70,9 +71,7 @@ export function TeamsPage() {
     setInstitutions(instPage.items.map((i) => ({ id: i.id, name: i.tradingName, code: i.code })))
   }, [])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const stats = useMemo(() => {
     const all = teams ?? []

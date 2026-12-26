@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { useNavigate, useSearchParams } from 'react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 import {
@@ -130,9 +131,7 @@ export function ReturnsDashboardPage({
     setInstitutions(instPage.items)
   }, [])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const returnCodes = useMemo(
     () => [...new Set((submissions ?? []).map((s) => s.returnCode))].sort(),

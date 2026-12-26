@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { useNavigate, useSearchParams } from 'react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 import {
@@ -113,9 +114,7 @@ function RegisterView() {
     setBusy(false)
   }, [])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const departments = useMemo(
     () => [...new Set((rows ?? []).map((o) => o.responsibleDepartment))].sort(),
@@ -157,7 +156,10 @@ function RegisterView() {
     toast.success('Export ready', 'Prototype CSV downloaded — fictional demo data.')
   }
 
-  const openDetail = (ref: string) => navigate(`/app/regulatory/obligations?obligation=${encodeURIComponent(ref)}`)
+  const openDetail = useCallback(
+    (ref: string) => navigate(`/app/regulatory/obligations?obligation=${encodeURIComponent(ref)}`),
+    [navigate],
+  )
 
   const columns = useMemo<Array<ColumnDef<ObligationRow, unknown>>>(
     () => [
@@ -250,7 +252,7 @@ function RegisterView() {
         ),
       },
     ],
-    [navigate],
+    [navigate, openDetail],
   )
 
   if (!rows) {
@@ -392,9 +394,7 @@ function ObligationDetailView({ referenceOrId, onBack }: { referenceOrId: string
     return d
   }, [referenceOrId])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const guard = (err: unknown, fallback: string) => {
     if (err instanceof DemoPermissionError) toast.error('Demo permission denied', err.message)
@@ -668,10 +668,10 @@ function ObligationDetailView({ referenceOrId, onBack }: { referenceOrId: string
                   <p className="flex items-center justify-between">
                     <span className="text-ink-secondary">Next review</span>
                     <span className="flex items-center gap-2">
-                      <span className={o.nextReviewDate < new Date().toISOString().slice(0, 10) ? 'font-semibold text-error' : 'font-medium text-ink'}>
+                      <span className={o.nextReviewDate < o.lastReviewDate ? 'font-semibold text-error' : 'font-medium text-ink'}>
                         {formatDate(o.nextReviewDate)}
                       </span>
-                      {o.nextReviewDate < new Date().toISOString().slice(0, 10) && <StatusBadge status="Overdue" tone="overdue" />}
+                      {o.nextReviewDate < o.lastReviewDate && <StatusBadge status="Overdue" tone="overdue" />}
                     </span>
                   </p>
                   <p className="flex items-center justify-between">

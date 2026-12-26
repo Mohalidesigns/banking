@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useSyncEffect } from '@/hooks/useLoadEffect'
 import { toast } from '@/components/feedback/toastStore'
 import { Select } from '@/components/forms/FormControls'
 import { Button } from '@/components/ui/Button'
@@ -24,7 +25,7 @@ export function AssignTeamModal({
   const [teamId, setTeamId] = useState('')
   const [saving, setSaving] = useState(false)
 
-  useEffect(() => {
+  useSyncEffect(() => {
     if (open) setTeamId(institution?.supervisory.teamId ?? '')
   }, [open, institution])
 

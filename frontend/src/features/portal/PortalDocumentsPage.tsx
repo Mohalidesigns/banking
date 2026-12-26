@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLoadEffect , useSyncEffect } from '@/hooks/useLoadEffect'
 import { type ColumnDef } from '@tanstack/react-table'
 import { EyeOff, FolderOpen, Upload } from 'lucide-react'
 import { toast } from '@/components/feedback/toastStore'
@@ -56,9 +57,7 @@ export function PortalDocumentsPage() {
     setPage(await portalService.listDocuments(session))
   }, [session])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const filtered = useMemo(() => {
     if (!page) return []
@@ -201,7 +200,7 @@ function UploadDocumentModal({
   const [err, setErr] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
-  useEffect(() => {
+  useSyncEffect(() => {
     if (open) {
       setFileName('')
       setCategory('Financial Statements')

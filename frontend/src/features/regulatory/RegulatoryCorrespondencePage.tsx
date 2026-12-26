@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { useNavigate, useSearchParams } from 'react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 import {
@@ -128,9 +129,7 @@ function RegisterView({ initialInstitution }: { initialInstitution: string | nul
     setBusy(false)
   }, [])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const filtered = useMemo(() => {
     if (!rows) return []
@@ -647,9 +646,7 @@ function CorrespondenceDetailView({ referenceOrId, onBack }: { referenceOrId: st
     }
   }, [referenceOrId])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const guard = (err: unknown, fallback: string) => {
     if (err instanceof DemoPermissionError) toast.error('Demo permission denied', err.message)

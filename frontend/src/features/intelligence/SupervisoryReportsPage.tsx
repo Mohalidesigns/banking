@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLoadEffect , useSyncEffect } from '@/hooks/useLoadEffect'
 import { useNavigate, useSearchParams } from 'react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 import {
@@ -24,7 +25,8 @@ import { StatusBadge } from '@/components/ui/Badges'
 import { Tabs } from '@/components/ui/Tabs'
 import { can } from '@/config/roles'
 import { useActor } from '@/hooks/useActor'
-import { DemoPill, REPORT_STATUS_TONES, SourceLinks } from '@/features/intelligence/panels'
+import { DemoPill, SourceLinks } from '@/features/intelligence/panels'
+import { REPORT_STATUS_TONES } from '@/features/intelligence/tones'
 import { intelligenceService, institutionService } from '@/services/registry'
 import { DemoPermissionError } from '@/services/contracts/errors'
 import type { Institution } from '@/types/institution'
@@ -100,11 +102,9 @@ export function SupervisoryReportsPage() {
     setInstitutions(instPage.items)
   }, [])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
-  useEffect(() => {
+  useSyncEffect(() => {
     if (reportParam) setActiveRef(reportParam)
   }, [reportParam])
 

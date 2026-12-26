@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { useNavigate, useSearchParams } from 'react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 import {
@@ -99,9 +100,7 @@ function CatalogueView() {
     setBusy(false)
   }, [])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const rows = useMemo(() => {
     if (!definitions) return []
@@ -293,9 +292,7 @@ function IndicatorDetailView({ codeOrId, onBack }: { codeOrId: string; onBack: (
     setInstitutions(instPage.items)
   }, [codeOrId])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const guard = (err: unknown, fallback: string) => {
     if (err instanceof DemoPermissionError) toast.error('Demo permission denied', err.message)

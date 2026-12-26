@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { CornerDownLeft, Inbox, MessageSquare, Send } from 'lucide-react'
 import { EmptyState } from '@/components/feedback/States'
 import { toast } from '@/components/feedback/toastStore'
@@ -54,9 +55,7 @@ export function PortalMessagesPage() {
     setMessages(await portalService.listMessages(session))
   }, [session])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   if (!session) return <PortalSignInRequired />
 

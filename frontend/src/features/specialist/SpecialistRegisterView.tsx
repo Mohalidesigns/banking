@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { useNavigate } from 'react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 import { Plus, RefreshCw } from 'lucide-react'
@@ -67,9 +68,7 @@ export function SpecialistRegisterView({
     setInstitutions(list.items.map((i) => ({ id: i.id, name: i.tradingName, code: i.code })))
   }, [domain])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const filtered = (rows ?? []).filter((r) => {
     const q = search.trim().toLowerCase()

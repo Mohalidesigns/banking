@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { Link } from 'react-router'
 import { BellRing, BellOff } from 'lucide-react'
 import { LoadingSkeleton } from '@/components/feedback/States'
@@ -49,9 +50,7 @@ export function NotificationSettingsPage() {
     setSubscriptions(list)
   }, [])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const update = async (
     category: NotificationSubscription['category'],

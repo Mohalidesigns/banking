@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { useSearchParams } from 'react-router'
 import { type ColumnDef } from '@tanstack/react-table'
 import { CalendarCheck, FileSpreadsheet, ShieldCheck, Upload } from 'lucide-react'
@@ -56,9 +57,7 @@ export function PortalReturnsPage() {
     setRows(await portalService.listReturns(session))
   }, [session])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   // ?ref=SUB-… deep link opens the submission detail.
   useEffect(() => {

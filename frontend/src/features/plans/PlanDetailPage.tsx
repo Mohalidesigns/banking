@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { useNavigate, useParams } from 'react-router'
 import {
   ArrowUpRight,
@@ -105,9 +106,7 @@ export function PlanDetailPage() {
     setTeams(teamList)
   }, [planId])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const instById = useMemo(() => new Map(institutions.map((i) => [i.id, i])), [institutions])
 

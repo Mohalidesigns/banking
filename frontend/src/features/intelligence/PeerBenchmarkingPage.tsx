@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { useNavigate, useSearchParams } from 'react-router'
 import {
   Bar,
@@ -69,9 +70,7 @@ export function PeerBenchmarkingPage() {
     setPeriod((prev) => prev || p[p.length - 1] || '')
   }, [])
 
-  useEffect(() => {
-    void loadStatic()
-  }, [loadStatic])
+  useLoadEffect(loadStatic)
 
   const compute = useCallback(async () => {
     if (!groupRef || selected.length === 0) {
@@ -82,9 +81,7 @@ export function PeerBenchmarkingPage() {
     setComparison(result ?? null)
   }, [groupRef, selected, period])
 
-  useEffect(() => {
-    void compute()
-  }, [compute])
+  useLoadEffect(compute)
 
   const pickGroup = (ref: string) => {
     setGroupRef(ref)

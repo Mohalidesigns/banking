@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { useNavigate, useSearchParams } from 'react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 import {
@@ -98,9 +99,7 @@ export function ExaminationRegisterPage({
     setDomains(domainList)
   }, [])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const instById = useMemo(() => new Map(institutions.map((i) => [i.id, i])), [institutions])
   const teamLeads = useMemo(

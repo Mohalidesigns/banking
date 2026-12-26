@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
+import { useLoadEffect , useSyncEffect } from '@/hooks/useLoadEffect'
 import { useNavigate, useSearchParams } from 'react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 import {
@@ -96,12 +97,10 @@ export function AiAssistantPage() {
     setPeriods(labels)
   }, [])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   // Resolve ?conversation= deep link once data lands.
-  useEffect(() => {
+  useSyncEffect(() => {
     if (!conversations) return
     if (conversationParam) {
       const found = conversations.find((c) => c.id === conversationParam || c.title.includes(conversationParam))
@@ -110,13 +109,13 @@ export function AiAssistantPage() {
   }, [conversations, conversationParam])
 
   // Keep the active conversation in sync with the store copy.
-  useEffect(() => {
+  useSyncEffect(() => {
     if (!conversations || !active) return
     const fresh = conversations.find((c) => c.id === active.id)
     if (fresh && fresh.messages.length !== active.messages.length) setActive(fresh)
   }, [conversations, active])
 
-  useEffect(() => {
+  useSyncEffect(() => {
     if (scrollerRef.current) scrollerRef.current.scrollTop = scrollerRef.current.scrollHeight
   }, [active?.messages.length])
 

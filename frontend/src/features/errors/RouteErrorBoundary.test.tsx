@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { RouteErrorBoundary, isChunkLoadError } from '@/features/errors/RouteErrorBoundary'
+import { RouteErrorBoundary } from '@/features/errors/RouteErrorBoundary'
+import { isChunkLoadError } from '@/features/errors/chunkError'
 import { ApiNetworkError, ApiRequestError } from '@/services/api/apiClient'
 
 function renderWithThrown(error: unknown) {

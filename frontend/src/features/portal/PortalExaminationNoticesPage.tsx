@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { CalendarRange, CheckCircle, ClipboardList, Paperclip } from 'lucide-react'
 import { EmptyState } from '@/components/feedback/States'
 import { toast } from '@/components/feedback/toastStore'
@@ -39,9 +40,7 @@ export function PortalExaminationNoticesPage() {
     setNotices(await portalService.listExaminationNotices(session))
   }, [session])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   if (!session) return <PortalSignInRequired />
 

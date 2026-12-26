@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { useNavigate } from 'react-router'
 import {
   Briefcase,
@@ -115,9 +116,7 @@ export function MyWorkPage() {
     }
   }, [query, actor])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const applyAction = async (fn: () => Promise<WorkItem>, successTitle: string) => {
     const updated = await fn()

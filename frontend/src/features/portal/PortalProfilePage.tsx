@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { Building2, Landmark, Save, ShieldAlert, UserCog } from 'lucide-react'
 import { toast } from '@/components/feedback/toastStore'
 import { TextInput } from '@/components/forms/FormControls'
@@ -47,9 +48,7 @@ export function PortalProfilePage() {
     })
   }, [session])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   if (!session) return <PortalSignInRequired />
 

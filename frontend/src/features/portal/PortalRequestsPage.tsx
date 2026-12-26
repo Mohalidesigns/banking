@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
+import { useLoadEffect , useSyncEffect } from '@/hooks/useLoadEffect'
 import { useSearchParams } from 'react-router'
 import { CalendarClock, FileText, Landmark, Paperclip, Send, ShieldCheck } from 'lucide-react'
 import { EmptyState } from '@/components/feedback/States'
@@ -51,11 +52,9 @@ export function PortalRequestsPage() {
     setRequests(await portalService.listInformationRequests(session))
   }, [session])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
-  useEffect(() => {
+  useSyncEffect(() => {
     if (!requests) return
     const target = openRef ? requests.find((r) => r.reference === openRef) : undefined
     setSelected(target ?? null)

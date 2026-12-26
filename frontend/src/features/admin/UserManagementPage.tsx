@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { useNavigate } from 'react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 import { KeyRound, ShieldCheck, UserCog, UserPlus, Users } from 'lucide-react'
@@ -52,9 +53,7 @@ export function UserManagementPage() {
     setInstitutions(instPage.items.map((i) => ({ id: i.id, name: i.tradingName, code: i.code })))
   }, [])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   // Option sets for the wizard are lazy-loaded the first time it opens.
   const openWizard = async () => {

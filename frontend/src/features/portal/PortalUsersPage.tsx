@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
+import { useLoadEffect , useSyncEffect } from '@/hooks/useLoadEffect'
 import { type ColumnDef } from '@tanstack/react-table'
 import { UserPlus, Users } from 'lucide-react'
 import { toast } from '@/components/feedback/toastStore'
@@ -50,9 +51,7 @@ export function PortalUsersPage() {
     setUsers(await portalService.listOrganisationUsers(session))
   }, [session])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   if (!session) return <PortalSignInRequired />
 
@@ -218,7 +217,7 @@ function AddUserModal({
   const [err, setErr] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
-  useEffect(() => {
+  useSyncEffect(() => {
     if (open) {
       setFullName('')
       setEmail('')

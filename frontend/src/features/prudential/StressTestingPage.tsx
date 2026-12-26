@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { useNavigate, useSearchParams } from 'react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 import {
@@ -112,9 +113,7 @@ function StressOverviewView() {
     setInstitutions(instPage.items)
   }, [])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const guard = (err: unknown, fallback: string) => {
     if (err instanceof DemoPermissionError) toast.error('Demo permission denied', err.message)
@@ -415,9 +414,7 @@ function RunDetailView({ runReference, onBack }: { runReference: string; onBack:
     setRun(found ?? null)
   }, [runReference])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const guard = (err: unknown, fallback: string) => {
     if (err instanceof DemoPermissionError) toast.error('Demo permission denied', err.message)

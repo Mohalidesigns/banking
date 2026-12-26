@@ -40,6 +40,8 @@ const mean = (values: number[]): number =>
 const ratingOf = (value: number): RiskRating =>
   value >= 4.5 ? 'Critical' : value >= 3.5 ? 'High' : value >= 2.5 ? 'Medium' : 'Low'
 
+const EMPTY_INSTITUTIONS: Institution[] = []
+
 export function RiskAssessmentsPage() {
   const navigate = useNavigate()
   const actor = useActor()
@@ -62,7 +64,7 @@ export function RiskAssessmentsPage() {
   })
 
   const assessments = data?.assessments ?? null
-  const institutions: Institution[] = data?.institutions ?? []
+  const institutions: Institution[] = data?.institutions ?? EMPTY_INSTITUTIONS
 
   const instById = useMemo(() => new Map(institutions.map((i) => [i.id, i])), [institutions])
 

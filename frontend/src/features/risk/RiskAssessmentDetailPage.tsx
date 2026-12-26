@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { useNavigate, useParams } from 'react-router'
 import {
   ArrowUpRight,
@@ -86,9 +87,7 @@ export function RiskAssessmentDetailPage() {
     if (found) setInstitution(await institutionService.getById(found.institutionId))
   }, [assessmentId])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const methodology = useMemo(
     () => methodologies.find((m) => m.id === assessment?.methodologyId),

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { Globe, MapPin, Pencil } from 'lucide-react'
 import { LoadingSkeleton } from '@/components/feedback/States'
 import { toast } from '@/components/feedback/toastStore'
@@ -39,9 +40,7 @@ export function JurisdictionsPage() {
     setJurisdictions(list)
   }, [])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const active = jurisdictions?.find((j) => j.id === activeId) ?? null
 

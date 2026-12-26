@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { useBlocker, useNavigate, useParams, useSearchParams } from 'react-router'
 import {
   AlertOctagon,
@@ -168,9 +169,7 @@ export function ExaminationWorkspacePage() {
     })
   }, [examinationId])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const selected = useMemo(
     () => procedures.find((p) => p.id === selectedId) ?? null,

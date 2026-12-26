@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { Link, useNavigate } from 'react-router'
 import {
   Activity,
@@ -53,9 +54,7 @@ export function PortalDashboardPage() {
     }
   }, [session])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   if (!session) return <PortalSignInRequired />
 

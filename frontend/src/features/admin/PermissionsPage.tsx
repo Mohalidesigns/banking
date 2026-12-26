@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLoadEffect , useSyncEffect } from '@/hooks/useLoadEffect'
 import { Check, Minus, RotateCcw, Save, Search } from 'lucide-react'
 import { LoadingSkeleton } from '@/components/feedback/States'
 import { toast } from '@/components/feedback/toastStore'
@@ -61,9 +62,7 @@ export function PermissionsPage() {
     setOverrides(ovr)
   }, [])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const loadRole = useCallback(async (r: DemoRole) => {
     const eff = await adminService.effectivePermissionsForRole(r)
@@ -71,7 +70,7 @@ export function PermissionsPage() {
     setPending(new Map())
   }, [])
 
-  useEffect(() => {
+  useSyncEffect(() => {
     void loadRole(role)
   }, [role, loadRole, catalog])
 

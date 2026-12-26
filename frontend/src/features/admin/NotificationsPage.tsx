@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { useNavigate } from 'react-router'
 import {
   ArrowRight,
@@ -67,9 +68,7 @@ export function NotificationsPage() {
   const [fCategory, setFCategory] = useState<NotificationCategory | ''>('')
   const [unreadOnly, setUnreadOnly] = useState(false)
 
-  useEffect(() => {
-    void refresh()
-  }, [refresh])
+  useLoadEffect(refresh)
 
   const rows = useMemo(
     () =>

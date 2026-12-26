@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import {
   ArrowDown,
   ArrowLeft,
@@ -165,9 +166,7 @@ export function ReturnTemplateDesigner({ definitionId, onBack }: { definitionId:
     else setNotFound(true)
   }, [definitionId])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const sections = useMemo(() => {
     if (!definition) return []

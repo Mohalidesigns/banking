@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { ArrowRight, GitBranch, Plus, Workflow as WorkflowIcon } from 'lucide-react'
 import { LoadingSkeleton } from '@/components/feedback/States'
 import { toast } from '@/components/feedback/toastStore'
@@ -56,9 +57,7 @@ export function WorkflowsPage() {
     setActiveId((prev) => prev ?? list[0]?.id ?? null)
   }, [])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const active = useMemo(() => workflows?.find((w) => w.id === activeId) ?? null, [workflows, activeId])
 

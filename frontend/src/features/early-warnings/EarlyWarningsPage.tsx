@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { useNavigate, useSearchParams } from 'react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 import {
@@ -161,9 +162,7 @@ function AlertRegisterView() {
     }
   }, [])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const indicators = useMemo(() => [...new Set((alerts ?? []).map((a) => a.indicator))], [alerts])
 
@@ -391,9 +390,7 @@ function AlertDetailView({ alertId }: { alertId: string }) {
     if (a) setRelated(all.filter((r) => (a.relatedAlertRefs ?? []).includes(r.reference)))
   }, [alertId])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const institution = useMemo(
     () => institutions.find((i) => i.id === alert?.institutionId),

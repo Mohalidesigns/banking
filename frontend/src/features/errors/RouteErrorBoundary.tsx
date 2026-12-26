@@ -2,14 +2,8 @@ import { Link, isRouteErrorResponse, useRouteError } from 'react-router'
 import { AlertTriangle, RefreshCw } from 'lucide-react'
 import { BrandLogo } from '@/components/brand/BrandLogo'
 import { Button } from '@/components/ui/Button'
+import { isChunkLoadError } from '@/features/errors/chunkError'
 import { ApiNetworkError, ApiRequestError } from '@/services/api/apiClient'
-
-export function isChunkLoadError(error: unknown): boolean {
-  if (!(error instanceof Error)) return false
-  return /failed to fetch dynamically imported module|importing a module script failed|chunkloaderror|loading chunk/i.test(
-    error.message,
-  )
-}
 
 function describeError(error: unknown): { title: string; detail: string; isChunk: boolean } {
   if (isChunkLoadError(error)) {

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLoadEffect , useSyncEffect } from '@/hooks/useLoadEffect'
 import { useSearchParams } from 'react-router'
 import {
   BookOpen,
@@ -52,6 +53,68 @@ type TreeFilter =
   | { level: 'domain'; value: string }
   | { level: 'type'; value: string }
 
+function LibraryTreeSection({
+  id,
+  label,
+  icon,
+  expanded,
+  onToggle,
+  children,
+}: {
+  id: string
+  label: string
+  icon: React.ReactNode
+  expanded: Record<string, boolean>
+  onToggle: (key: string) => void
+  children: React.ReactNode
+}) {
+  const open = expanded[id] ?? true
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => onToggle(id)}
+        aria-expanded={open}
+        className="flex w-full cursor-pointer items-center gap-1.5 rounded px-2 py-1.5 text-[11px] font-semibold text-ink hover:bg-page"
+      >
+        {open ? <ChevronDown className="h-3 w-3 text-ink-secondary" /> : <ChevronRight className="h-3 w-3 text-ink-secondary" />}
+        {icon}
+        {label}
+      </button>
+      {open && <div className="ml-4 border-l border-line pl-2">{children}</div>}
+    </div>
+  )
+}
+
+function LibraryTreeLeaf({
+  label,
+  active,
+  count,
+  onClick,
+}: {
+  label: string
+  active: boolean
+  count?: number
+  onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-current={active ? 'true' : undefined}
+      className={cx(
+        'flex w-full cursor-pointer items-center justify-between rounded px-2 py-1 text-left text-[11px] transition-colors',
+        active ? 'bg-primary text-white' : 'text-ink-secondary hover:bg-page hover:text-ink',
+      )}
+    >
+      <span className="truncate">{label}</span>
+      {count !== undefined && (
+        <span className={cx('ml-1 shrink-0 text-[9px]', active ? 'text-white/70' : 'text-ink-tertiary')}>{count}</span>
+      )}
+    </button>
+  )
+}
+
 export function ExaminationLibraryPage({
   initialStatus = '',
   initialTitle,
@@ -81,9 +144,7 @@ export function ExaminationLibraryPage({
     setProgrammes(list)
   }, [])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const selected = useMemo(
     () => programmes?.find((p) => p.id === selectedId) ?? null,
@@ -124,52 +185,6 @@ export function ExaminationLibraryPage({
 
   const toggle = (key: string) => setExpanded((prev) => ({ ...prev, [key]: !prev[key] }))
 
-  const TreeSection = ({
-    id,
-    label,
-    icon,
-    children,
-  }: {
-    id: string
-    label: string
-    icon: React.ReactNode
-    children: React.ReactNode
-  }) => {
-    const open = expanded[id] ?? true
-    return (
-      <div>
-        <button
-          type="button"
-          onClick={() => toggle(id)}
-          aria-expanded={open}
-          className="flex w-full cursor-pointer items-center gap-1.5 rounded px-2 py-1.5 text-[11px] font-semibold text-ink hover:bg-page"
-        >
-          {open ? <ChevronDown className="h-3 w-3 text-ink-secondary" /> : <ChevronRight className="h-3 w-3 text-ink-secondary" />}
-          {icon}
-          {label}
-        </button>
-        {open && <div className="ml-4 border-l border-line pl-2">{children}</div>}
-      </div>
-    )
-  }
-
-  const TreeLeaf = ({ label, active, count, onClick }: { label: string; active: boolean; count?: number; onClick: () => void }) => (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-current={active ? 'true' : undefined}
-      className={cx(
-        'flex w-full cursor-pointer items-center justify-between rounded px-2 py-1 text-left text-[11px] transition-colors',
-        active ? 'bg-primary text-white' : 'text-ink-secondary hover:bg-page hover:text-ink',
-      )}
-    >
-      <span className="truncate">{label}</span>
-      {count !== undefined && (
-        <span className={cx('ml-1 shrink-0 text-[9px]', active ? 'text-white/70' : 'text-ink-tertiary')}>{count}</span>
-      )}
-    </button>
-  )
-
   const countFor = (pred: (p: LibraryProgramme) => boolean): number => programmes.filter(pred).length
 
   return (
@@ -193,10 +208,10 @@ export function ExaminationLibraryPage({
         <Card className="h-fit">
           <CardHeader title="Library hierarchy" subtitle="Jurisdiction → category → domain → type (§7.5)." />
           <CardBody className="p-2">
-            <TreeSection id="jur" label={jurisdiction?.name ?? 'Meridia Banking Authority'} icon={<Landmark className="h-3.5 w-3.5 text-primary" aria-hidden="true" />}>
-              <TreeSection id="cat" label="Institution categories" icon={<Tags className="h-3.5 w-3.5 text-primary" aria-hidden="true" />}>
+            <LibraryTreeSection id="jur" label={jurisdiction?.name ?? 'Meridia Banking Authority'} icon={<Landmark className="h-3.5 w-3.5 text-primary" aria-hidden="true" />} expanded={expanded} onToggle={toggle}>
+              <LibraryTreeSection id="cat" label="Institution categories" icon={<Tags className="h-3.5 w-3.5 text-primary" aria-hidden="true" />} expanded={expanded} onToggle={toggle}>
                 {categories.map((c) => (
-                  <TreeLeaf
+                  <LibraryTreeLeaf
                     key={c}
                     label={c}
                     count={countFor((p) => p.institutionCategories.includes(c))}
@@ -208,10 +223,10 @@ export function ExaminationLibraryPage({
                     }
                   />
                 ))}
-              </TreeSection>
-              <TreeSection id="dom" label="Supervisory domains" icon={<BookOpen className="h-3.5 w-3.5 text-primary" aria-hidden="true" />}>
+              </LibraryTreeSection>
+              <LibraryTreeSection id="dom" label="Supervisory domains" icon={<BookOpen className="h-3.5 w-3.5 text-primary" aria-hidden="true" />} expanded={expanded} onToggle={toggle}>
                 {domains.map((d) => (
-                  <TreeLeaf
+                  <LibraryTreeLeaf
                     key={d}
                     label={d}
                     count={countFor((p) => p.domainName === d)}
@@ -223,10 +238,10 @@ export function ExaminationLibraryPage({
                     }
                   />
                 ))}
-              </TreeSection>
-              <TreeSection id="typ" label="Examination types" icon={<ShieldCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" />}>
+              </LibraryTreeSection>
+              <LibraryTreeSection id="typ" label="Examination types" icon={<ShieldCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" />} expanded={expanded} onToggle={toggle}>
                 {types.map((t) => (
-                  <TreeLeaf
+                  <LibraryTreeLeaf
                     key={t}
                     label={t}
                     count={countFor((p) => p.examinationTypes.includes(t))}
@@ -238,10 +253,10 @@ export function ExaminationLibraryPage({
                     }
                   />
                 ))}
-              </TreeSection>
-            </TreeSection>
+              </LibraryTreeSection>
+            </LibraryTreeSection>
             <div className="mt-2 border-t border-line pt-2">
-              <TreeLeaf
+              <LibraryTreeLeaf
                 label="Show all templates"
                 active={treeFilter.level === 'none'}
                 onClick={() => setTreeFilter({ level: 'none' })}
@@ -592,7 +607,7 @@ function TemplateEditorModal({
   const [changeNote, setChangeNote] = useState('')
   const [saving, setSaving] = useState(false)
 
-  useEffect(() => {
+  useSyncEffect(() => {
     if (!open) return
     setTitle(programme.title)
     setObjectives(programme.objectives)

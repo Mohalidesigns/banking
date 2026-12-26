@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLoadEffect , useSyncEffect } from '@/hooks/useLoadEffect'
 import { useSearchParams } from 'react-router'
 import { CalendarPlus, FileCheck, Paperclip, Repeat, Send, Target } from 'lucide-react'
 import { EmptyState } from '@/components/feedback/States'
@@ -56,11 +57,9 @@ export function PortalRemediationPage() {
     setItems(await portalService.listRemediation(session))
   }, [session])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
-  useEffect(() => {
+  useSyncEffect(() => {
     if (!items) return
     const target = openRef ? items.find((c) => c.reference === openRef) : undefined
     setSelected(target ?? null)
@@ -480,7 +479,7 @@ function EvidenceModal({
     const [err, setErr] = useState<string | null>(null)
     const [saving, setSaving] = useState(false)
 
-    useEffect(() => {
+    useSyncEffect(() => {
       if (open) {
         setFileName('')
         setNote('')
@@ -574,7 +573,7 @@ function ExtensionModal({
     const [err, setErr] = useState<string | null>(null)
     const [saving, setSaving] = useState(false)
 
-    useEffect(() => {
+    useSyncEffect(() => {
       if (open) {
         setNewDate('')
         setReason('')

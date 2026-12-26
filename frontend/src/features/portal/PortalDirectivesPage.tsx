@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { useSearchParams } from 'react-router'
 import { CalendarClock, Inbox, Paperclip, ScrollText, Send, Target } from 'lucide-react'
 import { EmptyState } from '@/components/feedback/States'
@@ -61,9 +62,7 @@ export function PortalDirectivesPage() {
     setCorrespondence(cors)
   }, [session])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   useEffect(() => {
     if (!directives || !openRef) return

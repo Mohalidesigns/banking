@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { useNavigate } from 'react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 import { History, UserRound } from 'lucide-react'
@@ -67,9 +68,7 @@ export function DirectorsPage() {
     setInstitutions(instPage.items)
   }, [institutionFilter, categoryFilter, fpFilter, search])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   const instById = useMemo(() => new Map(institutions.map((i) => [i.id, i])), [institutions])
 

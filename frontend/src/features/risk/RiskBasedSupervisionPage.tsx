@@ -43,6 +43,8 @@ const intensityTone: Record<string, string> = {
 const mean = (values: number[]): number =>
   values.length === 0 ? 0 : values.reduce((a, b) => a + b, 0) / values.length
 
+const EMPTY_INSTITUTIONS: Institution[] = []
+
 export function RiskBasedSupervisionPage() {
   const navigate = useNavigate()
   const actor = useActor()
@@ -62,7 +64,7 @@ export function RiskBasedSupervisionPage() {
   })
 
   const assessments = data?.assessments ?? null
-  const institutions: Institution[] = data?.institutions ?? []
+  const institutions: Institution[] = data?.institutions ?? EMPTY_INSTITUTIONS
 
   const instById = useMemo(() => new Map(institutions.map((i) => [i.id, i])), [institutions])
 

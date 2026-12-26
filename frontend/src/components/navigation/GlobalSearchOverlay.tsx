@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useSyncEffect } from '@/hooks/useLoadEffect'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router'
 import {
@@ -59,7 +60,7 @@ export function GlobalSearchOverlay() {
   const [searching, setSearching] = useState(false)
   const inputRef = useRef<HTMLInputElement | null>(null)
 
-  useEffect(() => {
+  useSyncEffect(() => {
     if (open) {
       inputRef.current?.focus()
     } else {

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLoadEffect , useSyncEffect } from '@/hooks/useLoadEffect'
 import { useNavigate, useSearchParams } from 'react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 import { Activity, FlaskConical, Globe, Share2, TriangleAlert } from 'lucide-react'
@@ -13,10 +14,9 @@ import { StatusBadge, RiskBadge } from '@/components/ui/Badges'
 import {
   DemoPill,
   ScenarioDetail,
-  SCENARIO_STATUS_TONES,
   SystemicEntryDetail,
-  SYSTEMIC_STATUS_TONES,
 } from '@/features/intelligence/panels'
+import { SCENARIO_STATUS_TONES, SYSTEMIC_STATUS_TONES } from '@/features/intelligence/tones'
 import { intelligenceService } from '@/services/registry'
 import type { MacroprudentialScenario, SystemicRiskEntry } from '@/types/intelligence'
 import { formatDate } from '@/utils/datetime'
@@ -54,14 +54,12 @@ export function SystemicRiskPage() {
     setScenarios(sc)
   }, [])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
-  useEffect(() => {
+  useSyncEffect(() => {
     if (entryParam) setActiveEntryRef(entryParam)
   }, [entryParam])
-  useEffect(() => {
+  useSyncEffect(() => {
     if (scenarioParam) setActiveScenarioRef(scenarioParam)
   }, [scenarioParam])
 

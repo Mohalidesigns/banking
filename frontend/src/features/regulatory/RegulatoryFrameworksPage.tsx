@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useLoadEffect , useSyncEffect } from '@/hooks/useLoadEffect'
 import { useNavigate, useSearchParams } from 'react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 import {
@@ -133,9 +134,7 @@ function LibraryView() {
     setBusy(false)
   }, [])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   // Requirement counts per framework (AI drafts surfaced in the register).
   useEffect(() => {
@@ -538,13 +537,11 @@ function FrameworkDetailView({
     return d
   }, [codeOrId])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  useLoadEffect(load)
 
   // Deep-link a requirement (?framework=CODE&requirement=ID) once per view.
   const [deepLinkResolved, setDeepLinkResolved] = useState(false)
-  useEffect(() => {
+  useSyncEffect(() => {
     if (!detail || !requirementParam || deepLinkResolved) return
     const req = detail.requirements.find((r) => r.id === requirementParam || r.reference === requirementParam)
     if (req) {

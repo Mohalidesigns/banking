@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useLoadEffect } from '@/hooks/useLoadEffect'
 import { useNavigate, useSearchParams } from 'react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 import {
@@ -149,9 +150,7 @@ export function InstitutionRegistryPage() {
     }
   }, [filters])
 
-  useEffect(() => {
-    void loadRows()
-  }, [loadRows])
+  useLoadEffect(loadRows)
 
   // Keep the URL query string in sync so filtered views are shareable and
   // Command Centre KPI navigation works while this page is already open.
