@@ -211,15 +211,3 @@ async function send(path: string, init: RequestInit): Promise<Response> {
     throw new ApiNetworkError(undefined, err)
   }
 }
-
-export function createApiService<T extends object>(fallback: T, overrides: Partial<T>): T {
-  return new Proxy(fallback, {
-    get(target, prop, receiver) {
-      if (Object.prototype.hasOwnProperty.call(overrides, prop)) {
-        return overrides[prop as keyof T]
-      }
-      const val = Reflect.get(target, prop, receiver)
-      return typeof val === 'function' ? val.bind(target) : val
-    },
-  })
-}

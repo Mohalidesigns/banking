@@ -53,7 +53,7 @@ import { ApiInstitutionService } from '@/services/api/ApiInstitutionService'
 import { ApiIntelligenceService } from '@/services/api/ApiIntelligenceService'
 import { ApiNotificationService } from '@/services/api/ApiNotificationService'
 import { ApiPlanService } from '@/services/api/ApiPlanService'
-import { createApiPortalService } from '@/services/api/ApiPortalService'
+import { ApiPortalService } from '@/services/api/ApiPortalService'
 import {
   ApiIndicatorCatalogueService,
   ApiStressTestingService,
@@ -216,7 +216,7 @@ export const intelligenceService: IntelligenceService = USE_LIVE_API
   : new MockIntelligenceService()
 
 export const portalService: PortalService = USE_LIVE_API
-  ? createApiPortalService(new MockPortalService())
+  ? new ApiPortalService()
   : new MockPortalService()
 
 export const libraryService: LibraryService = new MockLibraryService()
