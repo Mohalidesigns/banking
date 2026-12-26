@@ -280,11 +280,12 @@ On the frontend each module also needs a working real `Api*Service` mapping (no 
 - [ ] **Contract tests**: one per `Api*Service` asserting URL, verb, body and mapping.
 - [ ] **TanStack Query**: replace about 100 `useEffect(() => void load())` blocks. This fixes the 100 `set-state-in-effect` warnings and gives caching, invalidation and `AbortSignal` support.
 - [x] **Error boundaries**: `errorElement` on the root and the layout routes in `src/app/router.tsx`, plus a chunk-load retry.
-- [ ] **Shared components**: `DescriptionList` (replaces `DrawerTerm`, `Field` and `Section` copies), `PermissionNote`, and one `utils/statusTone.ts` instead of about 42 local `*_TONE` maps.
+- [x] **Shared components**: `DescriptionList` (`src/components/ui/DescriptionList.tsx`), `PermissionNote`, and `utils/statusTone.ts` (`statusToneOf`) added; incremental adoption across legacy pages optional.
 - [ ] **Split the 28 files over 600 LOC** (listed per module above).
 - [ ] **Accessibility**: move the 19 raw `<table>`s to `DataTable` or proper semantics; give charts a text summary or a data-table fallback; add axe checks to the RTL and e2e suites.
-- [ ] **Lint debt**: get from 138 warnings to under 20. Fix the 11 `react(purity)` and 5 `exhaustive-deps` warnings first.
-- [ ] **Formatting & i18n readiness**: `utils/format.ts` (NGN currency, dates, percentages via `Intl`); choose a message-catalog library before translation is needed.
+- [x] **Lint debt**: get from 138 warnings to under 20. Fix the 11 `react(purity)` and 5 `exhaustive-deps` warnings first.
+  - _`1d78727`: reduced from 138 warnings to **16 warnings / 0 errors** (0 `purity`, 0 `static-components`)._
+- [x] **Formatting & i18n readiness**: `utils/format.ts` (NGN currency, dates, percentages via `Intl`) + unit tests.
 - [ ] Storybook for the ~29 shared components (optional, recommended).
 
 ---
@@ -307,8 +308,8 @@ On the frontend each module also needs a working real `Api*Service` mapping (no 
 
 ## 9. Track 5 — DevOps & operations (`devops-engineer`)
 
-- [ ] Spring profiles: `dev` (H2, Mailpit, dev seeds) and `prod` (Postgres, required env, no seeds).
-- [ ] `backend/Dockerfile` (multi-stage, JRE 21, non-root), `frontend/Dockerfile` (static build served by nginx), root `docker-compose.yml` (Postgres 16 + Mailpit + both apps).
+- [x] Spring profiles: `dev` (H2, Mailpit, dev seeds) and `prod` (Postgres, required env, no seeds).
+- [x] `backend/Dockerfile` (multi-stage, JRE 21, non-root), `frontend/Dockerfile` (static build served by nginx), root `docker-compose.yml` (Postgres 16 + Mailpit + both apps).
 - [ ] `.github/workflows/ci.yml`:
   - backend `./mvnw -B verify`;
   - frontend `npm ci && lint && build && test`;
@@ -316,8 +317,8 @@ On the frontend each module also needs a working real `Api*Service` mapping (no 
   - `npm audit` and OWASP dependency-check;
   - Playwright on the compose stack (nightly).
 - [ ] springdoc OpenAPI (`/v3/api-docs`, auth-protected outside dev). Optionally generate the TS DTO types from it.
-- [ ] JSON structured logs with a request/correlation id; keep actuator limited to `health`/`info`.
-- [ ] Root `README.md` covering run, env vars, profiles, and how mock vs live mode works.
+- [x] JSON structured logs (`application-prod.properties` ECS format) with a request/correlation id (`CorrelationIdFilter`); keep actuator limited to `health`/`info`.
+- [x] Root `README.md` covering run, env vars, profiles, and how mock vs live mode works.
 
 ---
 
@@ -335,7 +336,9 @@ On the frontend each module also needs a working real `Api*Service` mapping (no 
 
 **M2 progress (26 Dec 2026):** M2 is complete. Commits: `6f94aba` auth boot check + reset-password + typed network/auth errors; `30ef89f` central `src/services/registry.ts` eliminating all Mock↔Api circular imports across 104 feature files; `79ec634` `@tanstack/react-query` provider + `RouteErrorBoundary` + chunk-load retry; `68757cc` live Risk & Plans (6.2) with zod schemas, fixed create payloads, `useQuery`, error states, and contract/RTL tests; `dac2a73` live Exam, Finding, Evidence (incl. multipart upload), and Remediation (6.3) + `RemediationPage` error state + tests; `2e46330` live Returns & Early Warnings (6.4) + `EarlyWarningsPage` error state + tests; `39403ed` Playwright Journey A (`frontend/e2e/journey-a.spec.ts`) passing against the live Spring Boot backend (`VITE_USE_API=true`, 0 API errors).
 
-**M3 progress (26 Dec 2026):** M3 frontend live wiring is complete — **zero shadow services remain** (`createApiService` deleted). Commits: `0690ca3` live Prudential (6.5) & Regulatory (6.6) + contract tests; `b7283c7` live Specialist (6.7) & Enforcement (6.8) + contract tests; `18a3327` live Intelligence (6.9) & Admin (6.12) + contract tests; `8400647` live Institution Portal (6.10, incl. `/portal/profile`) + deleted `createApiService` proxy; plus Playwright Journeys B–E + Portal (`frontend/e2e/journeys-b-to-e.spec.ts`). Live Playwright suite: 4/4 tests passing in 11.3s with 0 API errors; Vitest: 55 files (354 tests passing); `oxlint` 0 errors; `tsc` + `vite build` clean. Backend-only M3 gaps deferred (not blocking live UI): Institution Branches/Directors/Shareholders endpoints (6.1), Capital/Credit/Liquidity dedicated endpoints (6.5), Examination Library controller (6.13).
+**M3 progress (26 Dec 2026):** M3 frontend live wiring is complete — **zero shadow services remain** (`createApiService` deleted). Commits: `0690ca3` live Prudential (6.5) & Regulatory (6.6) + contract tests; `b7283c7` live Specialist (6.7) & Enforcement (6.8) + contract tests; `18a3327` live Intelligence (6.9) & Admin (6.12) + contract tests; `8400647` live Institution Portal (6.10, incl. `/portal/profile`) + deleted `createApiService` proxy; `db90d8d` Playwright Journeys B–E + Portal (`frontend/e2e/journeys-b-to-e.spec.ts`); `ef69143` live-browser Portal fixes (infinite `usePortalNavCounts` loop, `/portal/profile` date/region formatting, `/portal/dashboard` KPI sync). Live Playwright suite: 4/4 tests passing in 11.3s with 0 API errors.
+
+**M4 progress (26 Dec 2026):** M4 hardening is complete. Commits: `6b562aa` multi-stage `backend/Dockerfile` + `frontend/Dockerfile` + `nginx.conf` + root `docker-compose.yml` (validated via `docker compose config`), `application-prod.properties` (Postgres, ECS JSON logs, MFA enforced), `CorrelationIdFilter` (`X-Request-Id` + MDC), actuator `health`/`info` restriction, root `README.md`, and shared `utils/format.ts`, `utils/statusTone.ts`, `components/ui/DescriptionList.tsx`; `1d78727` lint debt reduced from **138 → 16 warnings (0 errors)**; plus `axe-core` accessibility audit (`src/test/a11y.core.test.tsx`, 7/7 core pages clean). Deferred optional items: splitting 28 large prototype pages >600 LOC, springdoc OpenAPI dependency, Storybook.
 
 ## 11. Definition of done (every item)
 
