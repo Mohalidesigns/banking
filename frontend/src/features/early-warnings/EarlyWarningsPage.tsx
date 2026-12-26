@@ -24,7 +24,7 @@ import {
 } from 'lucide-react'
 import { CHART_COLORS, tooltipStyle } from '@/components/charts/chartTheme'
 import { DataTable } from '@/components/data-display/DataTable'
-import { EmptyState, LoadingSkeleton } from '@/components/feedback/States'
+import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/feedback/States'
 import { toast } from '@/components/feedback/toastStore'
 import { Select, TextArea, TextInput } from '@/components/forms/FormControls'
 import { StatusBadge, type StatusTone } from '@/components/ui/Badges'
@@ -139,6 +139,7 @@ function AlertRegisterView() {
   const canExport = can(actor.actorRole, 'export')
 
   const [alerts, setAlerts] = useState<AlertRow[] | null>(null)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [institutions, setInstitutions] = useState<Institution[]>([])
   const [search, setSearch] = useState('')
   const [fInstitution, setFInstitution] = useState(searchParams.get('institutionId') ?? '')
@@ -147,12 +148,17 @@ function AlertRegisterView() {
   const [fIndicator, setFIndicator] = useState('')
 
   const load = useCallback(async () => {
-    const [list, instPage] = await Promise.all([
-      earlyWarningService.list({}),
-      institutionService.list({ page: 1, pageSize: 200 }),
-    ])
-    setAlerts(list)
-    setInstitutions(instPage.items)
+    setLoadError(null)
+    try {
+      const [list, instPage] = await Promise.all([
+        earlyWarningService.list({}),
+        institutionService.list({ page: 1, pageSize: 200 }),
+      ])
+      setAlerts(list)
+      setInstitutions(instPage.items)
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'Unable to load early-warning alerts.')
+    }
   }, [])
 
   useEffect(() => {
@@ -285,6 +291,14 @@ function AlertRegisterView() {
         }
       />
 
+      {loadError ? (
+        <ErrorState
+          title="Could not load early-warning alerts"
+          message={loadError}
+          onRetry={() => void load()}
+          className="rounded-xl border border-line bg-card"
+        />
+      ) : (
       <DataTable<AlertRow>
         columns={columns}
         data={rows}
@@ -335,6 +349,7 @@ function AlertRegisterView() {
           </div>
         }
       />
+      )}
       <p className="mt-4 text-[10px] text-ink-tertiary">{DEMO_NOTE}</p>
     </div>
   )

@@ -44,7 +44,7 @@ import type { WorkQueueService } from '@/services/contracts/WorkQueueService'
 import { createApiAdminService } from '@/services/api/ApiAdminService'
 import { ApiAuthService } from '@/services/api/ApiAuthService'
 import { ApiDashboardService } from '@/services/api/ApiDashboardService'
-import { createApiEarlyWarningService } from '@/services/api/ApiEarlyWarningService'
+import { ApiEarlyWarningService } from '@/services/api/ApiEarlyWarningService'
 import { createApiEnforcementService } from '@/services/api/ApiEnforcementService'
 import { ApiEvidenceService } from '@/services/api/ApiEvidenceService'
 import { ApiExaminationService } from '@/services/api/ApiExaminationService'
@@ -64,7 +64,7 @@ import {
   createApiObligationService,
 } from '@/services/api/ApiRegulatoryService'
 import { ApiRemediationService } from '@/services/api/ApiRemediationService'
-import { createApiReturnsService } from '@/services/api/ApiReturnsService'
+import { ApiReturnsService } from '@/services/api/ApiReturnsService'
 import { ApiRiskAssessmentService } from '@/services/api/ApiRiskAssessmentService'
 import { ApiSearchService } from '@/services/api/ApiSearchService'
 import { createApiSpecialistService } from '@/services/api/ApiSpecialistService'
@@ -168,7 +168,7 @@ export const remediationService: RemediationService = USE_LIVE_API
   : new MockRemediationService()
 
 export const returnsService: ReturnsService = USE_LIVE_API
-  ? createApiReturnsService(new MockReturnsService())
+  ? new ApiReturnsService()
   : new MockReturnsService()
 
 export const returnTemplateService: ReturnTemplateService = new MockReturnTemplateService()
@@ -176,7 +176,7 @@ export const returnTemplateService: ReturnTemplateService = new MockReturnTempla
 export const surveillanceService: SurveillanceService = new MockSurveillanceService()
 
 export const earlyWarningService: EarlyWarningService = USE_LIVE_API
-  ? createApiEarlyWarningService(new MockEarlyWarningService())
+  ? new ApiEarlyWarningService()
   : new MockEarlyWarningService()
 
 export const capitalAdequacyService: CapitalAdequacyService = new MockCapitalAdequacyService()

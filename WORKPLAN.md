@@ -208,7 +208,8 @@ On the frontend each module also needs a working real `Api*Service` mapping (no 
 - [x] Backend: make convert-alert-to-exam run once only, reusing the examination service.
   - _Runs once; reuse of an examination service waits for the service-layer extraction._
 - [ ] Backend: build a Surveillance overview endpoint, or mark that screen as mock-only.
-- [ ] Frontend: real mappings for returns and early warnings; error state on initial load in `EarlyWarningsPage` (862 LOC; split it).
+- [x] Frontend: real mappings for returns and early warnings; error state on initial load in `EarlyWarningsPage` (862 LOC; splitting deferred to M4).
+  - _Replaced shadow services with zod-validated `ApiReturnsService` and `ApiEarlyWarningService` + `ApiSurveillanceFlow.test.ts` + `EarlyWarningsErrorState.test.tsx`._
 - [ ] Tests: surveillance has none; add returns-via-JSON and convert-to-exam backend tests.
 
 ### 6.5 Prudential (`prudential` / `features/prudential`)
