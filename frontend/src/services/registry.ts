@@ -45,7 +45,7 @@ import { createApiAdminService } from '@/services/api/ApiAdminService'
 import { ApiAuthService } from '@/services/api/ApiAuthService'
 import { ApiDashboardService } from '@/services/api/ApiDashboardService'
 import { ApiEarlyWarningService } from '@/services/api/ApiEarlyWarningService'
-import { createApiEnforcementService } from '@/services/api/ApiEnforcementService'
+import { ApiEnforcementService } from '@/services/api/ApiEnforcementService'
 import { ApiEvidenceService } from '@/services/api/ApiEvidenceService'
 import { ApiExaminationService } from '@/services/api/ApiExaminationService'
 import { ApiFindingService } from '@/services/api/ApiFindingService'
@@ -67,7 +67,7 @@ import { ApiRemediationService } from '@/services/api/ApiRemediationService'
 import { ApiReturnsService } from '@/services/api/ApiReturnsService'
 import { ApiRiskAssessmentService } from '@/services/api/ApiRiskAssessmentService'
 import { ApiSearchService } from '@/services/api/ApiSearchService'
-import { createApiSpecialistService } from '@/services/api/ApiSpecialistService'
+import { ApiSpecialistService } from '@/services/api/ApiSpecialistService'
 import { ApiWorkQueueService } from '@/services/api/ApiWorkQueueService'
 
 import { MockAdminService } from '@/services/mock/MockAdminService'
@@ -204,11 +204,11 @@ export const correspondenceService: CorrespondenceService = USE_LIVE_API
   : new MockCorrespondenceService()
 
 export const specialistService: SpecialistService = USE_LIVE_API
-  ? createApiSpecialistService(new MockSpecialistService())
+  ? new ApiSpecialistService()
   : new MockSpecialistService()
 
 export const enforcementService: EnforcementService = USE_LIVE_API
-  ? createApiEnforcementService(new MockEnforcementService())
+  ? new ApiEnforcementService()
   : new MockEnforcementService()
 
 export const intelligenceService: IntelligenceService = USE_LIVE_API
