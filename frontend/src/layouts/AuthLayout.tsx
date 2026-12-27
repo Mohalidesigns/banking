@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router'
 import { BrandLogo } from '@/components/brand/BrandLogo'
 import { ToastHost } from '@/components/feedback/ToastHost'
+import { USE_LIVE_API } from '@/services/api/apiClient'
 
 /**
  * Auth layout (Spec §5.1): navy + gold split screen on large viewports,
@@ -36,7 +37,9 @@ export function AuthLayout() {
           </p>
         </div>
         <p className="relative text-[10px] tracking-wide text-white/50 uppercase">
-          Prototype environment — demo data only, not secure authentication
+          {USE_LIVE_API
+            ? 'Secure Supervisory & Regulatory Platform'
+            : 'Prototype environment — demo data only, not secure authentication'}
         </p>
       </aside>
 
@@ -49,9 +52,9 @@ export function AuthLayout() {
           <Outlet />
         </div>
         <p className="mt-10 max-w-sm text-center text-[11px] leading-relaxed text-ink-tertiary">
-          Confidential supervisory environment (demonstration). All institutions, people and figures
-          shown are fictional. This prototype performs no real authentication and stores no
-          credentials.
+          {USE_LIVE_API
+            ? 'Confidential supervisory environment. Authorized regulatory and licensed institution personnel only; all activity is recorded in the audit trail.'
+            : 'Confidential supervisory environment (demonstration). All institutions, people and figures shown are fictional. This prototype performs no real authentication and stores no credentials.'}
         </p>
       </main>
       <ToastHost />

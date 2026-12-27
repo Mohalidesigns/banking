@@ -20,6 +20,7 @@ import {
 import { usePortalSession } from '@/features/portal/usePortalSession'
 import { can } from '@/config/roles'
 import { portalService } from '@/services/registry'
+import { USE_LIVE_API } from '@/services/api/apiClient'
 import type { PortalActorContext, PortalMessage } from '@/types/portal'
 import { formatDate, formatRelativeTime } from '@/utils/datetime'
 import { cx } from '@/utils/cx'
@@ -118,7 +119,7 @@ export function PortalMessagesPage() {
         title="Messages"
         subtitle={
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span>Simulated secure messaging with the Authority's supervisory units</span>
+            <span>{USE_LIVE_API ? 'Secure messaging with the Authority\'s supervisory units' : 'Simulated secure messaging with the Authority\'s supervisory units'}</span>
             <PortalPill label="Demo transmissions only" />
           </span>
         }
@@ -144,7 +145,7 @@ export function PortalMessagesPage() {
                 iconLeft={<Send className="h-3.5 w-3.5" aria-hidden="true" />}
                 onClick={() => setComposeOpen(true)}
               >
-                Compose (demo)
+                {USE_LIVE_API ? 'Compose' : 'Compose (demo)'}
               </Button>
             )}
           </div>
@@ -305,7 +306,12 @@ function ComposeModal({
       })
       onClose()
       await onSent(created)
-      toast.success('Sent (demo)', `Message to ${created.counterpart} recorded in the prototype session — no real transmission occurred.`)
+      toast.success(
+        USE_LIVE_API ? 'Message sent' : 'Sent (demo)',
+        USE_LIVE_API
+          ? `Message delivered to ${created.counterpart}.`
+          : `Message to ${created.counterpart} recorded in the prototype session — no real transmission occurred.`,
+      )
     } finally {
       setSaving(false)
     }
@@ -315,7 +321,7 @@ function ComposeModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="Compose message (demo)"
+      title={USE_LIVE_API ? 'Compose message' : 'Compose message (demo)'}
       size="lg"
       footer={
         <div className="flex w-full justify-end gap-2">
@@ -323,16 +329,18 @@ function ComposeModal({
             Cancel
           </Button>
           <Button variant="primary" size="sm" onClick={() => void send()} disabled={saving} loading={saving} iconLeft={<Send className="h-3.5 w-3.5" aria-hidden="true" />}>
-            Send (demo)
+            {USE_LIVE_API ? 'Send message' : 'Send (demo)'}
           </Button>
         </div>
       }
     >
       <div className="space-y-4">
-        <div className="rounded-lg border border-accent/40 bg-accent/10 p-3 text-[11px] leading-relaxed text-ink-secondary">
-          <span className="font-semibold text-ink">Simulated transmission.</span> The message is labelled "Sent
-          (demo)" and stored only in this prototype session — no real email or notification is delivered (§17.4).
-        </div>
+        {!USE_LIVE_API && (
+          <div className="rounded-lg border border-accent/40 bg-accent/10 p-3 text-[11px] leading-relaxed text-ink-secondary">
+            <span className="font-semibold text-ink">Simulated transmission.</span> The message is labelled "Sent
+            (demo)" and stored only in this prototype session — no real email or notification is delivered (§17.4).
+          </div>
+        )}
         <Select label="To (supervisory unit)" value={topic} onChange={(e) => setTopic(e.target.value)} options={TOPIC_OPTIONS} />
         <TextInput label="Subject" required value={subject} onChange={(e) => setSubject(e.target.value)} error={err ?? undefined} />
         <TextArea label="Message" required rows={6} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Write your message to the Authority…" />

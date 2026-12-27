@@ -5,6 +5,7 @@ import { GlobalSearchOverlay } from '@/components/navigation/GlobalSearchOverlay
 import { Sidebar } from '@/layouts/components/Sidebar'
 import { Topbar } from '@/layouts/components/Topbar'
 import { pathForRequiredAction } from '@/features/auth/requiredAction'
+import { USE_LIVE_API } from '@/services/api/apiClient'
 import { useSessionStore } from '@/store/sessionStore'
 import { useUIStore } from '@/store/uiStore'
 
@@ -50,8 +51,9 @@ export function RegulatorLayout() {
           <Outlet />
         </main>
         <footer className="border-t border-line px-4 py-3 text-center text-[10px] text-ink-tertiary md:px-8">
-          Atheris Reg frontend prototype — fictional demo data only. No action in this environment has
-          regulatory effect.
+          {USE_LIVE_API
+            ? 'Atheris Reg — Banking Supervision & Regulatory Intelligence Platform'
+            : 'Atheris Reg frontend prototype — fictional demo data only. No action in this environment has regulatory effect.'}
         </footer>
       </div>
       <GlobalSearchOverlay />

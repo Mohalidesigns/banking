@@ -21,6 +21,7 @@ import {
 import { usePortalSession } from '@/features/portal/usePortalSession'
 import { can } from '@/config/roles'
 import { portalService } from '@/services/registry'
+import { USE_LIVE_API } from '@/services/api/apiClient'
 import type { PortalInformationRequest } from '@/types/portal'
 import { formatDate } from '@/utils/datetime'
 import { cx } from '@/utils/cx'
@@ -329,7 +330,7 @@ export function PortalRequestsPage() {
                       value={fileName}
                       onChange={(e) => setFileName(e.target.value)}
                       placeholder="e.g. rule-inventory-Q4-2026.xlsx"
-                      help="Simulated upload (demo) — no real file is transmitted or stored (§17.4)."
+                      help={USE_LIVE_API ? 'Attach a supporting document filename reference.' : 'Simulated upload (demo) — no real file is transmitted or stored (§17.4).'}
                     />
                     <Button
                       variant="primary"
@@ -338,7 +339,7 @@ export function PortalRequestsPage() {
                       disabled={busy}
                       loading={busy}
                     >
-                      Submit response (demo)
+                      {USE_LIVE_API ? 'Submit response' : 'Submit response (demo)'}
                     </Button>
                   </div>
                 </CardBody>

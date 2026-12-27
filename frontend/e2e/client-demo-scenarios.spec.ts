@@ -109,7 +109,7 @@ test.describe('Client Demo — Remaining Live End-to-End Scenarios', () => {
 
     // Risk Profile tab
     await page.getByRole('tab', { name: /Risk Profile/i }).click()
-    await expect(page.getByText(/CAMELS-style Rating Dimensions/i)).toBeVisible()
+    await expect(page.getByText(/CAMELS.*Rating Dimensions/i)).toBeVisible()
     await expect(page.getByText(/2026 Annual Risk Assessment/i)).toBeVisible()
 
     expect(failedApiCalls).toEqual([])

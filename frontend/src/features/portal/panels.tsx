@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { Lock, ShieldAlert } from 'lucide-react'
 import { StatusBadge, type StatusTone } from '@/components/ui/Badges'
 import { PORTAL_LABELS } from '@/mocks/fixtures/portal.fixture'
+import { USE_LIVE_API } from '@/services/api/apiClient'
 
 /**
  * Shared panels for the §15 institution-portal screens (Phase 6B). Keeps
@@ -12,8 +13,9 @@ import { PORTAL_LABELS } from '@/mocks/fixtures/portal.fixture'
  * permission refusals render a designed note — never a dead end.
  */
 
-/** Small uppercase honesty pill (Spec §17.4/§17.5). */
+/** Small uppercase honesty pill (Spec §17.4/§17.5). Hidden in live API mode. */
 export function PortalPill({ label = 'Demo data — fictional institution' }: { label?: string }) {
+  if (USE_LIVE_API) return null
   return (
     <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-accent-dark">
       {label}
@@ -21,8 +23,9 @@ export function PortalPill({ label = 'Demo data — fictional institution' }: { 
   )
 }
 
-/** Permanent §17.4 label pill for simulated actions. */
+/** Permanent §17.4 label pill for simulated actions. Hidden in live API mode. */
 export function DemoActionPill({ label }: { label: string }) {
+  if (USE_LIVE_API) return null
   return (
     <span className="inline-flex items-center rounded-full bg-tint-blue px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-primary">
       {label}
@@ -129,11 +132,13 @@ export const PORTAL_STATUS_TONES: Record<string, StatusTone> = {
 }
 
 export function PortalStatusBadge({ status }: { status: string }) {
-  return <StatusBadge status={status} tone={PORTAL_STATUS_TONES[status]} />
+  const display = USE_LIVE_API ? status.replace(/\s*\(demo\)$/i, '') : status
+  return <StatusBadge status={display} tone={PORTAL_STATUS_TONES[status] ?? PORTAL_STATUS_TONES[display]} />
 }
 
-/** Footer honesty reminder rendered on every portal screen (§15/§17.4). */
+/** Footer honesty reminder rendered on every portal screen (§15/§17.4). Hidden in live API mode. */
 export function PortalHonestyFooter({ children }: { children?: ReactNode }) {
+  if (USE_LIVE_API) return null
   return (
     <p className="mt-6 flex items-start gap-2 rounded-lg bg-card p-3 text-[10px] leading-relaxed text-ink-tertiary shadow-subtle">
       <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-tertiary" aria-hidden="true" />

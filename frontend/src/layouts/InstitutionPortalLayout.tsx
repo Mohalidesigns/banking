@@ -10,6 +10,7 @@ import { visiblePortalNav } from '@/config/roles'
 import { usePortalNavCounts } from '@/features/portal/usePortalNavCounts'
 import { usePortalSession } from '@/features/portal/usePortalSession'
 import { authService } from '@/services/registry'
+import { USE_LIVE_API } from '@/services/api/apiClient'
 import { pathForRequiredAction } from '@/features/auth/requiredAction'
 import { useSessionStore } from '@/store/sessionStore'
 import { cx } from '@/utils/cx'
@@ -52,7 +53,7 @@ export function InstitutionPortalLayout() {
     void authService.signOut().then(() => {
       endSession()
       navigate('/portal/login')
-      toast.info('Signed out', 'Demo portal session ended.')
+      toast.info('Signed out', USE_LIVE_API ? 'Your portal session has ended.' : 'Demo portal session ended.')
     })
   }
 
@@ -104,7 +105,9 @@ export function InstitutionPortalLayout() {
             Institution Portal
           </p>
           <p className="mt-2 text-xs font-semibold text-ink">{institution.institutionName}</p>
-          <p className="font-mono text-[10px] text-ink-secondary">{institution.institutionCode} · Fictional demo institution</p>
+          <p className="font-mono text-[10px] text-ink-secondary">
+            {institution.institutionCode} · {USE_LIVE_API ? 'Licensed Institution' : 'Fictional demo institution'}
+          </p>
         </div>
         {nav}
       </aside>
@@ -154,7 +157,9 @@ export function InstitutionPortalLayout() {
                 {institution.institutionName}
               </h1>
               <p className="text-[11px] text-ink-secondary">
-                Institution Portal — demo access, not secure authentication
+                {USE_LIVE_API
+                  ? 'Institution Portal — Secure Regulatory Submissions'
+                  : 'Institution Portal — demo access, not secure authentication'}
               </p>
             </div>
           </div>

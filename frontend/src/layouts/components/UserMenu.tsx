@@ -11,7 +11,7 @@ import {
 import { toast } from '@/components/feedback/toastStore'
 import { DropdownMenu, DropdownMenuItem } from '@/components/ui/DropdownMenu'
 import { UserAvatar } from '@/components/ui/UserAvatar'
-import { DEMO_AUTH_ENABLED } from '@/services/api/apiClient'
+import { DEMO_AUTH_ENABLED, USE_LIVE_API } from '@/services/api/apiClient'
 import { authService } from '@/services/registry'
 import { useSessionStore } from '@/store/sessionStore'
 import { DEMO_ROLE_LABELS, DEMO_ROLE_ORDER, type DemoUser } from '@/types/auth'
@@ -140,7 +140,7 @@ export function UserMenu({
           <div className="border-b border-line px-4 py-3">
             <p className="text-sm font-semibold text-ink">{currentUser.fullName}</p>
             <p className="truncate text-xs text-ink-secondary">{currentUser.email}</p>
-            {demoAuthEnabled && (
+            {demoAuthEnabled && !USE_LIVE_API && (
               <p className="mt-2 rounded bg-accent/10 px-2 py-1 text-[9px] leading-snug font-semibold tracking-wide text-accent-dark uppercase">
                 Demo role — not secure authentication
               </p>

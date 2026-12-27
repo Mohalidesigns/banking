@@ -19,6 +19,7 @@ import {
 import { usePortalSession } from '@/features/portal/usePortalSession'
 import { can } from '@/config/roles'
 import { portalService } from '@/services/registry'
+import { USE_LIVE_API } from '@/services/api/apiClient'
 import type { PortalActorContext, PortalOrganisationUser, PortalUserRole } from '@/types/portal'
 import { formatDate } from '@/utils/datetime'
 
@@ -66,7 +67,12 @@ export function PortalUsersPage() {
         return
       }
       await load()
-      toast.success('Saved in prototype session', `${updated.fullName} is now ${updated.active ? 'active' : 'deactivated'}. No real account was changed.`)
+      toast.success(
+        USE_LIVE_API ? 'Status updated' : 'Saved in prototype session',
+        USE_LIVE_API
+          ? `${updated.fullName} is now ${updated.active ? 'active' : 'deactivated'}.`
+          : `${updated.fullName} is now ${updated.active ? 'active' : 'deactivated'}. No real account was changed.`,
+      )
     } finally {
       setBusyId(null)
     }
@@ -149,7 +155,7 @@ export function PortalUsersPage() {
         actions={
           canManage ? (
             <Button variant="primary" size="sm" iconLeft={<UserPlus className="h-3.5 w-3.5" aria-hidden="true" />} onClick={() => setAddOpen(true)}>
-              Add user (demo)
+              {USE_LIVE_API ? 'Add user' : 'Add user (demo)'}
             </Button>
           ) : undefined
         }
@@ -246,7 +252,12 @@ function AddUserModal({
       })
       onClose()
       await onAdded()
-      toast.success('Created (demo)', `${created.fullName} added to your organisation's portal users. Saved in prototype session — no real invitation was sent.`)
+      toast.success(
+        USE_LIVE_API ? 'User created' : 'Created (demo)',
+        USE_LIVE_API
+          ? `${created.fullName} added and welcome email sent with temporary credentials.`
+          : `${created.fullName} added to your organisation's portal users. Saved in prototype session — no real invitation was sent.`,
+      )
     } finally {
       setSaving(false)
     }
@@ -256,7 +267,7 @@ function AddUserModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="Add organisation user (demo)"
+      title={USE_LIVE_API ? 'Add organisation user' : 'Add organisation user (demo)'}
       footer={
         <div className="flex w-full items-center justify-between gap-2">
           <span className="flex items-center gap-1.5 text-[10px] text-ink-tertiary">

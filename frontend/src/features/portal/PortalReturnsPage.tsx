@@ -23,6 +23,7 @@ import {
 import { usePortalSession } from '@/features/portal/usePortalSession'
 import { can } from '@/config/roles'
 import { portalService } from '@/services/registry'
+import { USE_LIVE_API } from '@/services/api/apiClient'
 import type { PortalReturnDetail, PortalReturnRow } from '@/types/portal'
 import { formatDate } from '@/utils/datetime'
 import { cx } from '@/utils/cx'
@@ -396,7 +397,9 @@ export function PortalReturnsPage() {
                 iconLeft={<Upload className="h-4 w-4" aria-hidden="true" />}
                 onClick={() => setSubmitOpen(true)}
               >
-                {detail.submittedAt ? 'Correct & resubmit (demo)' : 'Prepare & submit (demo)'}
+                {detail.submittedAt
+                  ? USE_LIVE_API ? 'Correct & resubmit' : 'Correct & resubmit (demo)'
+                  : USE_LIVE_API ? 'Prepare & submit' : 'Prepare & submit (demo)'}
               </Button>
             )}
           </div>
@@ -422,7 +425,12 @@ export function PortalReturnsPage() {
             setDetail(updated)
             setDetailOpen(true)
             await load()
-            toast.success('Submitted (demo)', `${updated.reference} v${updated.version} lodged for supervisory review. Saved in prototype session — no real filing occurred.`)
+            toast.success(
+              USE_LIVE_API ? 'Return submitted' : 'Submitted (demo)',
+              USE_LIVE_API
+                ? `${updated.reference} v${updated.version} lodged for supervisory review.`
+                : `${updated.reference} v${updated.version} lodged for supervisory review. Saved in prototype session — no real filing occurred.`,
+            )
           } finally {
             setBusy(false)
           }
@@ -494,7 +502,7 @@ function SubmitReturnModal({
     <Modal
       open={open}
       onClose={onClose}
-      title={`Submit ${detail.reference} (demo)`}
+      title={USE_LIVE_API ? `Submit ${detail.reference}` : `Submit ${detail.reference} (demo)`}
       size="lg"
       footer={
         <div className="flex w-full items-center justify-between gap-2">

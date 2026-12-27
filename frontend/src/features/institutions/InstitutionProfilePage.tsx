@@ -22,6 +22,7 @@ import { ProgressBar } from '@/components/ui/Progress'
 import { Tabs, type TabItem } from '@/components/ui/Tabs'
 import { can } from '@/config/roles'
 import { correspondenceService, directorService, institutionService, supervisionReadService } from '@/services/registry'
+import { USE_LIVE_API } from '@/services/api/apiClient'
 import { useSessionStore } from '@/store/sessionStore'
 import type {
   ActivityEvent,
@@ -320,10 +321,10 @@ export function InstitutionProfilePage() {
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-5">
         {[
-          { label: 'Total assets (MM, demo)', value: `₣ ${latest ? Number(inst.totalAssetsMM).toLocaleString('en-GB', { minimumFractionDigits: 2 }) : inst.totalAssetsMM}` },
+          { label: USE_LIVE_API ? 'Total assets (MM)' : 'Total assets (MM, demo)', value: `₣ ${latest ? Number(inst.totalAssetsMM).toLocaleString('en-GB', { minimumFractionDigits: 2 }) : inst.totalAssetsMM}` },
           { label: 'Open findings', value: String(openFindings.length) },
           { label: 'Branches', value: String(inst.branchCount) },
-          { label: 'Supervisory rating', value: `C${inst.supervisoryRating} (demo)` },
+          { label: 'Supervisory rating', value: USE_LIVE_API ? `C${inst.supervisoryRating}` : `C${inst.supervisoryRating} (demo)` },
           { label: 'Last examination', value: inst.lastExaminationDate ? formatDate(inst.lastExaminationDate) : '—' },
         ].map((kpi) => (
           <Card key={kpi.label} className="p-4">
@@ -360,7 +361,7 @@ export function InstitutionProfilePage() {
         </SectionCard>
 
         <Card className="lg:col-span-2">
-          <CardHeader title="Financial Trend (demo)" action={<span className="text-[10px] font-normal text-ink-tertiary">Last 4 quarters</span>} />
+          <CardHeader title={USE_LIVE_API ? 'Financial Trend' : 'Financial Trend (demo)'} action={<span className="text-[10px] font-normal text-ink-tertiary">Last 4 quarters</span>} />
           <CardBody>
             <PrudentialTrendChart data={trendData} />
             <p className="mt-1 text-[10px] text-ink-tertiary">Institution-level ratios — illustrative demo figures.</p>
@@ -786,7 +787,7 @@ export function InstitutionProfilePage() {
           </Button>
         </div>
       </SectionCard>
-      <SectionCard title="CAMELS-style Rating Dimensions (demo)">
+      <SectionCard title={USE_LIVE_API ? 'CAMELS Rating Dimensions' : 'CAMELS-style Rating Dimensions (demo)'}>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {dimensions.map((d) => (
             <Card key={d.id} className="p-4">
@@ -844,7 +845,7 @@ export function InstitutionProfilePage() {
       title={`Examinations (${examinations.length})`}
       action={
         <Button variant="outline" size="sm" onClick={() => navigate(`/app/examinations/new?institutionId=${inst.id}`)}>
-          Create examination (demo)
+          {USE_LIVE_API ? 'Create examination' : 'Create examination (demo)'}
         </Button>
       }
     >

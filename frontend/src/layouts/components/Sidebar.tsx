@@ -8,6 +8,7 @@ import { useIsDesktop, useIsTabletOrUp } from '@/hooks/useMediaQuery'
 import { NAV_COUNT_PATHS, useNavCountStore } from '@/store/navCountStore'
 import { useSessionStore } from '@/store/sessionStore'
 import { DEMO_ROLE_LABELS } from '@/types/auth'
+import { USE_LIVE_API } from '@/services/api/apiClient'
 import { cx } from '@/utils/cx'
 
 /**
@@ -157,10 +158,12 @@ function SidebarContent({ rail, onNavigate }: { rail: boolean; onNavigate: () =>
               {DEMO_ROLE_LABELS[currentUser.role]}
             </p>
           )}
-          <p className="flex items-start gap-2 rounded-lg bg-accent/10 p-2.5 text-[9px] leading-snug font-semibold tracking-wide text-accent uppercase">
-            <ShieldAlert className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            Demo role — not secure authentication
-          </p>
+          {!USE_LIVE_API && (
+            <p className="flex items-start gap-2 rounded-lg bg-accent/10 p-2.5 text-[9px] leading-snug font-semibold tracking-wide text-accent uppercase">
+              <ShieldAlert className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              Demo role — not secure authentication
+            </p>
+          )}
         </div>
       )}
     </div>
