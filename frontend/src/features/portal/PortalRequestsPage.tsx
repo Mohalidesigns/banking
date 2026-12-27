@@ -102,7 +102,7 @@ export function PortalRequestsPage() {
       setFileName('')
       setFormError(null)
       await load()
-      toast.success('Submitted (demo)', `Response to ${updated.reference} recorded. Saved in prototype session — no real communication was sent.`)
+      toast.success('Response submitted', `Response to ${updated.reference} has been delivered to the Authority and recorded.`)
     } finally {
       setBusy(false)
     }

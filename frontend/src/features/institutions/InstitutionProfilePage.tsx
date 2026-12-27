@@ -21,7 +21,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { ProgressBar } from '@/components/ui/Progress'
 import { Tabs, type TabItem } from '@/components/ui/Tabs'
 import { can } from '@/config/roles'
-import { directorService, institutionService, supervisionReadService } from '@/services/registry'
+import { correspondenceService, directorService, institutionService, supervisionReadService } from '@/services/registry'
 import { useSessionStore } from '@/store/sessionStore'
 import type {
   ActivityEvent,
@@ -162,7 +162,9 @@ export function InstitutionProfilePage() {
   const [noteOpen, setNoteOpen] = useState(false)
   const [noteText, setNoteText] = useState('')
   const [requestOpen, setRequestOpen] = useState(false)
+  const [requestSubject, setRequestSubject] = useState('')
   const [requestText, setRequestText] = useState('')
+  const [requestSending, setRequestSending] = useState(false)
 
   const load = useCallback(async () => {
     setFailed(false)
@@ -1207,35 +1209,76 @@ export function InstitutionProfilePage() {
         title={<span className="flex items-center gap-2"><Mail className="h-4 w-4 text-primary" aria-hidden="true" />Request information</span>}
         footer={
           <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setRequestOpen(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setRequestOpen(false)} disabled={requestSending}>Cancel</Button>
             <Button
               variant="primary"
-              disabled={requestText.trim().length === 0}
-              onClick={() => {
-                setRequestText('')
-                setRequestOpen(false)
-                toast.success(
-                  'Demo action completed',
-                  'Information request simulated — the institution portal request screens arrive in Phase 6. Nothing was sent.',
-                )
+              disabled={requestText.trim().length === 0 || requestSending}
+              onClick={async () => {
+                if (!currentUser) return
+                setRequestSending(true)
+                try {
+                  const created = await correspondenceService.compose(
+                    {
+                      institutionId: inst.id,
+                      type: 'Information Request',
+                      direction: 'Outgoing',
+                      subject: requestSubject.trim() || `Information Request — ${inst.tradingName}`,
+                      body: requestText.trim(),
+                      responseDueDate: new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10),
+                      attachments: [],
+                      relationRefs: [],
+                    },
+                    { actorId: currentUser.id, actorName: currentUser.fullName, actorRole: currentUser.role },
+                  )
+                  setRequestSubject('')
+                  setRequestText('')
+                  setRequestOpen(false)
+                  toast.success(
+                    created ? `Information request ${created.reference} created` : 'Information request created',
+                    'Draft saved in Regulatory Correspondence. A second-tier approver can now issue it to deliver email + portal notification.',
+                  )
+                  if (created) {
+                    navigate(`/app/regulatory/correspondence?ref=${encodeURIComponent(created.reference)}`)
+                  }
+                } catch (err) {
+                  toast.error(
+                    'Could not create request',
+                    err instanceof Error ? err.message : 'Unable to save information request.',
+                  )
+                } finally {
+                  setRequestSending(false)
+                }
               }}
             >
-              Send request (demo)
+              {requestSending ? 'Creating…' : 'Create information request'}
             </Button>
           </div>
         }
       >
         <div className="flex flex-col gap-3">
           <p className="text-xs text-ink-secondary">
-            Draft a request to {inst.regulatoryLiaison.name} ({inst.regulatoryLiaison.email}). This
-            prototype does not send messages — the request is simulated.
+            Draft a formal supervisory information request to {inst.regulatoryLiaison.name} ({inst.regulatoryLiaison.email}).
+            Once issued under four-eyes approval, it is delivered immediately to the Institution Portal and by email.
           </p>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-ink" htmlFor="req-info-subject">
+              Subject
+            </label>
+            <input
+              id="req-info-subject"
+              type="text"
+              className="w-full rounded-lg border border-line bg-card px-3 py-2 text-xs text-ink outline-none focus:border-primary"
+              value={requestSubject}
+              onChange={(e) => setRequestSubject(e.target.value)}
+              placeholder={`Information Request — ${inst.tradingName}`}
+            />
+          </div>
           <TextArea
             label="Request detail"
             rows={4}
             value={requestText}
             onChange={(e) => setRequestText(e.target.value)}
-            placeholder="Describe the information requested…"
+            placeholder="Describe the information and supporting evidence requested…"
           />
         </div>
       </Modal>

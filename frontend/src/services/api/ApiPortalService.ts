@@ -318,22 +318,77 @@ export class ApiPortalService implements PortalService {
   }
 
   async listInformationRequests(_actor: PortalActorContext): Promise<PortalInformationRequest[]> {
-    return []
+    const raw = await apiFetch<unknown[]>('/api/v1/regulatory/correspondence')
+    const today = new Date().toISOString().slice(0, 10)
+    return raw.map((item) => {
+      const c = item as Record<string, unknown>
+      const rawStatus = String(c.status ?? 'Issued')
+      const status: PortalInformationRequest['status'] =
+        rawStatus === 'Closed'
+          ? 'Closed'
+          : rawStatus === 'Responded'
+            ? 'Responded (demo)'
+            : 'Response Required'
+      const dueDate = c.dueDate ? String(c.dueDate) : undefined
+      const responseText = c.responseText ? String(c.responseText) : ''
+      const respondedAt = c.respondedAt ? String(c.respondedAt) : undefined
+      const relatedRef = c.relatedRef ? String(c.relatedRef) : undefined
+      return {
+        id: String(c.id),
+        reference: String(c.reference),
+        regulator: 'Banking Supervision Authority',
+        regulatorContact: c.issuedByName ? String(c.issuedByName) : 'Supervisory Team',
+        relatedExaminationRef: relatedRef?.startsWith('EXM-') ? relatedRef : undefined,
+        relatedExaminationLabel: relatedRef?.startsWith('EXM-') ? relatedRef : undefined,
+        subject: String(c.subject ?? ''),
+        description: String(c.body ?? ''),
+        requiredDocuments: [],
+        dueDate,
+        overdue: status === 'Response Required' && Boolean(dueDate && dueDate < today),
+        confidentialityInstruction: 'Restricted — Supervisory Communication',
+        status,
+        responses: responseText
+          ? [
+              {
+                id: `${String(c.id)}-resp`,
+                at: respondedAt ?? new Date().toISOString(),
+                byName: 'Institution Compliance Officer',
+                text: responseText,
+                attachments: [],
+                submissionLabel: 'Submitted',
+              },
+            ]
+          : [],
+        attachments: [],
+        relatedRefs: relatedRef ? [{ ref: relatedRef, label: relatedRef }] : [],
+      }
+    })
   }
 
   async getInformationRequest(
-    _actor: PortalActorContext,
-    _requestId: string,
+    actor: PortalActorContext,
+    requestId: string,
   ): Promise<PortalInformationRequest | undefined> {
-    return undefined
+    const all = await this.listInformationRequests(actor)
+    return all.find((r) => r.id === requestId || r.reference === requestId)
   }
 
   async respondToInformationRequest(
-    _actor: PortalActorContext,
-    _requestId: string,
-    _input: PortalRequestResponseInput,
+    actor: PortalActorContext,
+    requestId: string,
+    input: PortalRequestResponseInput,
   ): Promise<PortalInformationRequest | undefined> {
-    throw new Error('Information request responses are not yet supported by the live API.')
+    const responseText = input.fileName
+      ? `${input.text.trim()}\n\n[Attached document: ${input.fileName}]`
+      : input.text.trim()
+    await apiFetch<unknown>(
+      `/api/v1/regulatory/correspondence/${encodeURIComponent(requestId)}/respond`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ responseText }),
+      },
+    )
+    return this.getInformationRequest(actor, requestId)
   }
 
   async listExaminationNotices(_actor: PortalActorContext): Promise<PortalExaminationNotice[]> {

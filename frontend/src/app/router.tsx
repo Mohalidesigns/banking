@@ -488,6 +488,11 @@ export const router = createBrowserRouter([
         lazy: lazyPage(() => import('@/features/portal/PortalRequestsPage'), 'PortalRequestsPage'),
       },
       {
+        path: 'correspondence',
+        handle: { breadcrumb: 'Information Requests', phase: 6 } satisfies RouteHandle,
+        lazy: lazyPage(() => import('@/features/portal/PortalRequestsPage'), 'PortalRequestsPage'),
+      },
+      {
         path: 'examination-notices',
         handle: { breadcrumb: 'Examination Notices', phase: 6 } satisfies RouteHandle,
         lazy: lazyPage(() => import('@/features/portal/PortalExaminationNoticesPage'), 'PortalExaminationNoticesPage'),

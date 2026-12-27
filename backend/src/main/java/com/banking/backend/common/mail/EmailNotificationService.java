@@ -14,6 +14,10 @@ import org.springframework.stereotype.Service;
 
 import java.io.UnsupportedEncodingException;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.util.Collection;
+import java.util.LinkedHashSet;
+import java.util.List;
 
 @Service
 public class EmailNotificationService {
@@ -194,6 +198,203 @@ public class EmailNotificationService {
                 escape(signInUrl),
                 escape(fromName)
         );
+    }
+
+    /** Sends a formal supervisory information request / correspondence email to an institution. */
+    public boolean sendCorrespondenceIssuedEmail(
+            Collection<String> recipients,
+            String institutionName,
+            String reference,
+            String kind,
+            String subject,
+            String body,
+            LocalDate dueDate,
+            String issuedByName
+    ) {
+        List<String> validRecipients = sanitizeRecipients(recipients);
+        if (validRecipients.isEmpty()) {
+            log.warn("No valid email recipients for correspondence {}", reference);
+            return false;
+        }
+        String emailSubject = "[" + reference + "] " + kind + ": " + subject;
+        String portalLink = frontendUrl + "/portal/requests?ref=" + reference;
+        String dueLine = dueDate != null ? dueDate.toString() : "No fixed deadline";
+
+        String text = "Dear " + institutionName + " Compliance Team,\n\n"
+                + "The Banking Supervision Authority has issued a formal " + kind + " (" + reference + ").\n\n"
+                + "Subject: " + subject + "\n"
+                + "Issued By: " + issuedByName + "\n"
+                + "Response Due: " + dueLine + "\n\n"
+                + "Message:\n" + body + "\n\n"
+                + "Please sign in to the Atheris Reg Institution Portal to acknowledge and submit your response:\n"
+                + portalLink + "\n\n"
+                + "Regards,\n" + fromName + " — Banking Supervision\n";
+
+        String html = """
+                <!DOCTYPE html>
+                <html lang="en">
+                <body style="margin:0;padding:0;background:#f4f6f9;font-family:Inter,Arial,sans-serif;color:#1e293b;">
+                  <table width="100%%" cellpadding="0" cellspacing="0" style="padding:32px 16px;">
+                    <tr>
+                      <td align="center">
+                        <table width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;">
+                          <tr>
+                            <td style="background:#153057;padding:24px 32px;border-bottom:3px solid #eab308;">
+                              <div style="font-size:18px;font-weight:700;color:#ffffff;">Atheris Reg &middot; Supervisory Notice</div>
+                              <div style="font-size:12px;color:#cbd5e1;margin-top:4px;">%s &middot; %s</div>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td style="padding:28px 32px;">
+                              <h2 style="margin:0 0 12px;font-size:18px;color:#0f172a;">%s</h2>
+                              <p style="margin:0 0 16px;font-size:13px;color:#475569;">
+                                Addressed to <strong>%s</strong> &middot; Issued by <strong>%s</strong> &middot; Response due: <strong>%s</strong>
+                              </p>
+                              <div style="background:#f8fafc;border-left:4px solid #153057;border-radius:6px;padding:16px 20px;font-size:14px;line-height:1.6;color:#1e293b;white-space:pre-line;">%s</div>
+                              <div style="margin:24px 0;">
+                                <a href="%s" style="display:inline-block;background:#153057;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:12px 24px;border-radius:8px;">
+                                  Open in Institution Portal
+                                </a>
+                              </div>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td style="background:#f8fafc;padding:16px 32px;font-size:11px;color:#94a3b8;border-top:1px solid #e2e8f0;">
+                              Sent by %s &middot; Official Supervisory Communication (%s)
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </body>
+                </html>
+                """.formatted(
+                escape(reference),
+                escape(kind),
+                escape(subject),
+                escape(institutionName),
+                escape(issuedByName),
+                escape(dueLine),
+                escape(body),
+                escape(portalLink),
+                escape(fromName),
+                escape(reference)
+        );
+
+        return sendMulti(validRecipients, emailSubject, text, html);
+    }
+
+    /** Sends an email notification back to the regulator when an institution responds to correspondence. */
+    public boolean sendCorrespondenceResponseEmail(
+            Collection<String> recipients,
+            String institutionName,
+            String reference,
+            String subject,
+            String responseText,
+            String responderName
+    ) {
+        List<String> validRecipients = sanitizeRecipients(recipients);
+        if (validRecipients.isEmpty()) {
+            log.warn("No valid regulator email recipients for correspondence response {}", reference);
+            return false;
+        }
+        String emailSubject = "[" + reference + "] Institution Response Received — " + institutionName;
+        String appLink = frontendUrl + "/app/regulatory/correspondence?ref=" + reference;
+
+        String text = "Supervisory Team,\n\n"
+                + institutionName + " has submitted a formal response to " + reference + " (" + subject + ").\n\n"
+                + "Submitted By: " + responderName + "\n\n"
+                + "Institution Response:\n" + responseText + "\n\n"
+                + "Review the full correspondence record in Atheris Reg:\n"
+                + appLink + "\n\n"
+                + "Regards,\n" + fromName + "\n";
+
+        String html = """
+                <!DOCTYPE html>
+                <html lang="en">
+                <body style="margin:0;padding:0;background:#f4f6f9;font-family:Inter,Arial,sans-serif;color:#1e293b;">
+                  <table width="100%%" cellpadding="0" cellspacing="0" style="padding:32px 16px;">
+                    <tr>
+                      <td align="center">
+                        <table width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;">
+                          <tr>
+                            <td style="background:#065f46;padding:24px 32px;border-bottom:3px solid #34d399;">
+                              <div style="font-size:18px;font-weight:700;color:#ffffff;">Atheris Reg &middot; Institution Response</div>
+                              <div style="font-size:12px;color:#d1fae5;margin-top:4px;">%s &middot; %s</div>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td style="padding:28px 32px;">
+                              <h2 style="margin:0 0 12px;font-size:18px;color:#0f172a;">Re: %s</h2>
+                              <p style="margin:0 0 16px;font-size:13px;color:#475569;">
+                                Submitted by <strong>%s</strong> (%s)
+                              </p>
+                              <div style="background:#f8fafc;border-left:4px solid #065f46;border-radius:6px;padding:16px 20px;font-size:14px;line-height:1.6;color:#1e293b;white-space:pre-line;">%s</div>
+                              <div style="margin:24px 0;">
+                                <a href="%s" style="display:inline-block;background:#153057;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:12px 24px;border-radius:8px;">
+                                  Review Response in Supervisory Platform
+                                </a>
+                              </div>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td style="background:#f8fafc;padding:16px 32px;font-size:11px;color:#94a3b8;border-top:1px solid #e2e8f0;">
+                              Sent by %s &middot; Automated Supervisory Notification (%s)
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </body>
+                </html>
+                """.formatted(
+                escape(reference),
+                escape(institutionName),
+                escape(subject),
+                escape(responderName),
+                escape(institutionName),
+                escape(responseText),
+                escape(appLink),
+                escape(fromName),
+                escape(reference)
+        );
+
+        return sendMulti(validRecipients, emailSubject, text, html);
+    }
+
+    private boolean sendMulti(List<String> recipients, String subject, String text, String html) {
+        if (!mailEnabled || mailSender == null) {
+            log.info("[MAIL DISABLED] Would send email to {} — subject: {}", recipients, subject);
+            return false;
+        }
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, StandardCharsets.UTF_8.name());
+            helper.setFrom(fromAddress, fromName);
+            helper.setTo(recipients.toArray(String[]::new));
+            helper.setSubject(subject);
+            helper.setText(text, html);
+            mailSender.send(message);
+            log.info("Email sent to {} — subject: {}", recipients, subject);
+            return true;
+        } catch (MessagingException | UnsupportedEncodingException | RuntimeException ex) {
+            log.warn("Failed to send email to {}: {}", recipients, ex.getMessage());
+            return false;
+        }
+    }
+
+    private static List<String> sanitizeRecipients(Collection<String> raw) {
+        LinkedHashSet<String> clean = new LinkedHashSet<>();
+        if (raw != null) {
+            for (String r : raw) {
+                if (r != null && r.contains("@")) {
+                    clean.add(r.trim().toLowerCase());
+                }
+            }
+        }
+        return List.copyOf(clean);
     }
 
     private String resolveRoleLabel(String roleKey) {

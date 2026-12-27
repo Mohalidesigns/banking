@@ -5,18 +5,26 @@ import com.banking.backend.common.reference.ReferenceGenerator.Ref;
 import com.banking.backend.common.security.Workflow;
 import com.banking.backend.common.security.SupervisoryAction;
 import com.banking.backend.admin.AuditService;
+import com.banking.backend.auth.AppUserEntity;
+import com.banking.backend.auth.AppUserRepository;
 import com.banking.backend.auth.AuthenticatedActor;
 import com.banking.backend.auth.RoleKey;
 import com.banking.backend.common.exception.ConflictException;
 import com.banking.backend.common.exception.ForbiddenActionException;
 import com.banking.backend.common.exception.ResourceNotFoundException;
+import com.banking.backend.common.mail.EmailNotificationService;
 import com.banking.backend.institution.InstitutionEntity;
 import com.banking.backend.institution.InstitutionRepository;
+import com.banking.backend.portal.PortalMessageEntity;
+import com.banking.backend.portal.PortalMessageRepository;
+import com.banking.backend.workspace.NotificationEntity;
+import com.banking.backend.workspace.NotificationRepository;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -36,6 +44,10 @@ public class RegulatoryService {
 
     private final CorrespondenceRepository correspondenceRepository;
     private final InstitutionRepository institutionRepository;
+    private final AppUserRepository appUserRepository;
+    private final PortalMessageRepository portalMessageRepository;
+    private final NotificationRepository notificationRepository;
+    private final EmailNotificationService emailNotificationService;
 
     private final AuditService auditService;
 
@@ -44,6 +56,10 @@ public class RegulatoryService {
             RegulatoryObligationRepository obligationRepository,
             CorrespondenceRepository correspondenceRepository,
             InstitutionRepository institutionRepository,
+            AppUserRepository appUserRepository,
+            PortalMessageRepository portalMessageRepository,
+            NotificationRepository notificationRepository,
+            EmailNotificationService emailNotificationService,
             AuditService auditService,
             ReferenceGenerator references
     ) {
@@ -52,6 +68,10 @@ public class RegulatoryService {
         this.obligationRepository = obligationRepository;
         this.correspondenceRepository = correspondenceRepository;
         this.institutionRepository = institutionRepository;
+        this.appUserRepository = appUserRepository;
+        this.portalMessageRepository = portalMessageRepository;
+        this.notificationRepository = notificationRepository;
+        this.emailNotificationService = emailNotificationService;
         this.auditService = auditService;
     }
 
@@ -181,6 +201,51 @@ public class RegulatoryService {
         CorrespondenceEntity saved = correspondenceRepository.save(c);
         auditService.record(actor, "CORRESPONDENCE_ISSUED", "Correspondence", saved.getId().toString(),
                 saved.getReference());
+
+        // Deliver inside the Institution Portal inbox + in-app notification + outbound SMTP email
+        PortalMessageEntity inboxMsg = new PortalMessageEntity();
+        inboxMsg.setInstitutionId(saved.getInstitutionId());
+        inboxMsg.setDirection("Inbound");
+        inboxMsg.setSenderName(actor.fullName() + " (Regulator)");
+        inboxMsg.setRecipientUnit(saved.getInstitutionName());
+        inboxMsg.setSubject("[" + saved.getReference() + "] " + saved.getSubject());
+        inboxMsg.setBody(saved.getBody());
+        inboxMsg.setRelatedRef(saved.getReference());
+        inboxMsg.setRead(false);
+        portalMessageRepository.save(inboxMsg);
+
+        NotificationEntity instNotif = new NotificationEntity();
+        instNotif.setAudience(NotificationEntity.AUDIENCE_INSTITUTION);
+        instNotif.setInstitutionId(saved.getInstitutionId());
+        instNotif.setCategory("CORRESPONDENCE");
+        instNotif.setSeverity("HIGH");
+        instNotif.setTitle(saved.getKind() + " issued — " + saved.getReference());
+        instNotif.setBody(saved.getSubject());
+        instNotif.setRecordRef(saved.getReference());
+        instNotif.setTargetRoute("/portal/requests");
+        notificationRepository.save(instNotif);
+
+        List<String> recipients = new ArrayList<>();
+        for (AppUserEntity u : appUserRepository.findAllByPortalInstitutionIdOrderByFullNameAsc(saved.getInstitutionId())) {
+            if (u.isActive() && u.getEmail() != null) {
+                recipients.add(u.getEmail());
+            }
+        }
+        institutionRepository.findById(saved.getInstitutionId()).ifPresent(inst -> {
+            if (inst.getOfficialContactEmail() != null) recipients.add(inst.getOfficialContactEmail());
+            if (inst.getLiaisonEmail() != null) recipients.add(inst.getLiaisonEmail());
+        });
+        emailNotificationService.sendCorrespondenceIssuedEmail(
+                recipients,
+                saved.getInstitutionName(),
+                saved.getReference(),
+                saved.getKind(),
+                saved.getSubject(),
+                saved.getBody(),
+                saved.getDueDate(),
+                actor.fullName()
+        );
+
         return saved;
     }
 
@@ -225,6 +290,41 @@ public class RegulatoryService {
         CorrespondenceEntity saved = correspondenceRepository.save(c);
         auditService.record(actor, "CORRESPONDENCE_RESPONDED", "Correspondence", saved.getId().toString(),
                 saved.getReference());
+
+        // Notify the regulator both in-app and by SMTP email
+        NotificationEntity regNotif = new NotificationEntity();
+        regNotif.setAudience(NotificationEntity.AUDIENCE_REGULATOR);
+        regNotif.setInstitutionId(saved.getInstitutionId());
+        regNotif.setCategory("CORRESPONDENCE");
+        regNotif.setSeverity("MEDIUM");
+        regNotif.setTitle("Institution response received — " + saved.getReference());
+        regNotif.setBody(saved.getInstitutionName() + " responded to " + saved.getSubject());
+        regNotif.setRecordRef(saved.getReference());
+        regNotif.setTargetRoute("/app/regulatory/correspondence");
+        notificationRepository.save(regNotif);
+
+        List<String> regRecipients = new ArrayList<>();
+        institutionRepository.findById(saved.getInstitutionId()).ifPresent(inst -> {
+            if (inst.getLeadSupervisorId() != null) {
+                appUserRepository.findById(inst.getLeadSupervisorId()).ifPresent(u -> regRecipients.add(u.getEmail()));
+            }
+        });
+        if (saved.getCreatedBy() != null) {
+            appUserRepository.findById(saved.getCreatedBy())
+                    .ifPresent(u -> regRecipients.add(u.getEmail()));
+        }
+        if (regRecipients.isEmpty()) {
+            regRecipients.add("amara.osei@meridia-central.gov");
+        }
+        emailNotificationService.sendCorrespondenceResponseEmail(
+                regRecipients,
+                saved.getInstitutionName(),
+                saved.getReference(),
+                saved.getSubject(),
+                saved.getResponseText(),
+                actor.fullName()
+        );
+
         return saved;
     }
 }
