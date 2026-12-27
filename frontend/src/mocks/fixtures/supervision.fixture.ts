@@ -13,6 +13,7 @@
  */
 import { demoUuid, iso, isoDay, isoDateTime } from '@/mocks/fixtures/demoIds'
 import { INST_IDS } from '@/mocks/fixtures/institutions.fixture'
+import { RWANDA_RISK_ASSESSMENTS } from '@/mocks/fixtures/rwandaBanks.fixture'
 import { JURISDICTIONS } from '@/mocks/fixtures/identity.fixture'
 import type {
   CorrectiveAction,
@@ -430,6 +431,7 @@ export const RISK_ASSESSMENTS: RiskAssessment[] = [
   ra(6, INST_IDS.delta, 'In Review', 'Medium', 3, 'Nkechi Balogun', 4, undefined, 3),
   ra(7, INST_IDS.sentinel, 'Completed', 'Low', 1, 'Chuka Eze', -90, -100, 1),
   ra(8, INST_IDS.vanguard, 'Completed', 'Critical', 5, 'Aisha Yusuf', -60, -70, 5),
+  ...RWANDA_RISK_ASSESSMENTS,
 ]
 
 // ---------------------------------------------------------------------------

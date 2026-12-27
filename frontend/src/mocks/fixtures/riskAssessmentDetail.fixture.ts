@@ -223,8 +223,23 @@ const CATEGORY_BASES = (base: number): Array<{ category: string; inherent: numbe
 ]
 
 export const buildAssessmentDetail = (index: number, base: (typeof RISK_ASSESSMENTS)[number]): RiskAssessmentDetail => {
-  const seed = RA_SEEDS[index]
-  if (!seed) throw new Error(`demo assessment seed missing at index ${index}`)
+  const seed: RaSeed = RA_SEEDS[index] ?? {
+    judgement: `Composite supervisory risk rating ${base.overallRisk} (${base.compositeScore}/5) based on Q3 2026 BNR prudential returns, CAMELS evaluation, and ongoing supervisory monitoring.`,
+    reviewerName: 'Amara Osei',
+    reviewComments:
+      base.status === 'Completed'
+        ? [{ offsetDays: -30, reviewerName: 'Amara Osei', text: 'Supervisory assessment reviewed and endorsed for the 2026 cycle.' }]
+        : [],
+    approvalTrail:
+      base.status === 'Completed'
+        ? [
+            { offsetDays: -45, actorName: base.assessedByName, action: 'Created' },
+            { offsetDays: -35, actorName: base.assessedByName, action: 'Submitted', comment: '2026 annual risk assessment submitted for review.' },
+            { offsetDays: -30, actorName: 'Amara Osei', action: 'Approved', comment: `${base.overallRisk} composite risk rating confirmed.` },
+          ]
+        : [{ offsetDays: -14, actorName: base.assessedByName, action: 'Created' }],
+    prior: { year: 2025, overallRisk: base.overallRisk, compositeScore: Math.round(base.compositeScore), note: 'Consistent with prior-year supervisory profile.' },
+  }
   const scored = seed.scoredCategories ?? APPROVED_METHODOLOGY.categories.length
   const categoryScores = CATEGORY_BASES(Math.min(5, Math.max(1, Math.round(base.compositeScore)))).slice(0, scored).map((c) => {
     const computed = demoResidual(c.inherent, c.control)

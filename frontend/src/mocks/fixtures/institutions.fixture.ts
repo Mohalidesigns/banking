@@ -6,6 +6,15 @@
 import { demoUuid, iso } from '@/mocks/fixtures/demoIds'
 import { JURISDICTIONS } from '@/mocks/fixtures/identity.fixture'
 import { NIGERIAN_BANKS } from '@/mocks/fixtures/nigerianBanks.fixture'
+import {
+  RWANDA_ACTIVITY_EVENTS,
+  RWANDA_BANKS,
+  RWANDA_DOCUMENTS,
+  RWANDA_FIN_BASELINES,
+  RWANDA_INSTITUTION_GROUPS,
+  RWANDA_RATING_DIMENSIONS,
+  RWANDA_SHAREHOLDERS,
+} from '@/mocks/fixtures/rwandaBanks.fixture'
 import { SUPERVISORY_TEAMS } from '@/mocks/fixtures/people.fixture'
 import type {
   ActivityEvent,
@@ -371,6 +380,7 @@ export const INSTITUTIONS: Institution[] = [
     updatedAt: iso(2026, 11, 10) + 'T08:45:00Z',
   },
   ...NIGERIAN_BANKS,
+  ...RWANDA_BANKS,
 ]
 
 export const INSTITUTION_GROUPS: InstitutionGroup[] = [
@@ -439,6 +449,7 @@ export const INSTITUTION_GROUPS: InstitutionGroup[] = [
     leadSupervisorName: 'Daniel Adeyemi',
     notes: 'Group under consolidated review following Vanguard Regional Bank licence suspension. Demo group.',
   },
+  ...RWANDA_INSTITUTION_GROUPS,
 ]
 
 const sh = (n: number, institutionId: string, name: string, pct: string, beneficial: boolean, related: string[] = []): Shareholder => ({
@@ -468,6 +479,7 @@ export const SHAREHOLDERS: Shareholder[] = [
   sh(15, INST_IDS.sentinel, 'Global Custody Ventures (fictional)', '12.0', false),
   sh(16, INST_IDS.vanguard, 'Western Province Development Fund', '76.0', false, ['Westhaven Industrial Park Ltd']),
   sh(17, INST_IDS.vanguard, 'Provincial Retail Investors', '24.0', false),
+  ...RWANDA_SHAREHOLDERS,
 ]
 
 const doc = (
@@ -502,6 +514,7 @@ export const INSTITUTION_DOCUMENTS: InstitutionDocument[] = [
   doc(18, INST_IDS.vanguard, 'Examination Report', 'EXM-2026-012 Targeted Capital Examination Report', 'v2', iso(2026, 8, 21), 'Chuka Eze', 'Restricted'),
   doc(19, INST_IDS.vanguard, 'Remediation Plan', 'Restructuring & Capital Restoration Plan', 'v3', iso(2026, 10, 5), 'Kunle Oyelowo', 'Restricted'),
   doc(20, INST_IDS.vanguard, 'Correspondence', 'Enforcement Case ENF-2026-002 Correspondence File', 'v1', iso(2026, 10, 20), 'Zainab Lawal', 'Restricted'),
+  ...RWANDA_DOCUMENTS,
 ]
 
 const dim = (
@@ -551,6 +564,7 @@ export const RATING_DIMENSIONS: RatingDimension[] = [
   dim(28, INST_IDS.vanguard, 'Earnings', 4, 'High', 'Deteriorating', iso(2026, 9, 15), 'Three consecutive loss quarters in demo figures. Illustrative demo rating.'),
   dim(29, INST_IDS.vanguard, 'Liquidity', 4, 'High', 'Deteriorating', iso(2026, 9, 15), 'LCR 88%; deposit outflow contained by emergency demo facility. Illustrative demo rating.'),
   dim(30, INST_IDS.vanguard, 'Sensitivity to Market Risk', 4, 'High', 'Stable', iso(2026, 9, 15), 'Large unhedged bond portfolio in demo books. Illustrative demo rating.'),
+  ...RWANDA_RATING_DIMENSIONS,
 ]
 
 /** Quarterly financial snapshots Q4-2024 → Q3-2026, generated from baselines. */
@@ -574,6 +588,7 @@ const FIN_BASELINES: Record<string, FinBaseline> = {
   [INST_IDS.delta]: { assets: 195, car: 13.3, npl: 4.6, liq: 118, roa: 0.9, roe: 7.1, profit: 0.44, drift: 1.035 },
   [INST_IDS.sentinel]: { assets: 2740, car: 21.4, npl: 0.9, liq: 187, roa: 2.1, roe: 16.3, profit: 14.4, drift: 1.02 },
   [INST_IDS.vanguard]: { assets: 1810, car: 9.8, npl: 12.4, liq: 101, roa: -0.6, roe: -8.2, profit: -2.7, drift: 0.975 },
+  ...RWANDA_FIN_BASELINES,
 }
 
 const PERIODS: Array<[string, string]> = [
@@ -644,4 +659,5 @@ export const ACTIVITY_EVENTS: ActivityEvent[] = [
   act(10, INST_IDS.aurora, 'examination', 'Examination completed — EXM-2026-008', 'Routine examination closed with no findings; report archived.', 'Peter Okonjo', iso(2026, 11, 8) + 'T13:15:00Z'),
   act(11, INST_IDS.meridian, 'examination', 'Fieldwork started — EXM-2026-014', 'AML/CFT thematic fieldwork commenced on-site at Meridian head office.', 'Chuka Eze', iso(2026, 11, 3) + 'T08:30:00Z'),
   act(12, INST_IDS.delta, 'finding', 'Remediation validated — FND-2026-044', 'Loan appraisal remediation evidence accepted; finding closed.', 'Nkechi Balogun', iso(2026, 11, 1) + 'T10:40:00Z'),
+  ...RWANDA_ACTIVITY_EVENTS,
 ]

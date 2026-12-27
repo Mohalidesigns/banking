@@ -4,6 +4,7 @@
  */
 import { demoUuid, iso } from '@/mocks/fixtures/demoIds'
 import { INSTITUTIONS, INST_IDS } from '@/mocks/fixtures/institutions.fixture'
+import { RWANDA_BRANCH_SEEDS } from '@/mocks/fixtures/rwandaBanks.fixture'
 import type { Branch, BranchStatus, BranchType } from '@/types/institution'
 import type { RiskRating } from '@/types/common'
 
@@ -52,6 +53,7 @@ const SEEDS: Record<string, BranchSeed> = {
     riskMix: ['High', 'Critical', 'Medium', 'High', 'Medium', 'Low', 'High', 'Medium', 'Critical', 'Medium', 'Low', 'High', 'Medium', 'Low', 'Medium', 'High', 'Medium', 'Low'],
     examRefs: ['EXM-2026-012'],
   },
+  ...RWANDA_BRANCH_SEEDS,
 }
 
 const TYPES: BranchType[] = ['Full Service', 'Full Service', 'Agency', 'Digital Service Point', 'Cash Centre']

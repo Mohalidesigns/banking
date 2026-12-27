@@ -48,7 +48,7 @@ describe('Regulatory frameworks service (§10.1)', () => {
     expect(detail).toBeDefined()
     expect(detail!.requirements.length).toBeGreaterThanOrEqual(4)
     // AML/CFT applies to every licence category → all 8 demo institutions.
-    expect(detail!.applicableInstitutions).toHaveLength(49)
+    expect(detail!.applicableInstitutions).toHaveLength(58)
     const s63 = detail!.requirements.find((r) => r.reference === '§6.3')
     expect(s63?.relatedObligationRefs).toContain('OBL-2026-004')
   })

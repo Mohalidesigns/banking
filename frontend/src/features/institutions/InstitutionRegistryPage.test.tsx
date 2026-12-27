@@ -45,7 +45,7 @@ describe('Institution Registry', () => {
     renderRegistry()
     expect(await screen.findByText('Access Bank', {}, { timeout: 4000 })).toBeInTheDocument()
     expect(screen.getByText('AB Microfinance Bank')).toBeInTheDocument()
-    expect(screen.getByText('49 records · demo data')).toBeInTheDocument()
+    expect(screen.getByText('58 records · demo data')).toBeInTheDocument()
   })
 
   it('honours the risk filter from the URL (Command Centre KPI navigation)', async () => {
@@ -59,7 +59,7 @@ describe('Institution Registry', () => {
   it('filters by category through the toolbar select', async () => {
     const user = userEvent.setup()
     renderRegistry()
-    await screen.findByText('49 records · demo data', {}, { timeout: 4000 })
+    await screen.findByText('58 records · demo data', {}, { timeout: 4000 })
 
     await user.selectOptions(screen.getByLabelText('Filter by category'), 'Payment Service Bank')
 
@@ -70,7 +70,7 @@ describe('Institution Registry', () => {
   it('sorts by open findings ascending then descending', async () => {
     const user = userEvent.setup()
     renderRegistry()
-    await screen.findByText('49 records · demo data', {}, { timeout: 4000 })
+    await screen.findByText('58 records · demo data', {}, { timeout: 4000 })
 
     const sortButton = screen.getByRole('button', { name: /open findings/i })
 
